@@ -113,3 +113,29 @@ Each authenticated suite logs in **once** during `Suite Setup`. You can run in e
   ```bash
   .venv/bin/robot --variable HEADLESS:False --variable OTP:123456 --outputdir results tests/j01_tmr_lifecycle_tests.robot
   ```
+
+### 4. Run Every Test Suite
+Run all Robot Framework suites from the shell with:
+```bash
+./run_all_tests.sh
+```
+
+Or run the dedicated Robot Framework meta-suite:
+```bash
+.venv/bin/robot --outputdir results tests/run_all_tests.robot
+```
+
+Optional shell-runner arguments are supported:
+```bash
+./run_all_tests.sh --include safe
+./run_all_tests.sh --variable HEADLESS:False
+```
+
+### Viewing Results by Test
+The runner executes every suite separately and creates:
+
+- `results/index.html` — summary grouped by suite and individual test
+- `results/combined/report.html` — one combined Robot report
+- `results/combined/log.html` — combined detailed execution log
+- `results/by-suite/<suite>/report.html` — report for one suite
+- `results/by-suite/<suite>/log.html` — detailed log for one suite
