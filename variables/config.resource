@@ -13,5 +13,6 @@ ${IGNORE_CERT_ERRORS}   ${True}
 ${IMPLICIT_WAIT}        5s
 ${EXPLICIT_WAIT}        15s
 ${SELENIUM_TIMEOUT}     15s
+${OTP}                  ${EMPTY}
 ${OTP_TIMEOUT}          120s
 ${ENV_FILE}             ${CURDIR}/../.env

@@ -6,12 +6,13 @@ Resource          ../variables/config.resource
 *** Keywords ***
 Open Test Browser
     [Documentation]    Opens the configured browser and navigates to the base URL.
-    ${options}=    Evaluate    sys.modules['selenium.webdriver'].ChromeOptions()    sys, selenium.webdriver
-    IF    ${HEADLESS}
+    ${options}=        Evaluate              sys.modules['selenium.webdriver'].ChromeOptions()    sys, selenium.webdriver
+    ${is_headless}=    Convert To Boolean    ${HEADLESS}
+    IF    ${is_headless}
         Call Method    ${options}    add_argument    --headless\=new
-        Call Method    ${options}    add_argument    --no-sandbox
-        Call Method    ${options}    add_argument    --disable-dev-shm-usage
     END
+    Call Method    ${options}    add_argument    --no-sandbox
+    Call Method    ${options}    add_argument    --disable-dev-shm-usage
     IF    ${IGNORE_CERT_ERRORS}
         Call Method    ${options}    add_argument    --ignore-certificate-errors
     END

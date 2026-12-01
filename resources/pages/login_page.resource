@@ -113,16 +113,71 @@ Submit Keycloak Username And Password
     Input Password                   ${KC_PASSWORD_INPUT}    ${password}
     Click Button                     ${KC_SIGN_IN_BUTTON}
 
+Prompt For OTP In Terminal
+    [Documentation]    Prompts for the 6-digit OTP code in the terminal (/dev/tty or stdin) when running headless.
+    [Arguments]    ${timeout}=${OTP_TIMEOUT}
+    Log To Console    \n[OTP REQUIRED - HEADLESS] Enter the 6-digit OTP code in the terminal and press Enter (waiting up to ${timeout}):${SPACE}    no_newline=True
+    ${timeout_secs}=    Evaluate    __import__('robot.utils').utils.timestr_to_secs('${timeout}')
+    ${has_tty}=         Run Keyword And Return Status    Evaluate    open('/dev/tty', 'r').close()
+    IF    ${has_tty}
+        ${entered_otp}=    Evaluate    (lambda f, sel, t: f.readline().strip() if sel.select([f], [], [], t)[0] else '')(open('/dev/tty', 'r'), __import__('select'), ${timeout_secs})
+    ELSE
+        ${entered_otp}=    Evaluate    (lambda f, sel, t: f.readline().strip() if f and not f.closed and sel.select([f], [], [], t)[0] else '')(__import__('sys').__stdin__, __import__('select'), ${timeout_secs})
+    END
+    Should Not Be Empty    ${entered_otp}    msg=No OTP code was entered in the terminal within ${timeout}. Pass -v OTP:123456, set OTP in .env, or enter the code when prompted.
+    RETURN    ${entered_otp}
+
+Wait For OTP In Browser Or Terminal
+    [Documentation]    In headed mode, waits up to ${timeout} for the user to either submit the OTP in the open browser window or type it in the terminal.
+    [Arguments]    ${timeout}=${OTP_TIMEOUT}
+    Log To Console    \n[OTP REQUIRED] Enter the 6-digit code in the browser window and click Sign In, or type it in the terminal and press Enter (waiting up to ${timeout})...
+    ${timeout_secs}=    Evaluate    int(__import__('robot.utils').utils.timestr_to_secs('${timeout}'))
+    ${deadline}=        Evaluate    __import__('time').time() + ${timeout_secs}
+    ${has_tty}=         Run Keyword And Return Status    Evaluate    open('/dev/tty', 'r').close()
+    Set Selenium Implicit Wait    0s
+    TRY
+        WHILE    True    limit=10000
+            ${browser_done}=    Run Keyword And Return Status    Element Should Not Be Visible    ${KC_OTP_INPUT}
+            IF    ${browser_done}
+                RETURN
+            END
+            IF    ${has_tty}
+                ${terminal_otp}=    Evaluate    (lambda f, sel: f.readline().strip() if sel.select([f], [], [], 0.5)[0] else '')(open('/dev/tty', 'r'), __import__('select'))
+                IF    '${terminal_otp}' != ''
+                    Input Text      ${KC_OTP_INPUT}    ${terminal_otp}
+                    Click Button    ${KC_SIGN_IN_BUTTON}
+                    Set Selenium Implicit Wait    ${IMPLICIT_WAIT}
+                    Wait Until Element Is Not Visible    ${KC_OTP_INPUT}    timeout=${SELENIUM_TIMEOUT}
+                    RETURN
+                END
+            ELSE
+                Sleep    0.5s
+            END
+            ${expired}=    Evaluate    __import__('time').time() >= ${deadline}
+            IF    ${expired}
+                Fail    Timed out after ${timeout} waiting for OTP submission in the browser window or terminal.
+            END
+        END
+    FINALLY
+        Set Selenium Implicit Wait    ${IMPLICIT_WAIT}
+    END
+
 Submit One Time Code
-    [Documentation]    Submits the 6-digit authenticator code, or waits for the user to type it in the browser/console (J11 Step 2b).
+    [Documentation]    Submits the 6-digit authenticator code automatically if provided, prompts in the terminal if headless, or waits for browser/terminal input if headed (J11 Step 2b).
     [Arguments]    ${otp_code}=${EMPTY}
     Wait Until Element Is Visible    ${KC_OTP_INPUT}
+    ${is_headless}=    Convert To Boolean    ${HEADLESS}
     IF    '${otp_code}' != ''
         Input Text      ${KC_OTP_INPUT}    ${otp_code}
         Click Button    ${KC_SIGN_IN_BUTTON}
-    ELSE
-        Log To Console    \n[OTP REQUIRED] Please enter the 6-digit code in the browser window and click Sign In (waiting up to ${OTP_TIMEOUT})...
         Wait Until Element Is Not Visible    ${KC_OTP_INPUT}    timeout=${OTP_TIMEOUT}
+    ELSE IF    ${is_headless}
+        ${entered_otp}=    Prompt For OTP In Terminal    ${OTP_TIMEOUT}
+        Input Text         ${KC_OTP_INPUT}    ${entered_otp}
+        Click Button       ${KC_SIGN_IN_BUTTON}
+        Wait Until Element Is Not Visible    ${KC_OTP_INPUT}    timeout=${OTP_TIMEOUT}
+    ELSE
+        Wait For OTP In Browser Or Terminal    ${OTP_TIMEOUT}
     END
 
 Sign In To GLADM With Env Credentials
@@ -139,7 +194,11 @@ Sign In To GLADM With Env Credentials
         END
     END
     ${user}    ${pass}    ${env_otp}=    Load Credentials From Env File
-    ${otp_to_use}=    Set Variable If    '${otp_override}' != ''    ${otp_override}    ${env_otp}
+    ${cli_otp}=    Get Variable Value    ${OTP}    ${EMPTY}
+    ${otp_to_use}=    Set Variable If
+    ...    '${otp_override}' != ''    ${otp_override}
+    ...    '${cli_otp}' != ''         ${cli_otp}
+    ...    ${env_otp}
     Accept DoD Notice And Consent
     Submit Keycloak Username And Password    ${user}    ${pass}
     Submit One Time Code                     ${otp_to_use}

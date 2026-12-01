@@ -99,7 +99,17 @@ Runs tests that verify the DoD Notice and Consent banner, Keycloak redirect, Req
 ```
 
 ### 3. Run an Authenticated Test Suite
-Each authenticated suite logs in **once** during `Suite Setup`. You can either pass a fresh 6-digit OTP on the command line (`-v OTP:123456`) or type the 6-digit code directly into the browser window when prompted (waits up to `120s`):
-```bash
-.venv/bin/robot --variable HEADLESS:False --variable OTP:123456 --outputdir results tests/j01_tmr_lifecycle_tests.robot
-```
+Each authenticated suite logs in **once** during `Suite Setup`. You can run in either **headless** (`HEADLESS:True`, default) or **headed** (`HEADLESS:False`) mode, and supply the 6-digit OTP via `--variable OTP:123456`, `.env`, or interactively when prompted:
+
+- **Headless mode (prompts for OTP in the terminal if not passed via `-v OTP`):**
+  ```bash
+  .venv/bin/robot --outputdir results tests/j01_tmr_lifecycle_tests.robot
+  ```
+- **Headed mode (opens Chrome window; accepts OTP in the browser window, terminal, or via `-v OTP`):**
+  ```bash
+  .venv/bin/robot --variable HEADLESS:False --outputdir results tests/j01_tmr_lifecycle_tests.robot
+  ```
+- **Pre-supplying OTP on the command line (works in both headless and headed modes):**
+  ```bash
+  .venv/bin/robot --variable HEADLESS:False --variable OTP:123456 --outputdir results tests/j01_tmr_lifecycle_tests.robot
+  ```
