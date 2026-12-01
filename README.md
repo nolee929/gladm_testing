@@ -38,7 +38,8 @@ Comprehensive **Robot Framework + SeleniumLibrary** end-to-end testing suite for
 │       ├── naval_page.resource                     # J41, J43, J44, J45, J66: ARG Presence, Offload, MEU, Fleet
 │       ├── utilities_page.resource                 # J48–J57: Utilities Home, Ask, Handle/Plan/Lock, Ops, Board
 │       └── logc2_page.resource                     # J61, J62, J63: Ground Troops, Orders In, Task Organization
-└── tests/                                          # 26 Robot Test Suites (111 test cases)
+├── run_all_tests.sh                                # Single entry point for all Robot suites
+└── tests/                                          # Robot Framework test suites
     ├── form_field_validation_tests.robot
     ├── j01_tmr_lifecycle_tests.robot
     ├── j02_missions_tests.robot
@@ -64,7 +65,8 @@ Comprehensive **Robot Framework + SeleniumLibrary** end-to-end testing suite for
     ├── j40_motor_pool_tests.robot
     ├── j41_j66_naval_tests.robot
     ├── j48_j57_utilities_tests.robot
-    └── j61_j63_logc2_tests.robot
+    ├── j61_j63_logc2_tests.robot
+    └── j69_j71_j72_j73_j74_j76_j77_new_apps_tests.robot
 ```
 
 ---
@@ -87,9 +89,10 @@ Comprehensive **Robot Framework + SeleniumLibrary** end-to-end testing suite for
 ## Running Tests
 
 ### 1. Dry-Run Validation (Syntax, Imports & Keyword Resolution)
-Verify all 26 test suites and 111 test cases without opening a browser:
+Verify all test suites without opening a browser.
+
 ```bash
-.venv/bin/robot --dryrun --outputdir results tests/
+./run_all_tests.sh --dryrun
 ```
 
 ### 2. Run Unauthenticated (`safe`) Tests Only
@@ -99,43 +102,39 @@ Runs tests that verify the DoD Notice and Consent banner, Keycloak redirect, Req
 ```
 
 ### 3. Run an Authenticated Test Suite
-Each authenticated suite logs in **once** during `Suite Setup`. You can run in either **headless** (`HEADLESS:True`, default) or **headed** (`HEADLESS:False`) mode, and supply the 6-digit OTP via `--variable OTP:123456`, `.env`, or interactively when prompted:
+Each authenticated suite logs in **once** during `Suite Setup`. Tests run in **headless mode by default**. Set `--variable HEADLESS:False` to open a visible Chrome window. You can supply the 6-digit OTP via `--variable OTP:123456`, `.env`, or interactively when prompted.
 
-- **Headless mode (prompts for OTP in the terminal if not passed via `-v OTP`):**
+- **Headless mode (default).** If no OTP is configured, the test prompts in the terminal.
   ```bash
   .venv/bin/robot --outputdir results tests/j01_tmr_lifecycle_tests.robot
   ```
-- **Headed mode (opens Chrome window; accepts OTP in the browser window, terminal, or via `-v OTP`):**
+- **Headed mode.** Enter the OTP in the browser or terminal, or supply it with `-v OTP`.
   ```bash
   .venv/bin/robot --variable HEADLESS:False --outputdir results tests/j01_tmr_lifecycle_tests.robot
   ```
-- **Pre-supplying OTP on the command line (works in both headless and headed modes):**
+- **Command-line OTP.** This works in either mode.
   ```bash
-  .venv/bin/robot --variable HEADLESS:False --variable OTP:123456 --outputdir results tests/j01_tmr_lifecycle_tests.robot
+  .venv/bin/robot --variable OTP:123456 --outputdir results tests/j01_tmr_lifecycle_tests.robot
   ```
 
 ### 4. Run Every Test Suite
-Run all Robot Framework suites from the shell with:
+
 ```bash
 ./run_all_tests.sh
 ```
 
-Or run the dedicated Robot Framework meta-suite:
-```bash
-.venv/bin/robot --outputdir results tests/run_all_tests.robot
-```
+Robot Framework prints the name and status of each test in the terminal and summarizes the run. The command exits with Robot Framework's status, so a failed test makes the command fail.
 
-Optional shell-runner arguments are supported:
+Pass Robot Framework options to filter the run or change its configuration.
+
 ```bash
 ./run_all_tests.sh --include safe
+./run_all_tests.sh --suite 'J11 Signin Tests'
 ./run_all_tests.sh --variable HEADLESS:False
 ```
 
 ### Viewing Results by Test
-The runner executes every suite separately and creates:
 
-- `results/index.html` — summary grouped by suite and individual test
-- `results/combined/report.html` — one combined Robot report
-- `results/combined/log.html` — combined detailed execution log
-- `results/by-suite/<suite>/report.html` — report for one suite
-- `results/by-suite/<suite>/log.html` — detailed log for one suite
+- `results/combined/report.html` shows totals by suite and tag. Select **All Tests** under **Test Details** to see each test's status, elapsed time, and failure message.
+- `results/combined/log.html` shows each test's setup, keyword steps, and teardown. Select a test in the report to jump to its log entry.
+- `results/combined/output.xml` contains the same results for automated processing.
