@@ -102,19 +102,19 @@ Runs tests that verify the DoD Notice and Consent banner, Keycloak redirect, Req
 ```
 
 ### 3. Run an Authenticated Test Suite
-Each authenticated suite logs in **once** during `Suite Setup`. You can run in either **headless** (`HEADLESS:True`) or **headed** (`HEADLESS:False`, default) mode, and supply the 6-digit OTP via `--variable OTP:123456`, `.env`, or interactively when prompted:
+Each authenticated suite logs in **once** during `Suite Setup`. Tests run in **headless mode by default**. Set `--variable HEADLESS:False` to open a visible Chrome window. You can supply the 6-digit OTP via `--variable OTP:123456`, `.env`, or interactively when prompted.
 
-- **Headless mode (prompts for OTP in the terminal if not passed via `-v OTP`):**
+- **Headless mode (default).** If no OTP is configured, the test prompts in the terminal.
   ```bash
-  .venv/bin/robot --variable HEADLESS:True --outputdir results tests/j01_tmr_lifecycle_tests.robot
+  .venv/bin/robot --outputdir results tests/j01_tmr_lifecycle_tests.robot
   ```
-- **Headed mode (opens Chrome window; accepts OTP in the browser window, terminal, or via `-v OTP`):**
+- **Headed mode.** Enter the OTP in the browser or terminal, or supply it with `-v OTP`.
   ```bash
   .venv/bin/robot --variable HEADLESS:False --outputdir results tests/j01_tmr_lifecycle_tests.robot
   ```
-- **Pre-supplying OTP on the command line (works in both headless and headed modes):**
+- **Command-line OTP.** This works in either mode.
   ```bash
-  .venv/bin/robot --variable HEADLESS:False --variable OTP:123456 --outputdir results tests/j01_tmr_lifecycle_tests.robot
+  .venv/bin/robot --variable OTP:123456 --outputdir results tests/j01_tmr_lifecycle_tests.robot
   ```
 
 ### 4. Run Every Test Suite
@@ -130,7 +130,7 @@ Pass Robot Framework options to filter the run or change its configuration.
 ```bash
 ./run_all_tests.sh --include safe
 ./run_all_tests.sh --suite 'J11 Signin Tests'
-./run_all_tests.sh --variable HEADLESS:True
+./run_all_tests.sh --variable HEADLESS:False
 ```
 
 ### Viewing Results by Test
