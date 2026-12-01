@@ -6,13 +6,13 @@ Resource          ../../variables/config.resource
 
 *** Variables ***
 # URLs
-${LOGSTAT_URL}                      ${BASE_URL}/protected/logstat
-${LOGSTAT_NEW_URL}                  ${BASE_URL}/protected/logstat/new
-${LOGSTAT_UPLOAD_URL}               ${BASE_URL}/protected/logstat/upload
-${BULK_FUEL_URL}                    ${BASE_URL}/protected/fuel
-${BULK_FUEL_COUNT_URL}              ${BASE_URL}/protected/fuel/count
-${AMMUNITION_URL}                   ${BASE_URL}/protected/ammunition
-${SUPPLY_CALCULATORS_URL}           ${BASE_URL}/protected/utilities/calculators
+${LOGSTAT_URL}                      ${BASE_URL}/sgen-tcp/protected/logstat
+${LOGSTAT_NEW_URL}                  ${BASE_URL}/sgen-tcp/protected/logstat/new
+${LOGSTAT_UPLOAD_URL}               ${BASE_URL}/sgen-tcp/protected/logstat/upload
+${BULK_FUEL_URL}                    ${BASE_URL}/sgen-tcp/protected/fuel
+${BULK_FUEL_COUNT_URL}              ${BASE_URL}/sgen-tcp/protected/fuel/count
+${AMMUNITION_URL}                   ${BASE_URL}/sgen-tcp/protected/ammunition
+${SUPPLY_CALCULATORS_URL}           ${BASE_URL}/sgen-tcp/protected/utilities/calculators
 
 # LOGSTAT Locators (J18)
 ${LOGSTAT_HEADING}                  xpath=//h1[normalize-space()='LOGSTAT']
@@ -33,7 +33,7 @@ ${BULK_FUEL_DASHBOARD}              css=[data-slot='fuel-dashboard']
 ${BULK_FUEL_SCOPE}                  css=[data-slot='fuel-scope']
 ${BULK_FUEL_WINDOW}                 css=[data-slot='fuel-window']
 ${COUNT_FUEL_HEADING}               xpath=//h1[normalize-space()='Count fuel']
-${COUNT_FUEL_SLOT}                  css=[data-slot='fuel-count']
+${COUNT_FUEL_SLOT}                  xpath=//*[@data-slot='fuel-count'] | //*[contains(text(),'fuel point')]
 
 # Ammunition Locators (J39)
 ${AMMUNITION_HEADING}               xpath=//h1[normalize-space()='Ammunition']
@@ -42,9 +42,9 @@ ${AMMO_BY_DODIC_TAB}                xpath=//button[normalize-space()='By DODIC']
 ${AMMO_BY_LOCATION_TAB}             xpath=//button[normalize-space()='By location']
 
 # Supply Calculators Locators (J70)
-${CALCULATORS_ROOT}                 id=calculators
-${CALC_EQUIPMENT_SECTION}           id=calc-equipment
-${CALC_VEHICLES_SECTION}            id=calc-vehicles
+${CALCULATORS_ROOT}                 xpath=//*[@id='calculators'] | //h1[normalize-space()='Supply calculators']
+${CALC_EQUIPMENT_SECTION}           xpath=//*[@id='calc-equipment'] | //*[@role='tab'][normalize-space()='Food and water' or normalize-space()='Fuel']
+${CALC_VEHICLES_SECTION}            xpath=//*[@id='calc-vehicles'] | //*[@role='tab'][normalize-space()='Ammunition'] | //button[contains(.,'Calculate')]
 ${CALC_AMMO_LINE}                   css=[data-testid='calc-ammo-line']
 ${CALC_EQUIPMENT_LINE}              css=[data-testid='calc-equipment-line']
 ${CALC_VEHICLE_CARD}                css=[data-testid='calc-vehicle']

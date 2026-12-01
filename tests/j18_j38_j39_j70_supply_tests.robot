@@ -27,7 +27,7 @@ J18-01 Verify LOGSTAT Stock And Views Tabs Load
     Wait Until Element Is Visible    ${LOGSTAT_ENTRIES_SLOT}    timeout=${SELENIUM_TIMEOUT}
     Switch LOGSTAT Tab    By class of supply
     Wait Until Element Is Visible    ${LOGSTAT_CLASSES_SLOT}    timeout=${SELENIUM_TIMEOUT}
-    Switch LOGSTAT Tab    Commodity usage
+    Switch LOGSTAT Tab    Usage
     Wait Until Element Is Visible    ${LOGSTAT_USAGE_SLOT}    timeout=${SELENIUM_TIMEOUT}
 
 J18-02 Verify Report LOGSTAT And Upload Spreadsheet Pages Load

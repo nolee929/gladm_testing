@@ -7,10 +7,10 @@ Library           SeleniumLibrary
 Resource          ../../variables/config.resource
 
 *** Variables ***
-${GROUND_TROOPS_URL}                ${BASE_URL}/protected/logc2/ground-troops
-${ORDERS_URL}                       ${BASE_URL}/protected/logc2/orders
-${ORDERS_RECEIVE_URL}               ${BASE_URL}/protected/logc2/orders/receive
-${TASK_ORG_URL}                     ${BASE_URL}/protected/logc2/task-org
+${GROUND_TROOPS_URL}                ${BASE_URL}/sgen-tcp/protected/logc2/ground-troops
+${ORDERS_URL}                       ${BASE_URL}/sgen-tcp/protected/logc2/orders
+${ORDERS_RECEIVE_URL}               ${BASE_URL}/sgen-tcp/protected/logc2/orders/receive
+${TASK_ORG_URL}                     ${BASE_URL}/sgen-tcp/protected/logc2/task-org
 
 # Ground Troops Locators (J61)
 ${GROUND_TROOPS_HEADING}            xpath=//h1[normalize-space()='Ground troops']

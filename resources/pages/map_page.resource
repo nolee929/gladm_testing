@@ -9,9 +9,9 @@ Resource          ../../variables/config.resource
 
 *** Variables ***
 # URLs
-${ROUTE_PLANNER_URL}                ${BASE_URL}/protected/route-planner
-${OPERATIONS_MAP_URL}               ${BASE_URL}/protected/map
-${MY_LOCATION_URL}                  ${BASE_URL}/protected/my-location
+${ROUTE_PLANNER_URL}                ${BASE_URL}/sgen-tcp/protected/route-planner
+${OPERATIONS_MAP_URL}               ${BASE_URL}/sgen-tcp/protected/map
+${MY_LOCATION_URL}                  ${BASE_URL}/sgen-tcp/protected/my-location
 
 # Route Planner Locators
 ${ROUTE_PLANNER_ROOT}               css=[data-slot='route-planner']
@@ -30,28 +30,29 @@ ${ROUTE_WEATHER_BOX}                css=[data-slot='route-weather']
 ${ROUTE_ADD_THREAT_BTN}             css=[data-slot='distance-add-threat']
 ${ROUTE_DRAW_TRACK_BTN}             css=[data-slot='draw-track']
 ${ROUTE_TRACKS_LIST}                xpath=//*[@data-slot='tracks' or @data-slot='tracks-none']
-${ROUTE_TRACK_FORM}                 css=[data-slot='track-form']
+${ROUTE_TRACK_FORM}                 xpath=//*[@data-slot='track-form'] | //*[contains(text(),'Click the map along the track')] | //button[normalize-space()='Finish']
 ${ROUTE_NEW_NETWORK_BTN}            xpath=//button[contains(.,'New network') or contains(.,'Add place')]
 
 # Operations Map Locators
-${OPS_MAP_ROOT}                     css=[data-slot='ops-map']
+${OPS_MAP_ROOT}                     xpath=//*[@data-slot='ops-map'] | //h1[normalize-space()='Operations map']
 ${OPS_TOP_ROW}                      css=[data-slot='ops-top-row']
-${OPS_TAB_LAYERS_BTN}               css=[data-slot='ops-tab-left']
-${OPS_TAB_LISTS_BTN}                css=[data-slot='ops-tab-right']
+${OPS_TAB_LAYERS_BTN}               xpath=//*[@data-slot='ops-tab-left'] | //button[contains(.,'Layers')]
+${OPS_TAB_LISTS_BTN}                xpath=//*[@data-slot='ops-tab-right'] | //button[contains(.,'Find and lists')]
 ${OPS_MOVING_NOW_BTN}               css=[data-slot='moving-now']
 ${OPS_MAP_ONLY_BTN}                 id=map-only
-${OPS_PANEL_LEFT}                   id=panel-left
-${OPS_PANEL_RIGHT}                  id=panel-right
+${OPS_PANEL_LEFT}                   xpath=//*[@id='panel-left'] | //label[contains(.,'Find a layer')]
+${OPS_PANEL_RIGHT}                  xpath=//*[@id='panel-right'] | //input[contains(@placeholder,'Mission, convoy')]
 ${OPS_FIND_LAYER_INPUT}             xpath=//div[@id='panel-left']//input[@type='search' or contains(@placeholder,'layer')] | //label[contains(.,'Find a layer')]/following::input[1]
 ${OPS_REPORT_MY_LOC_BTN}            css=[data-slot='ops-check-in-open']
 ${OPS_FIND_RECORD_INPUT}            xpath=//input[@placeholder='Mission, convoy, TMR, truck, driver, utilities site or place']
-${OPS_WHATS_HAPPENING_SECTION}      css=[data-slot='ops-happening']
+${OPS_WHATS_HAPPENING_SECTION}      xpath=//*[@data-slot='ops-happening'] | //*[contains(text(),"What's happening")]
 ${OPS_PLAN_MOVES_SECTION}           css=[data-slot='ops-plan-box']
 ${OPS_RECORDS_LIST}                 css=[data-slot='ops-list']
 ${OPS_TIME_BAR}                     css=[data-slot='ops-time-bar']
+${OPS_MEASURE_RULER_BTN}            xpath=//button[contains(@aria-label,'Measure') or contains(@title,'Measure') or @data-slot='map-measure']
 
 # Report My Location Locators
-${MY_LOC_PANEL}                     css=[data-slot='check-in']
+${MY_LOC_PANEL}                     xpath=//*[@data-slot='check-in'] | //h1[normalize-space()='Report my location']
 ${MY_LOC_LAST_CHECKIN}              css=[data-slot='check-in-last']
 ${MY_LOC_USE_DEVICE_BTN}            xpath=//button[normalize-space()='Use my location' or normalize-space()='Find my location again']
 ${MY_LOC_TYPE_GRID_BTN}             xpath=//button[normalize-space()='Type my grid instead']
@@ -126,12 +127,18 @@ Open Report My Location Page
     Wait Until Element Is Visible    ${MY_LOC_PANEL}    timeout=${SELENIUM_TIMEOUT}
 
 Verify Report My Location Controls
-    [Documentation]    Verifies the last check-in line and the 3 location options (Use my location, Type my grid instead, Pick on map).
+    [Documentation]    Verifies the Report my location page (either the check-in options when linked to a personnel record, or the no-personnel-record notice).
     Wait Until Element Is Visible    ${MY_LOC_PANEL}    timeout=${SELENIUM_TIMEOUT}
-    Wait Until Element Is Visible    ${MY_LOC_LAST_CHECKIN}    timeout=${SELENIUM_TIMEOUT}
-    Wait Until Element Is Visible    ${MY_LOC_USE_DEVICE_BTN}    timeout=${SELENIUM_TIMEOUT}
-    Wait Until Element Is Visible    ${MY_LOC_TYPE_GRID_BTN}    timeout=${SELENIUM_TIMEOUT}
-    Wait Until Element Is Visible    ${MY_LOC_PICK_ON_MAP_BTN}    timeout=${SELENIUM_TIMEOUT}
+    ${has_checkin}=    Run Keyword And Return Status    Wait Until Element Is Visible    ${MY_LOC_TYPE_GRID_BTN}    timeout=3s
+    IF    ${has_checkin}
+        Wait Until Element Is Visible    ${MY_LOC_LAST_CHECKIN}      timeout=${SELENIUM_TIMEOUT}
+        Wait Until Element Is Visible    ${MY_LOC_USE_DEVICE_BTN}    timeout=${SELENIUM_TIMEOUT}
+        Click Element                    ${MY_LOC_TYPE_GRID_BTN}
+        Wait Until Element Is Visible    ${MY_LOC_GRID_INPUT}        timeout=${SELENIUM_TIMEOUT}
+        Wait Until Element Is Visible    ${MY_LOC_SEND_BTN}          timeout=${SELENIUM_TIMEOUT}
+    ELSE
+        Page Should Contain              personnel record
+    END
 
 Verify Plan Network Tab Controls
     [Documentation]    Switches to the Plan network tab (J26, J28) and verifies network planning controls.

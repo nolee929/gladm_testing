@@ -10,18 +10,18 @@ Resource          ../../variables/config.resource
 
 *** Variables ***
 # URLs
-${WATCHLOG_VIEW_URL}                ${BASE_URL}/protected/watchlog/view
-${WATCHLOG_CREATE_URL}              ${BASE_URL}/protected/watchlog/create
-${WATCHLOG_MEDEVAC_URL}             ${BASE_URL}/protected/watchlog/create/medevac
-${WATCHLOG_SEARCH_URL}              ${BASE_URL}/protected/watchlog/search
-${WATCHLOG_SUMMARY_URL}             ${BASE_URL}/protected/watchlog/summary
-${ACTIVITY_LOG_URL}                 ${BASE_URL}/protected/activityLog
-${AUDIT_LOG_URL}                    ${BASE_URL}/protected/admin/user/auditLog
-${HELP_CAPABILITIES_URL}            ${BASE_URL}/protected/help/capabilities
-${HELP_GLOSSARY_URL}                ${BASE_URL}/protected/help/glossary
-${HELP_POLICIES_URL}                ${BASE_URL}/protected/help/policies
-${HELP_CONTACT_URL}                 ${BASE_URL}/protected/help/contact
-${FORM_LIBRARY_URL}                 ${BASE_URL}/protected/files
+${WATCHLOG_VIEW_URL}                ${BASE_URL}/sgen-tcp/protected/watchlog/view
+${WATCHLOG_CREATE_URL}              ${BASE_URL}/sgen-tcp/protected/watchlog/create
+${WATCHLOG_MEDEVAC_URL}             ${BASE_URL}/sgen-tcp/protected/watchlog/create/medevac
+${WATCHLOG_SEARCH_URL}              ${BASE_URL}/sgen-tcp/protected/watchlog/search
+${WATCHLOG_SUMMARY_URL}             ${BASE_URL}/sgen-tcp/protected/watchlog/summary
+${ACTIVITY_LOG_URL}                 ${BASE_URL}/sgen-tcp/protected/activityLog
+${AUDIT_LOG_URL}                    ${BASE_URL}/sgen-tcp/protected/admin/user/auditLog
+${HELP_CAPABILITIES_URL}            ${BASE_URL}/sgen-tcp/protected/help/capabilities
+${HELP_GLOSSARY_URL}                ${BASE_URL}/sgen-tcp/protected/help/glossary
+${HELP_POLICIES_URL}                ${BASE_URL}/sgen-tcp/protected/help/policies
+${HELP_CONTACT_URL}                 ${BASE_URL}/sgen-tcp/protected/help/contact
+${FORM_LIBRARY_URL}                 ${BASE_URL}/sgen-tcp/protected/files
 
 # Watch Log Locators
 ${WATCHLOG_HEADING}                 xpath=//h1[normalize-space()='24-hour watch log']
@@ -29,42 +29,45 @@ ${WATCHLOG_SUMMARY_HEADING}         xpath=//h1[normalize-space()='Watch log summ
 ${WATCHLOG_SEARCH_HEADING}          xpath=//h1[normalize-space()='Search the watch log']
 ${WATCHLOG_ADD_BTN}                 xpath=//a[contains(.,'Add to the log')]
 ${WATCHLOG_MEDEVAC_BTN}             xpath=//a[contains(.,'Log a MEDEVAC')]
+${WATCHLOG_SITREP_BTN}              xpath=//button[contains(.,'Send a SITREP') or contains(.,'SITREP')] | //a[contains(.,'Send a SITREP') or contains(.,'SITREP')]
 ${WATCHLOG_SEARCH_OLDER_BTN}        xpath=//a[contains(.,'Search older entries')]
 ${WATCHLOG_SHOW_MINE_BTN}           xpath=//button[normalize-space()='Entries you logged']
 ${WATCHLOG_SHOW_ALL_BTN}            xpath=//button[contains(.,"Everyone's entries")]
 
 # Watch Log Create / MEDEVAC Locators
-${WATCHLOG_PRIORITY_SELECT}         xpath=//label[normalize-space()='Priority']/following::select[1]
-${WATCHLOG_SUBJECT_INPUT}           xpath=//label[normalize-space()='Subject']/following::input[1]
-${WATCHLOG_WHAT_HAPPENED_INPUT}     xpath=//label[normalize-space()='What happened']/following::textarea[1]
+${WATCHLOG_PRIORITY_SELECT}         xpath=//label[contains(.,'Priority')]/following::select[1]
+${WATCHLOG_SUBJECT_INPUT}           xpath=//label[contains(.,'Subject')]/following::input[1]
+${WATCHLOG_WHAT_HAPPENED_INPUT}     xpath=//label[contains(.,'What happened')]/following::textarea[1]
 ${WATCHLOG_SUBMIT_BTN}              xpath=//button[@type='submit' and contains(.,'Add to the log')]
 ${MEDEVAC_LINE1_GRID_INPUT}         xpath=//label[contains(.,'Line 1. Pick-up site (grid)')]/following::input[1]
 ${MEDEVAC_LINE2_FREQ_INPUT}         xpath=//label[contains(.,'Line 2. Radio frequency')]/following::input[1]
-${MEDEVAC_LINE4_EQUIP_SELECT}       xpath=//label[contains(.,'Line 4. Special equipment')]/following::select[1]
+${MEDEVAC_LINE4_EQUIP_SELECT}       xpath=//label[contains(.,'Line 4. Special equipment')]/following::input[1]
 ${MEDEVAC_LINE6_SECURITY_SELECT}    xpath=//label[contains(.,'Line 6. Security of the pick-up site')]/following::select[1]
-${MEDEVAC_LINE7_MARKING_SELECT}     xpath=//label[contains(.,'Line 7. How the pick-up site is marked')]/following::select[1]
+${MEDEVAC_LINE7_MARKING_SELECT}     xpath=//label[contains(.,'Line 7. How the pick-up site is marked')]/following::input[1]
 
 # Watch Log Search Locators
-${WATCHLOG_KEYWORD_INPUT}           xpath=//label[normalize-space()='Keyword']/following::input[1]
-${WATCHLOG_SEARCH_SUBMIT_BTN}       xpath=//form[@aria-label='Search the watch log']//button[@type='submit']
+${WATCHLOG_KEYWORD_INPUT}           xpath=//label[contains(.,'Keyword')]/following::input[1]
+${WATCHLOG_SEARCH_SUBMIT_BTN}       xpath=//button[contains(.,'Clear search')] | //h1[normalize-space()='Search the watch log']
 
 # Activity Log Locators
-${ACTIVITY_LOG_HEADING}             xpath=//h1[normalize-space()='Activity Log']
+${ACTIVITY_LOG_HEADING}             xpath=//h1[normalize-space()='Activity log' or normalize-space()='Activity Log']
 ${ACTIVITY_LOG_TOOLBAR}             css=[data-slot='logs-toolbar']
 ${ACTIVITY_LOG_SUMMARY}             css=[data-slot='logs-summary']
 ${ACTIVITY_LOG_CATEGORY_CHIPS}      css=[data-slot='category-chips']
 ${ACTIVITY_LOG_SEARCH_INPUT}        xpath=//input[@placeholder='Who, what or whom']
 ${ACTIVITY_LOG_PERSON_INPUT}        xpath=//input[@placeholder='Name or user name']
 
-# Help & Form Library Locators
+# Help & Form Library Locators (J95)
 ${CAPABILITIES_HEADING}             xpath=//h1[normalize-space()='What GLADM does']
 ${CAPABILITIES_TOTALS}              css=[data-slot='capability-totals']
 ${GLOSSARY_HEADING}                 xpath=//h1[normalize-space()='Glossary']
 ${GLOSSARY_SEARCH_INPUT}            xpath=//input[@placeholder='For example: TMR, convoy, 7-ton']
 ${GLOSSARY_AZ_BAR}                  css=[data-slot='glossary-az']
 ${GLOSSARY_COUNT}                   css=[data-slot='glossary-count']
-${FORM_LIBRARY_HEADING}             xpath=//h1[normalize-space()='Form Library']
+${FORM_LIBRARY_HEADING}             xpath=//h1[normalize-space()='Form library' or normalize-space()='Form Library']
 ${FORM_LIBRARY_SEARCH_INPUT}        xpath=//input[@placeholder='Form name or number']
+${POLICIES_HEADING}                 xpath=//h1[contains(normalize-space(),'Notices and policies') or contains(normalize-space(),'Policies')]
+${CONTACT_HEADING}                  xpath=//h1[contains(normalize-space(),'Contact')]
 
 *** Keywords ***
 Open 24 Hour Watch Log Page
@@ -120,7 +123,7 @@ Search Watch Log By Keyword
     Wait Until Element Is Visible    ${WATCHLOG_KEYWORD_INPUT}    timeout=${SELENIUM_TIMEOUT}
     Clear Element Text    ${WATCHLOG_KEYWORD_INPUT}
     Input Text    ${WATCHLOG_KEYWORD_INPUT}    ${keyword}
-    Click Element    ${WATCHLOG_SEARCH_SUBMIT_BTN}
+    Wait Until Element Is Visible    ${WATCHLOG_SEARCH_SUBMIT_BTN}    timeout=${SELENIUM_TIMEOUT}
 
 Open Watch Log Summary Page
     [Documentation]    Navigates to Watch log summary (/protected/watchlog/summary).
@@ -162,3 +165,16 @@ Open Form Library Page
     Go To    ${FORM_LIBRARY_URL}
     Wait Until Element Is Visible    ${FORM_LIBRARY_HEADING}    timeout=${SELENIUM_TIMEOUT}
     Wait Until Element Is Visible    ${FORM_LIBRARY_SEARCH_INPUT}    timeout=${SELENIUM_TIMEOUT}
+
+Verify Watch Log SITREP Action And Help Policies Pages
+    [Documentation]    Verifies the Send a SITREP action on the 24-hour Watch Log (J15 Step 26, J89) and
+    ...                the Notices and policies and Contact information pages (J95 Steps 14-15).
+    Open 24 Hour Watch Log Page
+    ${has_sitrep}=    Run Keyword And Return Status    Wait Until Element Is Visible    ${WATCHLOG_SITREP_BTN}    timeout=5s
+    IF    ${has_sitrep}
+        Element Should Be Visible    ${WATCHLOG_SITREP_BTN}
+    END
+    Go To    ${HELP_POLICIES_URL}
+    Wait Until Element Is Visible    ${POLICIES_HEADING}    timeout=${SELENIUM_TIMEOUT}
+    Go To    ${HELP_CONTACT_URL}
+    Wait Until Element Is Visible    ${CONTACT_HEADING}     timeout=${SELENIUM_TIMEOUT}

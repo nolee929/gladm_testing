@@ -7,22 +7,23 @@ Library           SeleniumLibrary
 Resource          ../../variables/config.resource
 
 *** Variables ***
-${ARG_PRESENCE_URL}                 ${BASE_URL}/protected/naval/presence
-${PLAN_OFFLOAD_URL}                 ${BASE_URL}/protected/naval/offload
-${MEU_SUSTAINMENT_URL}              ${BASE_URL}/protected/naval/sustainment
-${MEU_RESUPPLY_URL}                 ${BASE_URL}/protected/naval/resupply
-${FLEET_SCHEDULE_URL}               ${BASE_URL}/protected/naval/fleet-schedule
-${FLEET_SCHEDULE_COMPARE_URL}       ${BASE_URL}/protected/naval/fleet-schedule-compare
+${ARG_PRESENCE_URL}                 ${BASE_URL}/sgen-tcp/protected/naval/presence
+${PLAN_OFFLOAD_URL}                 ${BASE_URL}/sgen-tcp/protected/naval/offload
+${MEU_SUSTAINMENT_URL}              ${BASE_URL}/sgen-tcp/protected/naval/sustainment
+${MEU_RESUPPLY_URL}                 ${BASE_URL}/sgen-tcp/protected/naval/resupply
+${FLEET_SCHEDULE_URL}               ${BASE_URL}/sgen-tcp/protected/naval/fleet-schedule
+${FLEET_SCHEDULE_COMPARE_URL}       ${BASE_URL}/sgen-tcp/protected/naval/fleet-schedule-compare
 
 # Headings & Sections
 ${ARG_PRESENCE_HEADING}             xpath=//h1[normalize-space()='ARG presence']
 ${PLAN_OFFLOAD_HEADING}             xpath=//h1[normalize-space()='Plan the offload']
 ${MEU_SUSTAINMENT_HEADING}          xpath=//h1[normalize-space()='MEU sustainment']
 ${MEU_RESUPPLY_HEADING}             xpath=//h1[normalize-space()='Resupply plan' or contains(.,'resupply')]
-${FLEET_SCHEDULE_HEADING}           xpath=//h1[normalize-space()='Fleet schedule']
-${FLEET_COVERAGE_SECTION}           id=fleet-coverage
+${FLEET_SCHEDULE_HEADING}           xpath=//h1[normalize-space()='Fleet schedule' or normalize-space()='MEU/ARG']
+${FLEET_COVERAGE_SECTION}           xpath=//*[@id='fleet-coverage'] | //a[contains(@href,'/protected/naval/presence')]
 ${FLEET_SHIPS_SECTION}              id=fleet-ships
 ${FLEET_DOCKS_SECTION}              id=fleet-docks
+${FLEET_DISPLAY_BTN}                xpath=//button[normalize-space()='Display' or contains(.,'Display')]
 
 *** Keywords ***
 Open ARG Presence Page

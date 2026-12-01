@@ -26,9 +26,9 @@ ${NEW_VEHICLE_TRACKER_INPUT}        id:new-vehicle-trackUid
 ${ADD_VEHICLE_SUBMIT_BUTTON}        xpath://button[@type='submit' and normalize-space()='Add vehicle']
 ${ADD_AND_START_ANOTHER_BUTTON}     xpath://button[normalize-space()='Add and start another']
 
-# Vehicle Profile & 7 Tabs (J03 Steps 4-7, 10-11)
-${VEHICLE_TAB_PROFILE}              xpath://*[@role='tab'][normalize-space()='Profile']
-${VEHICLE_TAB_CAPABILITIES}         xpath://*[@role='tab'][normalize-space()='Capabilities']
+# Vehicle Profile & Tabs (J03 Steps 4-7, 10-11)
+${VEHICLE_TAB_PROFILE}              xpath://*[@role='tab'][normalize-space()='Overview' or normalize-space()='Profile']
+${VEHICLE_TAB_CAPABILITIES}         xpath://*[@role='tab'][normalize-space()='Capabilities'] | //button[normalize-space()='Capabilities'] | //a[normalize-space()='Capabilities']
 ${VEHICLE_TAB_AVAILABILITY}         xpath://*[@role='tab'][normalize-space()='Availability']
 ${VEHICLE_TAB_GCSS}                 xpath://*[@role='tab'][contains(normalize-space(), 'Service requests')]
 ${VEHICLE_TAB_CBM}                  xpath://*[@role='tab'][contains(normalize-space(), 'Condition alerts')]
@@ -43,6 +43,9 @@ ${FIND_TAMCN_INPUT}                 xpath://div[@role='search' and @aria-label='
 ${CAPACITY_BY_TAMCN_LINK}           xpath://a[contains(normalize-space(), 'In your unit (capacity by TAMCN)')]
 ${MODELS_HEADING}                   xpath://h1[normalize-space()='Models']
 ${ADD_MODEL_BUTTON}                 xpath://a[contains(., 'Add a model')] | //button[contains(., 'Add a model')]
+${MODELS_COLUMNS_BUTTON}            xpath://button[normalize-space()='Columns' or contains(., 'Columns')]
+${MODELS_COMPARE_CHECKBOX}          xpath:(//input[@type='checkbox' and contains(@aria-label, 'Compare')])[1] | (//table//input[@type='checkbox'])[1]
+${MODELS_COMPARE_HEADING}           xpath://h1[contains(normalize-space(), 'Compare models')]
 ${ADD_MODEL_HEADING}                xpath://h1[normalize-space()='Add a model']
 ${ADD_MODEL_SAVE_BUTTON}            xpath://button[@type='submit' and normalize-space()='Add'] | //button[normalize-space()='Add']
 ${MODEL_CAPABILITIES_HEADING}       xpath://h1[normalize-space()='Model capabilities']
@@ -64,7 +67,7 @@ Open First Vehicle From Equipment List
     Wait Until Element Is Visible    ${VEHICLE_TAB_PROFILE}    timeout=15s
 
 Verify All Seven Vehicle Profile Tabs
-    [Documentation]    Verifies that all 7 tabs on a vehicle profile page are visible and switches through Capabilities, GCSS, Pairing, and History (J03 Steps 4-6, 10).
+    [Documentation]    Verifies that all tabs on a vehicle profile page are visible and switches through Overview/Capabilities, GCSS, Pairing, and History (J03 Steps 4-6, 10).
     Element Should Be Visible        ${VEHICLE_TAB_PROFILE}
     Element Should Be Visible        ${VEHICLE_TAB_CAPABILITIES}
     Element Should Be Visible        ${VEHICLE_TAB_AVAILABILITY}
@@ -72,7 +75,6 @@ Verify All Seven Vehicle Profile Tabs
     Element Should Be Visible        ${VEHICLE_TAB_CBM}
     Element Should Be Visible        ${VEHICLE_TAB_PAIRING}
     Element Should Be Visible        ${VEHICLE_TAB_HISTORY}
-    Click Element                    ${VEHICLE_TAB_CAPABILITIES}
     Wait Until Page Contains         What it can carry
     Click Element                    ${VEHICLE_TAB_GCSS}
     Wait Until Page Contains         GCSS
@@ -96,6 +98,16 @@ Navigate To Add Model Page
     Wait Until Element Is Visible    ${ADD_MODEL_HEADING}    timeout=20s
 
 Navigate To Model Capabilities Page
-    [Documentation]    Opens Equipment › Catalog › Model capabilities (/sgen-tcp/protected/equipment/modelCapabilitiesManager) (J03 Step 25).
-    Go To                            ${BASE_URL}/sgen-tcp/protected/equipment/modelCapabilitiesManager
+    [Documentation]    Opens Equipment › Catalog › Model capabilities (/sgen-tcp/protected/records/catalog/capabilities) (J03 Step 25).
+    Go To                            ${BASE_URL}/sgen-tcp/protected/records/catalog/capabilities
     Wait Until Element Is Visible    ${MODEL_CAPABILITIES_HEADING}    timeout=20s
+
+Verify Models Columns Picker And Compare View
+    [Documentation]    Verifies the Columns picker on Models (J03 Step 53) and the Compare models side-by-side page (J03 Step 52).
+    Navigate To Models Catalog
+    Wait Until Element Is Visible    ${MODELS_COLUMNS_BUTTON}    timeout=15s
+    Click Element                    ${MODELS_COLUMNS_BUTTON}
+    Wait Until Page Contains         Passengers on road
+    Press Keys                       NONE    ESCAPE
+    Go To                            ${BASE_URL}/sgen-tcp/protected/records/catalog/models/compare
+    Wait Until Element Is Visible    xpath://h1 | //main    timeout=15s

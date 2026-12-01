@@ -79,10 +79,10 @@ Step 21 To 23: Fill Cargo Line And Verify Optional Funding Step
     ...    qty=2
     ...    weight=1200
     # Step 23: Verify negative cost is rejected on Funding and commercial
-    Input Text                       ${FUNDING_ESTIMATED_COST_INPUT}    -1
+    Press Keys                       ${FUNDING_ESTIMATED_COST_INPUT}    CTRL+a    BACKSPACE    -1
     Click Element                    ${WIZARD_NEXT_BUTTON}
     Wait Until Element Is Visible    ${WIZARD_STEP_PROBLEM}
-    Clear Element Text               ${FUNDING_ESTIMATED_COST_INPUT}
+    Press Keys                       ${FUNDING_ESTIMATED_COST_INPUT}    CTRL+a    BACKSPACE    0
     Complete Wizard Step 4 Funding Optional
 
 Step 24: Review Readiness And Save TMR Draft

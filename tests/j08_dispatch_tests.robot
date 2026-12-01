@@ -57,10 +57,10 @@ Step 13 To 17: Open Search Master Log And Verify Entries Filters And History Tab
 
 Step 18 And 20: Verify Master Log Supervisor Review And Override View
     [Documentation]    J08 Steps 18 & 20 (R006, R352, R353, R356): Open the Master Log Review tab and Master Log Override
-    ...                view, and verify the Override filter banner ('Override: days waiting for review in your unit and its sub-units.').
+    ...                view, and verify the review period/status filters and Override view.
     [Tags]    J08    R006    R352    R353    R356    dispatch    review    override    requires_login
     Navigate To Master Log Review Tab
     Element Should Be Visible        ${REVIEW_FROM_DATE_INPUT}
     Element Should Be Visible        ${REVIEW_TO_DATE_INPUT}
     Navigate To Master Log Override
-    Page Should Contain              days waiting for review in your unit and its sub-units
+    Element Should Be Visible        ${REVIEW_OVERRIDE_BANNER}

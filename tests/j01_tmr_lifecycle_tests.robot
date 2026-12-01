@@ -61,7 +61,7 @@ Step 5: Recall Submitted TMR Back To Draft
         Click Element                ${ACTION_RECALL_TO_DRAFT_BUTTON}
         Wait Until Element Is Visible    ${DIALOG_REASON_TEXTAREA}
         Input Text                   ${DIALOG_REASON_TEXTAREA}    Recalling to draft in automated J01 test to verify R410/R433
-        Click Element                xpath://div[@role='dialog']//button[normalize-space()='Recall to draft']
+        Click Element                xpath://*[@role='dialog' or @role='alertdialog']//button[normalize-space()='Recall to draft' or contains(normalize-space(), 'Recall')]
         Wait Until Page Contains     Draft    timeout=15s
     END
 

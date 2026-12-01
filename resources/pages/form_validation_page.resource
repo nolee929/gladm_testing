@@ -12,6 +12,7 @@ Resource          navigation_page.resource
 # Public Request Account Form (/request-account)
 # ==============================================================================
 ${REQ_ACCT_FORM}                    css:form[aria-label="Request an account"]
+${REQ_ACCT_MILITARY_BTN}            xpath://fieldset[@data-testid="request-account-type"]//button[contains(., 'Military')] | //button[contains(., 'Military')]
 ${REQ_ACCT_SUMMARY}                 id:request-account-summary
 ${REQ_ACCT_FIRST_NAME}              id:request-account-firstName
 ${REQ_ACCT_FIRST_NAME_ERR}          id:request-account-firstName-error
@@ -130,12 +131,18 @@ Verify Field Not Marked Aria Invalid
 # Public Request Account Form Navigation & Validation Keywords
 # ==============================================================================
 Open Public Request Account Form
-    [Documentation]    Navigates to /request-account and accepts the DoD Notice and Consent banner if shown.
+    [Documentation]    Navigates to /request-account, accepts the DoD Notice and Consent banner if shown,
+    ...                and selects 'Military' on Step 1 of 2 (J11 Step 19) to reveal the Step 2 details form.
     Go To    ${BASE_URL}/request-account
     ${has_consent}=    Run Keyword And Return Status
     ...    Wait Until Element Is Visible    ${DOD_AGREE_BUTTON}    5s
     IF    ${has_consent}
         Click Button    ${DOD_AGREE_BUTTON}
+    END
+    ${has_step1}=    Run Keyword And Return Status
+    ...    Wait Until Element Is Visible    ${REQ_ACCT_MILITARY_BTN}    10s
+    IF    ${has_step1}
+        Click Element    ${REQ_ACCT_MILITARY_BTN}
     END
     Wait Until Element Is Visible    ${REQ_ACCT_FORM}    ${EXPLICIT_WAIT}
 

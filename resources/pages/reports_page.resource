@@ -11,24 +11,24 @@ Resource          ../../variables/config.resource
 
 *** Variables ***
 # URLs
-${REPORTS_LIBRARY_URL}              ${BASE_URL}/protected/reports
-${REPORT_COMPTROLLER_URL}           ${BASE_URL}/protected/reports/comptroller
-${REPORT_CARGO_BY_CLASS_URL}        ${BASE_URL}/protected/reports/cargo-by-class
-${REPORT_UNIT_CARGO_URL}            ${BASE_URL}/protected/reports/unit-cargo-fuel-mileage
-${REPORT_VEHICLE_CARGO_URL}         ${BASE_URL}/protected/reports/vehicle-cargo-fuel-mileage
-${REPORT_EQUIP_AVAIL_URL}           ${BASE_URL}/protected/reports/equipment-availability
-${REPORT_EQUIP_UTIL_URL}            ${BASE_URL}/protected/reports/equipment-utilization
-${REPORT_GCSS_URL}                  ${BASE_URL}/protected/reports/gcss
-${REPORT_DRIVER_AVAIL_URL}          ${BASE_URL}/protected/reports/driver-availability
-${REPORT_DRIVER_LOG_URL}            ${BASE_URL}/protected/reports/driver-log
-${REPORT_INDIV_OPERATOR_URL}        ${BASE_URL}/protected/reports/individual-operator
-${REPORT_INDIV_ROLLUP_URL}          ${BASE_URL}/protected/reports/individual-rollup
-${REPORT_UNIT_LICENSE_URL}          ${BASE_URL}/protected/reports/unit-license
-${REPORT_PERSONNEL_LICENSE_URL}     ${BASE_URL}/protected/reports/personnel-license
-${REPORT_EXPIRED_LICENSES_URL}      ${BASE_URL}/protected/reports/expired-licenses
-${REPORT_RUN_ROSTER_URL}            ${BASE_URL}/protected/reports/run-roster
-${REPORT_MASTER_LOG_DISPATCH_URL}   ${BASE_URL}/protected/reports/master-log-dispatch
-${REPORT_DATA_SUMMARY_URL}          ${BASE_URL}/protected/reports/data-summary
+${REPORTS_LIBRARY_URL}              ${BASE_URL}/sgen-tcp/protected/reports
+${REPORT_COMPTROLLER_URL}           ${BASE_URL}/sgen-tcp/protected/reports/comptroller
+${REPORT_CARGO_BY_CLASS_URL}        ${BASE_URL}/sgen-tcp/protected/reports/cargo-by-class
+${REPORT_UNIT_CARGO_URL}            ${BASE_URL}/sgen-tcp/protected/reports/unit-cargo-fuel-mileage
+${REPORT_VEHICLE_CARGO_URL}         ${BASE_URL}/sgen-tcp/protected/reports/vehicle-cargo-fuel-mileage
+${REPORT_EQUIP_AVAIL_URL}           ${BASE_URL}/sgen-tcp/protected/reports/equipment-availability
+${REPORT_EQUIP_UTIL_URL}            ${BASE_URL}/sgen-tcp/protected/reports/equipment-utilization
+${REPORT_GCSS_URL}                  ${BASE_URL}/sgen-tcp/protected/reports/gcss
+${REPORT_DRIVER_AVAIL_URL}          ${BASE_URL}/sgen-tcp/protected/reports/driver-availability
+${REPORT_DRIVER_LOG_URL}            ${BASE_URL}/sgen-tcp/protected/reports/driver-log
+${REPORT_INDIV_OPERATOR_URL}        ${BASE_URL}/sgen-tcp/protected/reports/individual-operator
+${REPORT_INDIV_ROLLUP_URL}          ${BASE_URL}/sgen-tcp/protected/reports/individual-rollup
+${REPORT_UNIT_LICENSE_URL}          ${BASE_URL}/sgen-tcp/protected/reports/unit-license
+${REPORT_PERSONNEL_LICENSE_URL}     ${BASE_URL}/sgen-tcp/protected/reports/personnel-license
+${REPORT_EXPIRED_LICENSES_URL}      ${BASE_URL}/sgen-tcp/protected/reports/expired-licenses
+${REPORT_RUN_ROSTER_URL}            ${BASE_URL}/sgen-tcp/protected/reports/run-roster
+${REPORT_MASTER_LOG_DISPATCH_URL}   ${BASE_URL}/sgen-tcp/protected/reports/master-log-dispatch
+${REPORT_DATA_SUMMARY_URL}          ${BASE_URL}/sgen-tcp/protected/reports/data-summary
 
 # Report Library Locators
 ${REPORT_LIBRARY_HEADING}           xpath=//h1[normalize-space()='Report library']

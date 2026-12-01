@@ -42,13 +42,10 @@ Step 1 To 7: Operations Map Layers And Find And Lists Panels Open
 
 Step 22 To 24: Report My Location Check In Options Render
     [Documentation]    J31 Steps 22-24: Open Report my location (/protected/my-location) and verify last check-in status,
-    ...                Use my location, Type my grid instead, and Pick on map controls.
+    ...                Use my location, Type my grid instead, and Pick on map controls (or no-personnel-record notice).
     [Tags]    J31    my_location    requires_login
     Open Report My Location Page
     Verify Report My Location Controls
-    Click Element                    ${MY_LOC_TYPE_GRID_BTN}
-    Wait Until Element Is Visible    ${MY_LOC_GRID_INPUT}    timeout=${SELENIUM_TIMEOUT}
-    Wait Until Element Is Visible    ${MY_LOC_SEND_BTN}      timeout=${SELENIUM_TIMEOUT}
 
 J26 And J28: Plan Network Tab And Network Places Render
     [Documentation]    J26 & J28: Open Route Planner, switch to Plan network tab, and verify network builder

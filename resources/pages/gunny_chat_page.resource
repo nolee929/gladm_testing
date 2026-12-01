@@ -6,8 +6,8 @@ Library           SeleniumLibrary
 Resource          ../../variables/config.resource
 
 *** Variables ***
-${WHAT_GUNNY_CAN_DO_URL}            ${BASE_URL}/protected/help/gunny
-${WHATS_NEW_URL}                    ${BASE_URL}/protected/help/whats-new
+${WHAT_GUNNY_CAN_DO_URL}            ${BASE_URL}/sgen-tcp/protected/help/gunny
+${WHATS_NEW_URL}                    ${BASE_URL}/sgen-tcp/protected/help/whats-new
 
 # Gunny Assistant Locators (J30, J34)
 ${GUNNY_TOP_BAR_BTN}                xpath=//*[@data-slot='assistant-button'] | //button[contains(@aria-label,'Gunny')]
@@ -15,6 +15,7 @@ ${GUNNY_PANEL}                      xpath=//*[@aria-label='Gunny (AI assistant)'
 ${GUNNY_QUESTION_INPUT}             xpath=//textarea[contains(@placeholder,'Ask Gunny')] | //input[contains(@placeholder,'Ask Gunny')]
 ${GUNNY_SKIP_TOUR_BTN}              xpath=//button[normalize-space()='Skip tour' or normalize-space()='Start asking']
 ${GUNNY_CHATS_BTN}                  xpath=//button[normalize-space()='Chats' or @aria-label='Your chats']
+${GUNNY_ATTACH_BTN}                 xpath=//button[contains(.,'Attach') or contains(@aria-label,'Attach')]
 ${WHAT_GUNNY_HEADING}               xpath=//h1[normalize-space()='What Gunny can do']
 ${GUNNY_SAFETY_HEADING}             id=gunny-safety-title
 ${GUNNY_ASK_HEADING}                id=gunny-ask-title

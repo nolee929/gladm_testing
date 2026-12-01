@@ -27,7 +27,7 @@ J12-01 And J25-01 Verify Unit Settings Unit Users And Account Management Pages
     Open Unit Users Page
     Stop Test As Position
     Open Admin Or System Page And Verify Access Or Refusal    ${ADMIN_USERS_URL}               Users
-    Open Admin Or System Page And Verify Access Or Refusal    ${ADMIN_ROLE_REQUESTS_URL}       Role requests
+    Open Admin Or System Page And Verify Access Or Refusal    ${ADMIN_ROLE_REQUESTS_URL}       Role
     Open Admin Or System Page And Verify Access Or Refusal    ${ADMIN_ACCOUNT_REQUESTS_URL}    Account requests
     Open Admin Or System Page And Verify Access Or Refusal    ${ADMIN_FORGOT_PASSWORD_URL}     Forgot password
 
@@ -37,7 +37,7 @@ J13-01 Verify System Health Tools Settings Data Browser And Exercises Pages
     ...                the expected role refusal view (J13).
     [Tags]    j13    admin    system_tools    exercises    requires_login
     Open Admin Or System Page And Verify Access Or Refusal    ${SYSTEM_HEALTH_URL}       System health
-    Open Admin Or System Page And Verify Access Or Refusal    ${SYSTEM_TOOLS_URL}        System tools
+    Open Admin Or System Page And Verify Access Or Refusal    ${SYSTEM_TOOLS_URL}        Diagnostics
     Open Admin Or System Page And Verify Access Or Refusal    ${SYSTEM_SETTINGS_URL}     System settings
     Open Admin Or System Page And Verify Access Or Refusal    ${TEST_DATA_URL}           Test data
     Open Admin Or System Page And Verify Access Or Refusal    ${DATA_BROWSER_URL}        Data browser
@@ -52,7 +52,9 @@ J17-01 And J27-01 Verify Bulk Imports My Feedback And Data Feeds Pages
     Open Records Import Page
     Stop Test As Position
     Open My Feedback Page
-    Open Admin Or System Page And Verify Access Or Refusal    ${DATA_FEEDS_URL}    Data feeds
+    Open Admin Or System Page And Verify Access Or Refusal    ${DATA_FEEDS_URL}      Data feeds
+    Open Admin Or System Page And Verify Access Or Refusal    ${DATA_SOURCES_URL}    Data sources
+    Open Admin Or System Page And Verify Access Or Refusal    ${DATA_HOME_URL}       Data home
 
 J22-01 And J23-01 Verify Active Sessions And Time In GLADM Pages
     [Documentation]    Verifies Active sessions (/protected/admin/sessions) and Time in GLADM
@@ -65,11 +67,12 @@ J58-01 And J59-01 And J60-01 Verify Test As Position Practice Units And My Testi
     [Documentation]    Verifies Test as a position switching (J58), Practice units & Test sessions (J59),
     ...                and My testing & Test lead dashboard (J60).
     [Tags]    j58    j59    j60    testing    practice_units    requires_login
-    Start Test As Position    Dispatcher
+    Start Test As Position    Dispatcher    force=${True}
     Stop Test As Position
     Open My Testing Page
     Open Admin Or System Page And Verify Access Or Refusal    ${PRACTICE_UNITS_URL}    Practice units
     Open Admin Or System Page And Verify Access Or Refusal    ${TEST_SESSIONS_URL}     Test sessions
+    Open Admin Or System Page And Verify Access Or Refusal    ${TESTING_LEAD_URL}      Lead dashboard
 
 J65-01 Verify System Notices And Site Announcements Page Loads
     [Documentation]    Navigates to System notices (/protected/notifications/system) and verifies the

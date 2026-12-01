@@ -70,8 +70,10 @@ Fill New Mission Step 2 When And Who
     [Documentation]    Fills Step 2 (When and who) of the New Mission wizard and advances to Step 3 (Review) (J02 Step 4).
     [Arguments]    ${hours}=8    ${destination}=Camp San Mateo    ${poc}=SSgt J02 Planner    ${phone}=760-555-0102    ${requested_by}=1st Marine Regiment    ${report_to}=Supply Lot 4 (760-555-0199)
     Wait Until Element Is Visible    ${MISSION_DURATION_HOURS_INPUT}
-    Clear Element Text               ${MISSION_DURATION_HOURS_INPUT}
-    Input Text                       ${MISSION_DURATION_HOURS_INPUT}    ${hours}
+    Press Keys                       ${MISSION_DURATION_HOURS_INPUT}    CTRL+a    BACKSPACE    ${hours}
+    Wait Until Page Contains Element    xpath://input[@name='priority']    timeout=15s
+    ${priority_el}=                  Get WebElement    xpath:(//input[@name='priority'])[1]
+    Execute Javascript               if (!arguments[0].checked) { arguments[0].click(); }    ARGUMENTS    ${priority_el}
     Clear Element Text               ${MISSION_DESTINATION_INPUT}
     Input Text                       ${MISSION_DESTINATION_INPUT}       ${destination}
     ${cur_poc}=                      Get Value    ${MISSION_POC_INPUT}

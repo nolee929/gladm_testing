@@ -66,6 +66,6 @@ Step 9 To 11: Submit Draft LSR And Verify Recall Action
         IF    ${has_reason}
             Input Text               ${DIALOG_REASON_TEXTAREA}    Recalling LSR to draft in automated J16 test
         END
-        Click Element                xpath://div[@role='dialog']//button[contains(normalize-space(), 'Recall')]
+        Click Element                xpath://*[@role='dialog' or @role='alertdialog']//button[contains(normalize-space(), 'Recall')]
         Wait Until Page Contains     Draft    timeout=15s
     END

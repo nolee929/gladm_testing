@@ -6,7 +6,7 @@ Library           SeleniumLibrary
 Resource          ../../variables/config.resource
 
 *** Variables ***
-${MOTOR_POOL_URL}                   ${BASE_URL}/protected/motor-pool
+${MOTOR_POOL_URL}                   ${BASE_URL}/sgen-tcp/protected/motor-pool
 ${MOTOR_POOL_HEADING}               xpath=//h1[normalize-space()='Motor pool']
 ${MOTOR_POOL_COUNTS}                css=[data-slot='motorpool-counts']
 ${MOTOR_POOL_FIND_INPUT}            xpath=//input[@placeholder='Bumper number, serial or model']

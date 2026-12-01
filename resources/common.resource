@@ -23,6 +23,13 @@ Open Test Browser
     Open Browser    ${BASE_URL}    ${BROWSER}    options=${options}
     Set Selenium Implicit Wait    ${IMPLICIT_WAIT}
     Set Selenium Timeout          ${SELENIUM_TIMEOUT}
+    Execute Javascript
+    ...    try {
+    ...        localStorage.setItem('gladm.whatsNew.auto.noah.lee', 'off');
+    ...        localStorage.setItem('gladm.firstHourTour.noah.lee', JSON.stringify({status:'ended',tour:'general',step:0,at:new Date().toISOString()}));
+    ...        localStorage.setItem('gladm.utilitiesTourOffered.noah.lee', new Date().toISOString());
+    ...        sessionStorage.setItem('gladm.feedback.answersPrompt.noah.lee', '1');
+    ...    } catch(e) {}
 
 Close Test Browser
     [Documentation]    Closes all open browsers at the end of a test or suite.

@@ -6,8 +6,8 @@ Library           SeleniumLibrary
 Resource          ../../variables/config.resource
 
 *** Variables ***
-${DISPLAY_SETTINGS_URL}             ${BASE_URL}/protected/settings/display
-${NOTIFICATION_SETTINGS_URL}        ${BASE_URL}/protected/settings/notifications
+${DISPLAY_SETTINGS_URL}             ${BASE_URL}/sgen-tcp/protected/settings/display
+${NOTIFICATION_SETTINGS_URL}        ${BASE_URL}/sgen-tcp/protected/settings/notifications
 
 # Display Settings Locators (J32)
 ${DISPLAY_SETTINGS_HEADING}         xpath=//h1[normalize-space()='Display settings']

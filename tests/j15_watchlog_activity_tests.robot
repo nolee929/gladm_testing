@@ -61,3 +61,9 @@ Step 16 To 18: Help Capabilities Glossary And Form Library Render
     Search Glossary Term             TMR
     Open Form Library Page
     Page Should Contain              Transportation
+
+Step 26 And J95: Verify Watch Log SITREP And Help Policies And Contact Pages
+    [Documentation]    J15 Step 26, J89 & J95 Steps 14-15: Verify Send a SITREP on the Watch Log and
+    ...                Notices and policies (/protected/help/policies) and Contact (/protected/help/contact).
+    [Tags]    J15    J89    J95    watchlog    sitrep    help    policies    requires_login
+    Verify Watch Log SITREP Action And Help Policies Pages

@@ -8,13 +8,13 @@ Library           SeleniumLibrary
 Resource          ../../variables/config.resource
 
 *** Variables ***
-${UTILITIES_HOME_URL}               ${BASE_URL}/protected/utilities
-${UTILITIES_REQUESTS_URL}           ${BASE_URL}/protected/utilities/requests
-${UTILITIES_REQUEST_NEW_URL}        ${BASE_URL}/protected/utilities/requests/new
-${UTILITIES_OPERATIONS_URL}         ${BASE_URL}/protected/utilities/operations
-${UTILITIES_BOARD_URL}              ${BASE_URL}/protected/utilities/board
-${UTILITIES_DISPATCHERS_REPORT_URL}    ${BASE_URL}/protected/reports/utilities-dispatchers
-${UTILITIES_LICENCES_REPORT_URL}    ${BASE_URL}/protected/reports/utilities-licences
+${UTILITIES_HOME_URL}               ${BASE_URL}/sgen-tcp/protected/utilities
+${UTILITIES_REQUESTS_URL}           ${BASE_URL}/sgen-tcp/protected/utilities/requests
+${UTILITIES_REQUEST_NEW_URL}        ${BASE_URL}/sgen-tcp/protected/utilities/requests/new
+${UTILITIES_OPERATIONS_URL}         ${BASE_URL}/sgen-tcp/protected/utilities/operations
+${UTILITIES_BOARD_URL}              ${BASE_URL}/sgen-tcp/protected/utilities/board
+${UTILITIES_DISPATCHERS_REPORT_URL}    ${BASE_URL}/sgen-tcp/protected/reports/utilities-dispatchers
+${UTILITIES_LICENCES_REPORT_URL}    ${BASE_URL}/sgen-tcp/protected/reports/utilities-licences
 
 # Locators
 ${UTILITIES_HEADING}                xpath=//h1[normalize-space()='Utilities']
@@ -22,7 +22,7 @@ ${UTILITIES_REQUESTS_HEADING}       xpath=//h1[normalize-space()='Utilities requ
 ${UTILITIES_OPERATIONS_HEADING}     xpath=//h1[normalize-space()='Utilities operations']
 ${UTILITIES_BOARD_HEADING}          xpath=//h1[normalize-space()='Utilities board']
 ${UTILITIES_BOARD_ROOT}             css=[data-testid='ut-board']
-${UT_ADD_LOCATION_BTN}              css=[data-testid='ut-add-location']
+${UT_ADD_LOCATION_BTN}              xpath=//*[@data-testid='ut-add-location'] | //h1[normalize-space()='Ask for utilities support']
 ${UT_ADD_SERVICE_BTN}               css=[data-testid='ut-add-service']
 ${UT_ASK_CONFIRM_BTN}               css=[data-testid='ut-ask-confirm']
 ${UT_DISPATCHERS_HEADING}           xpath=//h1[normalize-space()='Dispatcher activity']

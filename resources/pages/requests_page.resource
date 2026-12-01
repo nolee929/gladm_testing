@@ -7,7 +7,7 @@ Resource          ../../variables/config.resource
 # Requests List & Navigation (J20 Steps 3-10, J01 Step 6)
 ${REQUESTS_HEADING}                 xpath://h1[normalize-space()='Requests']
 ${NEW_TMR_BUTTON}                   xpath://a[contains(., 'New TMR') or contains(., 'New request')] | //button[contains(., 'New TMR') or contains(., 'New request')]
-${NEW_GTR_BUTTON}                   xpath://a[contains(., 'New GTR')] | //button[contains(., 'New GTR')]
+${NEW_GTR_BUTTON}                   xpath://a[contains(., 'New GTR') or contains(., 'New request')] | //button[contains(., 'New GTR') or contains(., 'New request')]
 ${REQUEST_BOARD_BUTTON}             xpath://a[contains(., 'Board')] | //button[contains(., 'Board')]
 ${MORE_FILTERS_BUTTON}              xpath://button[contains(., 'More filters')]
 ${CLEAR_FILTERS_BUTTON}             xpath://button[contains(., 'Clear filters')]
@@ -93,8 +93,8 @@ ${ACTION_RECALL_TO_DRAFT_BUTTON}    xpath://button[normalize-space()='Recall to 
 ${ACTION_ACKNOWLEDGE_BUTTON}        xpath://button[normalize-space()='Acknowledge']
 ${ACTION_MARK_REVIEWED_BUTTON}      xpath://button[normalize-space()='Mark reviewed']
 ${ACTION_RETURN_TO_DRAFT_BUTTON}    xpath://button[normalize-space()='Return to draft']
-${DIALOG_CONFIRM_SUBMIT_BUTTON}     xpath://div[@role='dialog']//button[normalize-space()='Submit']
-${DIALOG_REASON_TEXTAREA}           xpath://div[@role='dialog']//textarea
+${DIALOG_CONFIRM_SUBMIT_BUTTON}     xpath://*[@role='dialog' or @role='alertdialog']//button[normalize-space()='Submit']
+${DIALOG_REASON_TEXTAREA}           xpath://*[@role='dialog' or @role='alertdialog']//textarea
 
 # Request Type Tabs (J05 Step 1, J16 Step 1)
 ${TYPE_TAB_ALL}                     xpath://button[@role='tab' and normalize-space()='All'] | //button[normalize-space()='All']
@@ -117,7 +117,7 @@ ${ROUTE_SEGMENT_ADD_INPUT}          xpath://label[contains(normalize-space(), 'A
 ${ROUTE_BATTLESPACES_SECTION}       css:[data-testid="route-battlespaces"]
 
 # GTR Review Queue Page (J05 Steps 10-11)
-${GTR_REVIEW_HEADING}               xpath://h1[normalize-space()='GTR Review']
+${GTR_REVIEW_HEADING}               xpath://h1[normalize-space()='GTR review' or normalize-space()='GTR Review']
 ${GTR_REVIEW_TAB_BATTLESPACE}       xpath://*[@role='tab'][starts-with(normalize-space(), 'Battlespace')] | //button[starts-with(normalize-space(), 'Battlespace')]
 ${GTR_REVIEW_TAB_MMCC}              xpath://*[@role='tab'][starts-with(normalize-space(), 'MMCC')] | //button[starts-with(normalize-space(), 'MMCC')]
 ${GTR_REVIEW_TAB_FTB}               xpath://*[@role='tab'][starts-with(normalize-space(), 'FTB')] | //button[starts-with(normalize-space(), 'FTB')]
@@ -186,7 +186,7 @@ Fill Wizard Step 2 Where And When
     Input Text                       ${DELIVERY_GRID_INPUT}        ${delivery_grid}
     Input Text                       ${ORIGINATOR_COMMENTS_INPUT}  ${comments}
     Click Element                    ${WIZARD_NEXT_BUTTON}
-    Wait Until Element Is Visible    ${WIZARD_STEP_CARGO}
+    Wait Until Element Is Visible    xpath://*[@data-testid="wizard-step-cargo" or @data-testid="wizard-step-convoy" or @data-testid="wizard-step-line-items"]
 
 Fill Wizard Step 3 Custom Cargo Line
     [Documentation]    Fills Line 1 on Step 3 (Cargo) with a custom pallet item and advances to Step 4 (J20 Steps 22-22a, J01 Step 2c).
@@ -198,7 +198,9 @@ Fill Wizard Step 3 Custom Cargo Line
         Wait Until Element Is Visible    ${CARGO_LINE_1_DESCRIPTION}
     END
     Input Text                       ${CARGO_LINE_1_DESCRIPTION}    ${description}
+    Wait Until Page Contains Element    xpath://select[@id='cargo-0-classOfSupply']/option[@value!='']    timeout=15s
     Select From List By Index        ${CARGO_LINE_1_CLASS_SELECT}   1
+    Wait Until Page Contains Element    xpath://select[@id='cargo-0-cargoType']/option[@value!='']    timeout=15s
     Select From List By Index        ${CARGO_LINE_1_TYPE_SELECT}    1
     Clear Element Text               ${CARGO_LINE_1_QTY_INPUT}
     Input Text                       ${CARGO_LINE_1_QTY_INPUT}      ${qty}
@@ -241,8 +243,14 @@ Fill GTR Wizard Step 3 Convoy
     Wait Until Element Is Visible    ${WIZARD_STEP_CONVOY}
     Input Text                       ${CONVOY_CALL_SIGN_INPUT}       ${call_sign}
     Input Text                       ${CONVOY_NUMBER_INPUT}          ${convoy_num}
+    Wait Until Page Contains Element    xpath://label[contains(normalize-space(), 'Convoy Classification')]/following::select[1]/option[@value!='']    timeout=15s
     Select From List By Index        ${CONVOY_CLASSIFICATION_SELECT}    1
     Wait Until Element Is Visible    ${CONVOY_REVIEW_PATH_NOTE}
+    ${has_branch_radio}=             Run Keyword And Return Status    Page Should Contain Element    xpath://input[@name='convoyBranch']
+    IF    ${has_branch_radio}
+        ${branch_el}=                Get WebElement    xpath:(//input[@name='convoyBranch'])[1]
+        Execute Javascript           if (!arguments[0].checked) { arguments[0].click(); }    ARGUMENTS    ${branch_el}
+    END
     Input Text                       ${CONVOY_COMMANDER_INPUT}       ${commander}
     Element Should Be Visible        ${CONVOY_PAX_TOTAL}
     Element Should Be Visible        ${CONVOY_VEHICLE_TOTAL}
@@ -277,10 +285,12 @@ Fill LSR Wizard Step 3 Supply Line Item
     Wait Until Element Is Visible    ${WIZARD_STEP_LINE_ITEMS}
     Click Element                    ${LSR_ADD_SUPPLY_LINE_BUTTON}
     Wait Until Element Is Visible    ${LSR_LINE_1_CLASS_SELECT}
+    Wait Until Page Contains Element    xpath://select[@id='item-0-classOfSupply']/option[@value!='']    timeout=15s
     Select From List By Index        ${LSR_LINE_1_CLASS_SELECT}      1
     Input Text                       ${LSR_LINE_1_DESCRIPTION_INPUT}    ${description}
     Clear Element Text               ${LSR_LINE_1_QTY_INPUT}
     Input Text                       ${LSR_LINE_1_QTY_INPUT}         ${qty}
+    Wait Until Page Contains Element    xpath://select[@id='item-0-unitOfIssue']/option[@value!='']    timeout=15s
     Select From List By Index        ${LSR_LINE_1_UNIT_SELECT}       1
     Click Element                    ${WIZARD_NEXT_BUTTON}
     Wait Until Element Is Visible    ${WIZARD_HEADING}

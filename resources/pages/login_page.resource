@@ -21,6 +21,9 @@ ${KC_SIGN_IN_BUTTON}            id:kc-login
 ${KC_FORGOT_PASSWORD_LINK}      id:gladm-forgot-password-link
 ${KC_REQUEST_ACCESS_LINK}       id:gladm-request-access-link
 
+# Step 2b: Keycloak One-Time Code (login-otp.ftl)
+${KC_OTP_INPUT}                 id:otp
+
 # Public Request Account & Forgot Password Pages (J11 Steps 18-20)
 ${REQUEST_ACCOUNT_URL}          ${BASE_URL}/request-account
 ${FORGOT_PASSWORD_URL}          ${BASE_URL}/forgot-password
@@ -37,6 +40,10 @@ Verify Request Account Page Accessible
     ${has_consent}=                  Run Keyword And Return Status    Wait Until Element Is Visible    ${DOD_AGREE_BUTTON}    timeout=5s
     IF    ${has_consent}
         Click Button                 ${DOD_AGREE_BUTTON}
+    END
+    ${has_step1}=                    Run Keyword And Return Status    Wait Until Element Is Visible    xpath://button[contains(., 'Military')]    timeout=10s
+    IF    ${has_step1}
+        Click Element                xpath://button[contains(., 'Military')]
     END
     Wait Until Page Contains Element    ${SEND_REQUEST_BUTTON}
     Element Should Be Visible        ${BACK_TO_SIGNIN_LINK}
@@ -119,8 +126,18 @@ Submit One Time Code
     END
 
 Sign In To GLADM With Env Credentials
-    [Documentation]    Completes the full J11 sign-in flow (DoD Consent -> Username/Password -> 6-digit OTP).
+    [Documentation]    Completes the full J11 sign-in flow (DoD Consent -> Username/Password -> 6-digit OTP),
+    ...                or reuses the active authenticated session when already signed in via the session proxy.
     [Arguments]    ${otp_override}=${EMPTY}
+    ${has_session}=    Run Keyword And Return Status    File Should Exist    ${AUTH_SESSION_FILE}
+    IF    ${has_session}
+        Go To    ${APP_URL}/protected/today
+        ${already_in}=    Run Keyword And Return Status    Wait Until Location Contains    /sgen-tcp/protected/    timeout=8s
+        IF    ${already_in}
+            Wait Until Element Is Visible    xpath://header | //main | //*[@data-slot="app-shell"]    timeout=${SELENIUM_TIMEOUT}
+            RETURN
+        END
+    END
     ${user}    ${pass}    ${env_otp}=    Load Credentials From Env File
     ${otp_to_use}=    Set Variable If    '${otp_override}' != ''    ${otp_override}    ${env_otp}
     Accept DoD Notice And Consent

@@ -8,11 +8,11 @@ Resource          ../../variables/config.resource
 
 *** Variables ***
 # URLs
-${SAFETY_URL}                       ${BASE_URL}/protected/safety
-${MISHAPS_LIST_URL}                 ${BASE_URL}/protected/safety/mishaps
-${MISHAP_NEW_URL}                   ${BASE_URL}/protected/safety/mishaps/new
-${CITATIONS_LIST_URL}               ${BASE_URL}/protected/safety/citations
-${CITATION_NEW_URL}                 ${BASE_URL}/protected/safety/citations/new
+${SAFETY_URL}                       ${BASE_URL}/sgen-tcp/protected/safety
+${MISHAPS_LIST_URL}                 ${BASE_URL}/sgen-tcp/protected/safety/mishaps
+${MISHAP_NEW_URL}                   ${BASE_URL}/sgen-tcp/protected/safety/mishaps/new
+${CITATIONS_LIST_URL}               ${BASE_URL}/sgen-tcp/protected/safety/citations
+${CITATION_NEW_URL}                 ${BASE_URL}/sgen-tcp/protected/safety/citations/new
 
 # Mishaps List Locators
 ${MISHAPS_HEADING}                  xpath=//h1[normalize-space()='Mishaps']

@@ -41,8 +41,7 @@ Step 4 And 24: Create Vehicles Only Mission And Validate Duration Bounds
     [Tags]    J02    R201    R243    R245    missions    wizard    requires_login
     Start New Vehicles Only Mission Wizard
     # Verify Takes (hours) > 720 validation (feedback #966)
-    Clear Element Text               ${MISSION_DURATION_HOURS_INPUT}
-    Input Text                       ${MISSION_DURATION_HOURS_INPUT}    800
+    Press Keys                       ${MISSION_DURATION_HOURS_INPUT}    CTRL+a    BACKSPACE    800
     Click Element                    ${MISSION_NEXT_BUTTON}
     Wait Until Page Contains         720
     # Fill valid Step 2 fields and proceed to Review

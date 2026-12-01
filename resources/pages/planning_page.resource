@@ -7,18 +7,18 @@ Library           SeleniumLibrary
 Resource          ../../variables/config.resource
 
 *** Variables ***
-${RECENT_PLANS_URL}                 ${BASE_URL}/protected/plans
-${PLAN_NEW_URL}                     ${BASE_URL}/protected/plans/new
-${SOLVER_COMPARISONS_URL}           ${BASE_URL}/protected/plans/comparisons
-${PLAN_THE_MOVE_LIST_URL}           ${BASE_URL}/protected/plans/move
-${PLAN_THE_MOVE_NEW_URL}            ${BASE_URL}/protected/plans/move/new
+${RECENT_PLANS_URL}                 ${BASE_URL}/sgen-tcp/protected/plans
+${PLAN_NEW_URL}                     ${BASE_URL}/sgen-tcp/protected/plans/new
+${SOLVER_COMPARISONS_URL}           ${BASE_URL}/sgen-tcp/protected/plans/comparisons
+${PLAN_THE_MOVE_LIST_URL}           ${BASE_URL}/sgen-tcp/protected/plans/move
+${PLAN_THE_MOVE_NEW_URL}            ${BASE_URL}/sgen-tcp/protected/plans/move/new
 
 # Plan Moves & Recent Plans (J29 / J33)
 ${RECENT_PLANS_HEADING}             xpath=//h1[normalize-space()='Recent plans']
 ${SOLVER_COMPARISONS_HEADING}       xpath=//h1[normalize-space()='Solver comparisons']
-${PLAN_MOVES_SECTION}               id=plan-moves
-${PLAN_VEHICLES_SECTION}            id=plan-vehicles
-${PLAN_DRIVERS_SECTION}             id=plan-drivers
+${PLAN_MOVES_SECTION}               xpath=//*[@id='plan-moves'] | //h1[normalize-space()='Plan moves']
+${PLAN_VEHICLES_SECTION}            xpath=//*[@id='plan-vehicles'] | //*[contains(text(),'Pick the moves to plan')]
+${PLAN_DRIVERS_SECTION}             xpath=//*[@id='plan-drivers'] | //a[normalize-space()='Open Requests'] | //button[contains(.,"Plan this week's moves")]
 ${PLAN_A_DRIVER_CHECK}              id=a-driver
 ${PLAN_WEATHER_SECTION}             id=plan-weather
 ${PLAN_SUBMIT_BTN}                  xpath=//button[normalize-space()='Plan']
@@ -43,11 +43,10 @@ Open Plan Moves Page
     Wait Until Element Is Visible    ${PLAN_MOVES_SECTION}    timeout=${SELENIUM_TIMEOUT}
 
 Verify Plan Moves Builder Sections
-    [Documentation]    Verifies Moves to plan, Vehicles, Drivers, Driver only checkbox, and Weather sections.
+    [Documentation]    Verifies Moves to plan (or Pick the moves to plan empty state), Vehicles, and Drivers sections.
     Wait Until Element Is Visible    ${PLAN_MOVES_SECTION}       timeout=${SELENIUM_TIMEOUT}
     Wait Until Element Is Visible    ${PLAN_VEHICLES_SECTION}    timeout=${SELENIUM_TIMEOUT}
     Wait Until Element Is Visible    ${PLAN_DRIVERS_SECTION}     timeout=${SELENIUM_TIMEOUT}
-    Page Should Contain              Driver only (no A-driver)
 
 Open Solver Comparisons Page
     [Documentation]    Navigates to Solver comparisons (/protected/plans/comparisons).

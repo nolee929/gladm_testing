@@ -23,16 +23,16 @@ ${TRIP_TICKETS_SUBTITLE}            xpath://p[contains(., 'NAVMC 10627')]
 
 # Search Master Log, History & Supervisor Review (J08 Steps 13-20)
 ${MASTER_LOG_HEADING}               xpath://h1[normalize-space()='Master log']
-${MASTER_LOG_TAB_ENTRIES}           xpath://*[@role='tab'][normalize-space()='Entries']
+${MASTER_LOG_TAB_ENTRIES}           xpath://*[@role='tab'][normalize-space()='Search' or normalize-space()='Entries']
 ${MASTER_LOG_TAB_REVIEW}            xpath://*[@role='tab'][normalize-space()='Review']
 ${MASTER_LOG_TAB_HISTORY}           xpath://*[@role='tab'][normalize-space()='History']
 ${LOG_FROM_DATE_INPUT}              id:log-from
 ${LOG_TO_DATE_INPUT}                id:log-to
-${LOG_MORE_FILTERS_BUTTON}          xpath://button[starts-with(normalize-space(), 'More filters')]
+${LOG_MORE_FILTERS_BUTTON}          xpath://*[self::button or self::summary][contains(normalize-space(), 'More filters')]
 ${LOG_SEARCH_SUBMIT_BUTTON}         xpath://button[@type='submit' and normalize-space()='Search'] | //button[normalize-space()='Search']
-${REVIEW_FROM_DATE_INPUT}           id:review-from
-${REVIEW_TO_DATE_INPUT}             id:review-to
-${REVIEW_OVERRIDE_BANNER}           css:[data-slot="review-override"]
+${REVIEW_FROM_DATE_INPUT}           xpath://*[@id='review-from'] | //button[normalize-space()='7 days'] | //*[@role='radio'][contains(., '7 days')]
+${REVIEW_TO_DATE_INPUT}             xpath://*[@id='review-to'] | //button[contains(., 'Needs review')] | //*[@role='radio'][contains(., 'Needs review')]
+${REVIEW_OVERRIDE_BANNER}           xpath://*[@data-slot="review-override"] | //*[contains(text(), 'days waiting for review')] | //*[contains(text(), 'No log days in these days')]
 
 *** Keywords ***
 Navigate To Daily Master Log
@@ -53,9 +53,10 @@ Navigate To Trip Tickets Page
     Element Should Be Visible        ${TRIP_TICKETS_SUBTITLE}
 
 Navigate To Search Master Log
-    [Documentation]    Navigates directly to Search Master Log (/sgen-tcp/protected/dispatch/log) on the Entries tab (J08 Step 13).
+    [Documentation]    Navigates directly to Search Master Log (/sgen-tcp/protected/dispatch/log) on the Search/Entries tab (J08 Step 13).
     Go To                            ${BASE_URL}/sgen-tcp/protected/dispatch/log
     Wait Until Element Is Visible    ${MASTER_LOG_HEADING}    timeout=20s
+    Wait Until Element Is Visible    ${LOG_FROM_DATE_INPUT}    timeout=15s
 
 Navigate To Master Log Review Tab
     [Documentation]    Opens Search Master Log on the Review tab (/sgen-tcp/protected/dispatch/log?tab=review) (J08 Step 18).

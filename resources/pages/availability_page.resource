@@ -6,10 +6,10 @@ Library           SeleniumLibrary
 Resource          ../../variables/config.resource
 
 *** Variables ***
-${RECORDS_AVAILABILITY_URL}         ${BASE_URL}/protected/records/availability
-${PERSONNEL_AVAILABILITY_LIST_URL}    ${BASE_URL}/protected/availability/personnel/list
-${EQUIPMENT_AVAILABILITY_LIST_URL}    ${BASE_URL}/protected/availability/equipment/list
-${DRIVER_AVAILABILITY_REPORT_URL}   ${BASE_URL}/protected/reports/driver-availability
+${RECORDS_AVAILABILITY_URL}         ${BASE_URL}/sgen-tcp/protected/records/availability
+${PERSONNEL_AVAILABILITY_LIST_URL}    ${BASE_URL}/sgen-tcp/protected/availability/personnel/list
+${EQUIPMENT_AVAILABILITY_LIST_URL}    ${BASE_URL}/sgen-tcp/protected/availability/equipment/list
+${DRIVER_AVAILABILITY_REPORT_URL}   ${BASE_URL}/sgen-tcp/protected/reports/driver-availability
 
 ${AVAILABILITY_HEADING}             xpath=//h1[contains(.,'Availability') or contains(.,'availability')]
 ${DRIVER_AVAIL_REPORT_HEADING}      xpath=//h1[contains(.,'Driver availability')]

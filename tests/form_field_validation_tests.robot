@@ -230,7 +230,7 @@ Equipment New Model Form Validates 13 Digit NSN And Numeric Capacity Fields
     ...                13-digit NSN format (like 2320-01-523-1234) and numeric/decimal input modes
     ...                for vehicle weight, payload, dimensions, and seating capacities.
     [Tags]    requires_login    form_validation    equipment    J03    J62
-    Go To    ${BASE_URL}/sgen-tcp/protected/records/models/new
+    Go To    ${BASE_URL}/sgen-tcp/protected/records/catalog/models/new
     Wait Until Element Is Visible    ${MODEL_NSN_INPUT}    ${EXPLICIT_WAIT}
 
     Verify Input Attribute Equals    ${MODEL_NSN_INPUT}          maxlength    16

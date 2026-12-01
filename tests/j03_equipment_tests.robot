@@ -68,3 +68,9 @@ Step 18 To 21 And 25: Verify TAMCNs Models NSN Check And Model Capabilities
     Wait Until Page Contains         Enter the NSN
     Navigate To Model Capabilities Page
     Element Should Be Visible        ${ONLY_UNIT_DIFFERS_CHECKBOX}
+
+Step 52 To 53: Compare Models Side By Side And Choose Columns On Models
+    [Documentation]    J03 Steps 52-53 & J87: Verify the Columns selector on Models (Passengers on road, In your units)
+    ...                and the side-by-side Compare models page (/protected/records/catalog/models/compare).
+    [Tags]    J03    J87    catalog    models    compare    columns    requires_login
+    Verify Models Columns Picker And Compare View

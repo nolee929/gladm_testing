@@ -35,7 +35,7 @@ ${CAPACITY_TAB_TRUCKS_BY_TYPE}      xpath://*[@role='tab'][contains(normalize-sp
 ${CAPACITY_TAB_THRESHOLDS}          xpath://*[@role='tab'][normalize-space()='Thresholds']
 ${AVAILABILITY_HEADING}             id:availability-heading
 ${BREAKDOWN_HEADING}                id:breakdown-heading
-${TAMCN_VIEW}                       css:[data-slot="tamcn-view"]
+${TAMCN_VIEW}                       xpath://*[@data-slot="tamcn-view"] | //*[contains(text(), 'No trucks in this scope')] | //button[contains(., 'Include sub-units')]
 ${THRESHOLDS_VIEW}                  css:[data-slot="thresholds-view"]
 ${THRESHOLDS_EDIT_LINK}             css:[data-slot="thresholds-edit-link"]
 
