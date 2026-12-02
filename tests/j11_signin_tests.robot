@@ -8,17 +8,22 @@ Resource          ../resources/pages/navigation_page.resource
 Test Setup        Open Test Browser
 Test Teardown     Close Test Browser
 
+*** Variables ***
+${LOGIN_URL}      ${BASE_URL}/login
+
 *** Test Cases ***
 Step 1: DoD Notice And Consent Should Appear Before Sign In
     [Documentation]    J11 Step 1 (R315): Verify the DoD Notice and Consent page, classification banners,
     ...                and 'I agree' button appear before any sign-in fields. (Does not attempt login).
     [Tags]    smoke    J11    R315    safe
+    [Setup]    Open Test Browser    ${LOGIN_URL}
     Verify DoD Notice And Consent Page
 
 Step 1 To 2: Accepting DoD Notice Should Redirect To Keycloak Sign In
     [Documentation]    J11 Step 1-2 (R315, R458): Verify clicking 'I agree' redirects to 'Sign in to GLADM'
     ...                with Username, Password, Forgot password, and Request access links. (Does not submit credentials).
     [Tags]    smoke    J11    R315    R458    safe
+    [Setup]    Open Test Browser    ${LOGIN_URL}
     Accept DoD Notice And Consent
     Wait Until Element Is Visible    ${KC_USERNAME_INPUT}
     Title Should Be                  Sign in to GLADM
