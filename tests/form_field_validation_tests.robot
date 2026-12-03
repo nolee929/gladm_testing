@@ -16,6 +16,12 @@ Resource          ../resources/pages/utilities_page.resource
 Resource          ../resources/pages/supply_page.resource
 Suite Setup       Open Test Browser
 Suite Teardown    Close Test Browser
+Test Setup        Prepare Form Validation Test
+
+*** Variables ***
+# Sign-in state for the protected tests: not_tried, ok or failed.
+${FORM_SUITE_LOGIN}    not_tried
+${FORM_SUITE_LOGIN_ERROR}    ${EMPTY}
 
 *** Test Cases ***
 # ==============================================================================
@@ -144,9 +150,12 @@ Public Forgot Password Form Enforces Field Value Types And Conditional Identity 
 # ==============================================================================
 Authenticate For Protected Form Validation Suite
     [Documentation]    Logs into GLADM once for the protected form validation tests.
+    ...                Fails if sign-in fails; the protected tests after it are then skipped, not failed.
     [Tags]    requires_login    form_validation
-    Sign In To GLADM With Env Credentials
-    Dismiss Post Login Popups If Present
+    [Setup]    NONE
+    Ensure Form Suite Signed In
+    IF    $FORM_SUITE_LOGIN == 'failed'    Fail    Sign-in failed: ${FORM_SUITE_LOGIN_ERROR}
+    Close Site Announcement If Open
 
 Transportation Request Form Validates Date Time Phone Email And Numeric Cargo Fields
     [Documentation]    Verifies that the Transportation Request wizard (/sgen-tcp/protected/requests)
@@ -305,3 +314,32 @@ Utilities Request And Supply Calculators Validate 4 Digit MOS And Day Range 1 To
     Input Text                  ${CALC_DAYS_INPUT}    14
     Press Keys                  ${CALC_DAYS_INPUT}    TAB
     Verify Field Not Marked Aria Invalid    ${CALC_DAYS_INPUT}
+
+*** Keywords ***
+Prepare Form Validation Test
+    [Documentation]    Test Setup for every test in this suite.
+    ...                Protected (requires_login) tests sign in first if no earlier test has, and are
+    ...                skipped if sign-in failed, so a broken login does not fail every protected test or
+    ...                stop the public form tests. Then closes any site announcement that is showing.
+    IF    'requires_login' in $TEST_TAGS
+        Ensure Form Suite Signed In
+        Skip If    $FORM_SUITE_LOGIN == 'failed'    Skipped: GLADM sign-in failed (${FORM_SUITE_LOGIN_ERROR})
+    END
+    Run Keyword And Ignore Error    Close Site Announcement If Open
+
+Ensure Form Suite Signed In
+    [Documentation]    Signs in once per suite run and records the result in ${FORM_SUITE_LOGIN}.
+    ...                Sign-in is tried only once, so a broken login costs one attempt, not one per test.
+    IF    $FORM_SUITE_LOGIN != 'not_tried'    RETURN
+    ${status}    ${error}=    Run Keyword And Ignore Error    Sign In And Dismiss Popups
+    IF    $status == 'PASS'
+        Set Suite Variable    ${FORM_SUITE_LOGIN}    ok
+    ELSE
+        Set Suite Variable    ${FORM_SUITE_LOGIN}    failed
+        Set Suite Variable    ${FORM_SUITE_LOGIN_ERROR}    ${error}
+        Log    Sign-in failed; protected form tests will be skipped: ${error}    WARN
+    END
+
+Sign In And Dismiss Popups
+    Sign In To GLADM With Env Credentials
+    Dismiss Post Login Popups If Present
