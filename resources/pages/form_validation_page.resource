@@ -55,19 +55,19 @@ ${FORGOT_PW_SUBMIT_BTN}             css:form[aria-label="Forgot password"] butto
 # ==============================================================================
 ${WIZARD_PICKUP_DATE_FIELD}         id:wizard-pickup-time
 ${WIZARD_PICKUP_TIME_OF_DAY_FIELD}  id:wizard-pickup-time-time
-${WIZARD_PICKUP_TIME_ERR}           id:wizard-pickup-time-error
+${WIZARD_PICKUP_DATE_ERR}           id:wizard-pickup-time-date-error
+${WIZARD_PICKUP_TIME_ERR}           id:wizard-pickup-time-time-error
 ${WIZARD_DELIVERY_DATE_FIELD}       id:wizard-delivery-time
 ${WIZARD_DELIVERY_TIME_OF_DAY}      id:wizard-delivery-time-time
-${WIZARD_DELIVERY_TIME_ERR}         id:wizard-delivery-time-error
+${WIZARD_DELIVERY_DATE_ERR}         id:wizard-delivery-time-date-error
+${WIZARD_DELIVERY_TIME_ERR}         id:wizard-delivery-time-time-error
 
 # ==============================================================================
 # Protected Equipment & New Model Form (/sgen-tcp/protected/records/models/new)
 # ==============================================================================
 ${MODEL_NSN_INPUT}                  xpath://label[contains(normalize-space(), 'NSN')]/following::input[1]
 ${MODEL_NAME_INPUT}                 xpath://label[contains(normalize-space(), 'Model')]/following::input[1]
-${MODEL_PAYLOAD_INPUT}              xpath://label[contains(normalize-space(), 'Payload')]/following::input[1]
-${MODEL_CAB_SEATS_INPUT}            xpath://label[contains(normalize-space(), 'Cab seats')]/following::input[1]
-${MODEL_SAVE_BTN}                   xpath://button[contains(normalize-space(), 'Create model') or contains(normalize-space(), 'Save')]
+${MODEL_SAVE_BTN}                   xpath://button[@type='submit' and normalize-space()='Add']
 
 # ==============================================================================
 # Protected Watch Log 9-Line MEDEVAC Form (/protected/watchlog/create/medevac)
@@ -204,7 +204,7 @@ Verify Date And Time Field Prevents Invalid Inputs
     [Documentation]    Tests a GLADM DateTimeField (e.g., #wizard-pickup-time and #wizard-pickup-time-time)
     ...                against non-date text, numeric slash dates, impossible calendar days, and invalid 24h times,
     ...                then verifies valid "dd MMM yyyy" and "HH:MM" values are accepted.
-    [Arguments]    ${date_locator}    ${time_locator}    ${error_locator}
+    [Arguments]    ${date_locator}    ${time_locator}    ${date_error_locator}    ${time_error_locator}
     Wait Until Element Is Visible    ${date_locator}    ${EXPLICIT_WAIT}
     Verify Input Attribute Equals    ${date_locator}    placeholder    dd MMM yyyy
     Verify Input Attribute Equals    ${time_locator}    placeholder    HH:MM
@@ -214,23 +214,23 @@ Verify Date And Time Field Prevents Invalid Inputs
     Clear Input Via Keyboard    ${date_locator}
     Input Text    ${date_locator}    invalid-date-text
     Press Keys    ${date_locator}    TAB
-    Wait Until Element Is Visible    ${error_locator}    ${EXPLICIT_WAIT}
-    Element Should Contain    ${error_locator}    Type a date like
+    Wait Until Element Is Visible    ${date_error_locator}    ${EXPLICIT_WAIT}
+    Element Should Contain    ${date_error_locator}    Type a date like
     Verify Field Marked Aria Invalid    ${date_locator}
 
     # 2. Numeric slash date (MM/DD/YYYY) is rejected to prevent day/month ambiguity
     Clear Input Via Keyboard    ${date_locator}
     Input Text    ${date_locator}    10/11/2026
     Press Keys    ${date_locator}    TAB
-    Wait Until Element Is Visible    ${error_locator}    ${EXPLICIT_WAIT}
-    Element Should Contain    ${error_locator}    Type the month as a word
+    Wait Until Element Is Visible    ${date_error_locator}    ${EXPLICIT_WAIT}
+    Element Should Contain    ${date_error_locator}    Type the month as a word
 
     # 3. Impossible calendar day (31 Feb 2026) is rejected
     Clear Input Via Keyboard    ${date_locator}
     Input Text    ${date_locator}    31 Feb 2026
     Press Keys    ${date_locator}    TAB
-    Wait Until Element Is Visible    ${error_locator}    ${EXPLICIT_WAIT}
-    Element Should Contain    ${error_locator}    February 2026 has no day 31
+    Wait Until Element Is Visible    ${date_error_locator}    ${EXPLICIT_WAIT}
+    Element Should Contain    ${date_error_locator}    February 2026 has no day 31
 
     # 4. Valid date (15 Oct 2026) is accepted
     Clear Input Via Keyboard    ${date_locator}
@@ -241,16 +241,16 @@ Verify Date And Time Field Prevents Invalid Inputs
     Clear Input Via Keyboard    ${time_locator}
     Input Text    ${time_locator}    25:99
     Press Keys    ${time_locator}    TAB
-    Wait Until Element Is Visible    ${error_locator}    ${EXPLICIT_WAIT}
-    Element Should Contain    ${error_locator}    Type a 24-hour time like 14:30 (00:00 to 23:59)
+    Wait Until Element Is Visible    ${time_error_locator}    ${EXPLICIT_WAIT}
+    Element Should Contain    ${time_error_locator}    Type a 24-hour time like 14:30 (00:00 to 23:59)
     Verify Field Marked Aria Invalid    ${time_locator}
 
     # 6. Alphabetic time string is rejected
     Clear Input Via Keyboard    ${time_locator}
     Input Text    ${time_locator}    abcd
     Press Keys    ${time_locator}    TAB
-    Wait Until Element Is Visible    ${error_locator}    ${EXPLICIT_WAIT}
-    Element Should Contain    ${error_locator}    Type a 24-hour time like 14:30
+    Wait Until Element Is Visible    ${time_error_locator}    ${EXPLICIT_WAIT}
+    Element Should Contain    ${time_error_locator}    Type a 24-hour time like 14:30
 
     # 7. Valid 24-hour time (08:30) is accepted and clears error
     Clear Input Via Keyboard    ${time_locator}

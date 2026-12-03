@@ -39,6 +39,7 @@ ${WATCHLOG_PRIORITY_SELECT}         xpath=//label[contains(.,'Priority')]/follow
 ${WATCHLOG_SUBJECT_INPUT}           xpath=//label[contains(.,'Subject')]/following::input[1]
 ${WATCHLOG_WHAT_HAPPENED_INPUT}     xpath=//label[contains(.,'What happened')]/following::textarea[1]
 ${WATCHLOG_SUBMIT_BTN}              xpath=//button[@type='submit' and contains(.,'Add to the log')]
+${MEDEVAC_SUBMIT_BTN}               xpath=//button[@type='submit' and contains(.,'Send the MEDEVAC request')]
 ${MEDEVAC_LINE1_GRID_INPUT}         xpath=//label[contains(.,'Line 1. Pick-up site (grid)')]/following::input[1]
 ${MEDEVAC_LINE2_FREQ_INPUT}         xpath=//label[contains(.,'Line 2. Radio frequency')]/following::input[1]
 ${MEDEVAC_LINE4_EQUIP_SELECT}       xpath=//label[contains(.,'Line 4. Special equipment')]/following::input[1]

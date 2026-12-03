@@ -165,7 +165,7 @@ Transportation Request Form Validates Date Time Phone Email And Numeric Cargo Fi
     Clear Input Via Keyboard         ${WHAT_PHONE_INPUT}
     Input Text                       ${WHAT_PHONE_INPUT}    123
     Click Element                    ${WIZARD_NEXT_BUTTON}
-    Wait Until Page Contains         Enter a phone number with at least 7 digits (or a 4–5 digit DSN extension).    ${EXPLICIT_WAIT}
+    Wait Until Page Contains         phone needs at least 7 digits (now 3)    ${EXPLICIT_WAIT}
 
     # 2. Enter valid phone to advance to Step 2 (Where and When) and validate DateTimeField
     Clear Input Via Keyboard    ${WHAT_PHONE_INPUT}
@@ -174,7 +174,7 @@ Transportation Request Form Validates Date Time Phone Email And Numeric Cargo Fi
     Wait Until Element Is Visible    ${WIZARD_STEP_WHERE}    ${EXPLICIT_WAIT}
 
     Verify Date And Time Field Prevents Invalid Inputs
-    ...    ${WIZARD_PICKUP_DATE_FIELD}    ${WIZARD_PICKUP_TIME_OF_DAY_FIELD}    ${WIZARD_PICKUP_TIME_ERR}
+    ...    ${WIZARD_PICKUP_DATE_FIELD}    ${WIZARD_PICKUP_TIME_OF_DAY_FIELD}    ${WIZARD_PICKUP_DATE_ERR}    ${WIZARD_PICKUP_TIME_ERR}
 
 Personnel Form Validates Name Letters Middle Initial 10 Digit EDIPI Email And Past Date Of Birth
     [Documentation]    Verifies that the Add a Person form (/sgen-tcp/protected/records/personnel/new) rejects
@@ -227,27 +227,32 @@ Personnel Form Validates Name Letters Middle Initial 10 Digit EDIPI Email And Pa
     Verify Field Not Marked Aria Invalid    ${NEW_PERSON_DOB_INPUT}
 
 Equipment New Model Form Validates 13 Digit NSN And Numeric Capacity Fields
-    [Documentation]    Verifies that the New Model form (/sgen-tcp/protected/records/models/new) enforces
-    ...                13-digit NSN format (like 2320-01-523-1234) and numeric/decimal input modes
-    ...                for vehicle weight, payload, dimensions, and seating capacities.
+    [Documentation]    Verifies that the Add a model form (/sgen-tcp/protected/records/catalog/models/new)
+    ...                requires an NSN of at most 16 characters ("Enter the NSN, e.g. 2320-01-439-5438.",
+    ...                "At most 16 characters (now N).").
+    ...                The live form has no capacity or other number fields any more (checked 2026-12-03).
+    ...                NSN is a search box (NSN, model or name), so its length is checked on Add, not by maxlength.
+    ...                The form is never saved: no TAMCN is picked, so Add only shows the errors.
     [Tags]    requires_login    form_validation    equipment    J03    J62
     Go To    ${BASE_URL}/sgen-tcp/protected/records/catalog/models/new
     Wait Until Element Is Visible    ${MODEL_NSN_INPUT}    ${EXPLICIT_WAIT}
 
-    Verify Input Attribute Equals    ${MODEL_NSN_INPUT}          maxlength    16
-    Verify Input Attribute Equals    ${MODEL_PAYLOAD_INPUT}      inputmode    decimal
-    Verify Input Attribute Equals    ${MODEL_CAB_SEATS_INPUT}    inputmode    numeric
-
-    # Enter invalid NSN and attempt to save
-    Input Text      ${MODEL_NAME_INPUT}    MTVR MK23 Test
-    Input Text      ${MODEL_NSN_INPUT}     12345-BAD-NSN
+    # Empty NSN: Add asks for one
+    Input Text      ${MODEL_NAME_INPUT}    MK23
     Click Button    ${MODEL_SAVE_BTN}
-    Wait Until Page Contains    Enter a 13-digit NSN (like 2320-01-523-1234), or leave it blank.    ${EXPLICIT_WAIT}
+    Wait Until Page Contains    Enter the NSN, e.g. 2320-01-439-5438.    ${EXPLICIT_WAIT}
 
-    # Enter valid 13-digit NSN
+    # NSN over 16 characters (19 here); typing into Model afterwards closes the NSN search list
+    Input Text      ${MODEL_NSN_INPUT}     2320-01-447-3892-99
+    Input Text      ${MODEL_NAME_INPUT}    MK23
+    Click Button    ${MODEL_SAVE_BTN}
+    Wait Until Page Contains    At most 16 characters (now 19).    ${EXPLICIT_WAIT}
+
+    # Valid 13-digit NSN clears the error
     Clear Input Via Keyboard      ${MODEL_NSN_INPUT}
     Input Text                    ${MODEL_NSN_INPUT}    2320-01-447-3892
     Textfield Value Should Be     ${MODEL_NSN_INPUT}    2320-01-447-3892
+    Wait Until Page Does Not Contain    At most 16 characters    ${EXPLICIT_WAIT}
 
 Watch Log 9 Line MEDEVAC Form Validates Whole Number Patient Counts And MGRS Grid
     [Documentation]    Verifies that the Watch Log 9-Line MEDEVAC form (/protected/watchlog/create/medevac)
@@ -268,7 +273,7 @@ Watch Log 9 Line MEDEVAC Form Validates Whole Number Patient Counts And MGRS Gri
     Press Keys                  ${MEDEVAC_WALKING_INPUT}    TAB
 
     # Submit or trigger validation on the 9-Line MEDEVAC form
-    Click Button    ${WATCHLOG_SUBMIT_BTN}
+    Click Button    ${MEDEVAC_SUBMIT_BTN}
     Wait Until Page Contains    Enter a whole number, or 0.    ${EXPLICIT_WAIT}
 
     # Replace with valid whole numbers and valid MGRS grid
