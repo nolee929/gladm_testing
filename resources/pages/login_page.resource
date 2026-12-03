@@ -3,6 +3,7 @@ Documentation     Page Object for the GLADM DoD Notice and Consent wrapper and K
 Library           SeleniumLibrary
 Library           OperatingSystem
 Library           String
+Library           ../SessionCookies.py
 Resource          ../../variables/config.resource
 
 *** Variables ***
@@ -182,16 +183,22 @@ Submit One Time Code
 
 Sign In To GLADM With Env Credentials
     [Documentation]    Completes the full J11 sign-in flow (DoD Consent -> Username/Password -> 6-digit OTP),
-    ...                or reuses the active authenticated session when already signed in via the session proxy.
+    ...                or reuses the session saved in ${AUTH_SESSION_FILE} by an earlier sign-in in this
+    ...                or another browser. The saved cookies are refreshed after every successful sign-in or reuse.
     [Arguments]    ${otp_override}=${EMPTY}
-    ${has_session}=    Run Keyword And Return Status    File Should Exist    ${AUTH_SESSION_FILE}
-    IF    ${has_session}
+    ${restored}=    Restore Session Cookies    ${AUTH_SESSION_FILE}    ${BASE_URL}/robots.txt
+    IF    ${restored} > 0
         Go To    ${APP_URL}/protected/today
-        ${already_in}=    Run Keyword And Return Status    Wait Until Location Contains    /sgen-tcp/protected/    timeout=8s
+        ${already_in}=    Run Keyword And Return Status    Wait For Protected App Shell
         IF    ${already_in}
-            Wait Until Element Is Visible    xpath://header | //main | //*[@data-slot="app-shell"]    timeout=${SELENIUM_TIMEOUT}
+            Save Session Cookies    ${AUTH_SESSION_FILE}
             RETURN
         END
+        Log    Saved session was not accepted; signing in again.    console=True
+    END
+    ${location}=    Get Location
+    IF    $location.endswith('/robots.txt')
+        Go To    ${BASE_URL}
     END
     ${user}    ${pass}    ${env_otp}=    Load Credentials From Env File
     ${cli_otp}=    Get Variable Value    ${OTP}    ${EMPTY}
@@ -203,5 +210,11 @@ Sign In To GLADM With Env Credentials
     Submit Keycloak Username And Password    ${user}    ${pass}
     Submit One Time Code                     ${otp_to_use}
     Wait Until Location Contains             /sgen-tcp/protected    timeout=${SELENIUM_TIMEOUT}
-    ${cookies}=    Get Cookies               as_dict=False
-    Evaluate       (lambda p, c: (__import__('os').makedirs(__import__('os').path.dirname(p), exist_ok=True), open(p, 'w').write(__import__('json').dumps({'cookies': c}, indent=2))))('${AUTH_SESSION_FILE}', $cookies)
+    Save Session Cookies                     ${AUTH_SESSION_FILE}
+
+Wait For Protected App Shell
+    [Documentation]    Passes only when the browser is inside the signed-in app, not on the DoD notice or Keycloak.
+    Wait Until Location Contains     /sgen-tcp/protected/    timeout=8s
+    Wait Until Element Is Visible    xpath://header | //main | //*[@data-slot="app-shell"]    timeout=${SELENIUM_TIMEOUT}
+    Location Should Contain          /sgen-tcp/protected/
+    Page Should Not Contain Element    ${DOD_AGREE_BUTTON}

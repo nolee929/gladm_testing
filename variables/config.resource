@@ -13,7 +13,7 @@ ${E2E_DESKTOP_HEIGHT}   900
 ${E2E_MOCK_USER}        mock.user
 ${BROWSER}              chrome
 ${HEADLESS}             ${True}
-${PROXY_SERVER}         http://127.0.0.1:8899
+${PROXY_SERVER}         ${EMPTY}
 ${AUTH_SESSION_FILE}    /tmp/opencode/auth_session.json
 ${IGNORE_CERT_ERRORS}   ${True}
 ${IMPLICIT_WAIT}        5s

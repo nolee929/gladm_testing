@@ -667,6 +667,13 @@ class E2EHelper:
         except WebDriverException:
             self._driver.set_window_size(w, h)
 
+    @keyword("Set Touch Viewport")
+    def set_touch_viewport(self, width: int, height: int, mobile: bool = True) -> None:
+        self._driver.execute_cdp_cmd("Emulation.setDeviceMetricsOverride", {
+            "width": width, "height": height, "deviceScaleFactor": 1, "mobile": mobile
+        })
+        self._driver.execute_cdp_cmd("Emulation.setTouchEmulationEnabled", {"enabled": True})
+
     @keyword("Set Browser Timezone")
     def set_browser_timezone(self, timezone_id: str) -> None:
         """Overrides the browser's IANA timezone via Chrome CDP (e.g. America/Los_Angeles)."""
@@ -1745,6 +1752,58 @@ class E2EHelper:
         self.press_key_combo("Escape")
         return links
 
+    def _collect_sheet_links_current_app(self) -> list[dict[str, str]]:
+        sheet = '[data-slot="nav-sheet"]'
+        sections = r"/^Menu, [0-9]+ sections$/"
+        groups = r"/menu, [0-9]+ groups?$/"
+        pages = r"/, [0-9]+ pages?$/"
+
+        def list_at(level):
+            return self.wait_for_role_element("list", name=level, within=sheet)
+
+        def links_in(scope):
+            return self._driver.execute_script(
+                "return Array.from(arguments[0].querySelectorAll('a[href]'), "
+                "a => ({label: a.innerText.trim(), href: a.getAttribute('href')}));", scope
+            )
+
+        def rows(level):
+            labels = self._driver.execute_script(
+                "return Array.from(arguments[0].querySelectorAll('button'), "
+                "b => b.querySelector('span')?.innerText.trim());", list_at(level)
+            )
+            if not labels or not all(labels):
+                raise AssertionError(f"Empty or unnamed rows in phone menu {level}: {labels}")
+            return labels
+
+        def drill(level, index, label):
+            self.click_role_element("button", within=list_at(level), index=index)
+            self.wait_for_role_element("heading", name=label, exact=True, within=sheet)
+
+        self.click_role_element("button", name="More", exact=True, within='nav[aria-label="Main"]')
+        self.wait_for_role_element("dialog", name="Menu", exact=True)
+        help_region = self.wait_for_role_element("region", name="Help and settings", within=sheet)
+        links = links_in(help_region)
+        for index, section in enumerate(rows(sections)):
+            drill(sections, index, section)
+            if self.count_role_elements("list", name=groups, within=sheet):
+                for overview in self._query_role("list", name=r"/ overview, [0-9]+ pages?$/", within=sheet):
+                    links.extend(links_in(overview))
+                for group_index, group in enumerate(rows(groups)):
+                    drill(groups, group_index, group)
+                    page_list = list_at(pages)
+                    self.wait_for_role_element("link", within=page_list)
+                    links.extend(links_in(page_list))
+                    self.click_role_element("button", name=f"Back to {section}", exact=True, within=sheet)
+                    list_at(groups)
+            else:
+                links.extend(links_in(list_at(pages)))
+            self.click_role_element("button", name="Back to all sections", exact=True, within=sheet)
+            list_at(sections)
+        self.press_key_combo("Escape")
+        self.verify_role_element_hidden("dialog", name="Menu", exact=True)
+        return links
+
     def _wait_for_css(self, selector: str, timeout: float = 15.0) -> Any:
         deadline = time.monotonic() + float(timeout)
         while time.monotonic() < deadline:
@@ -1765,6 +1824,10 @@ class E2EHelper:
         use_cache: bool = False,
     ) -> list[dict[str, str]]:
         """Collects unique internal desktop nav links across every app in the switcher (port of navlinks-walk.ts)."""
+        return self._collect_nav_links(app_base_url, only_apps, use_cache, phone=False)
+
+    def _collect_nav_links(self, app_base_url, only_apps=None, use_cache=False, *, phone):
+        collect = self._collect_sheet_links_current_app if phone else self._collect_rail_links_current_app
         base = app_base_url.rstrip("/")
         if use_cache and not only_apps and base in self._nav_links_cache:
             return [dict(item) for item in self._nav_links_cache[base]]
@@ -1795,7 +1858,7 @@ class E2EHelper:
                 self._driver.get(f"{base}/protected/apps/{app}")
                 self.wait_for_app_shell(timeout=30.0)
                 self.wait_for_url_pattern(r"/protected/(today|future-ops|itemeyes|war-reserve)", timeout=20.0)
-            for item in self._collect_rail_links_current_app():
+            for item in collect():
                 href = item.get("href", "")
                 if not href or "/docs/" in href or href.startswith("/login/") or re.match(r"^https?://", href):
                     continue
@@ -1818,10 +1881,19 @@ class E2EHelper:
     ) -> dict[str, Any]:
         """Collects desktop nav links, checks total count (when expected_total > 0), and walks every link in area."""
         self.install_runtime_error_monitors()
-        all_links = self.collect_desktop_nav_links(app_base_url, use_cache=use_cache)
+        links = self.collect_desktop_nav_links(app_base_url, use_cache=use_cache)
+        return self._walk_nav_area(area, app_base_url, links, expected_total, max_links)
+
+    @keyword("Walk Phone Nav Area")
+    def walk_phone_nav_area(self, area: str, app_base_url: str, expected_total: int) -> dict[str, Any]:
+        self.install_runtime_error_monitors()
+        links = self._collect_nav_links(app_base_url, phone=True)
+        return self._walk_nav_area(area, app_base_url, links, expected_total)
+
+    def _walk_nav_area(self, area, app_base_url, all_links, expected_total, max_links=0):
         if int(expected_total) > 0 and len(all_links) != int(expected_total):
             raise AssertionError(
-                f"Expected {expected_total} unique desktop nav links, collected {len(all_links)}"
+                f"Expected {expected_total} unique nav links, collected {len(all_links)}"
             )
         in_area = [lnk for lnk in all_links if lnk["area"] == area]
         if not in_area:
@@ -1865,10 +1937,10 @@ class E2EHelper:
         if problems:
             deduped = list(dict.fromkeys(problems))
             raise AssertionError(
-                f"Desktop nav walk ({area}) found {len(deduped)} broken link(s) across {visited} visited:\n"
+                f"Nav walk ({area}) found {len(deduped)} broken link(s) across {visited} visited:\n"
                 + "\n".join(deduped)
             )
-        logger.info(f"Desktop nav walk ({area}): {visited}/{len(in_area)} links clean (total nav={len(all_links)})")
+        logger.info(f"Nav walk ({area}): {visited}/{len(in_area)} links clean (total nav={len(all_links)})")
         return {"area": area, "visited": visited, "in_area": len(in_area), "total": len(all_links)}
 
     def _wait_for_settle_shell_or_boundary(self, timeout: float = 20.0) -> str:
@@ -1894,6 +1966,14 @@ class E2EHelper:
     def verify_admin_only_desktop_nav_links(self, app_base_url: str) -> None:
         """Port of checkAdminOnlyNavLinks in navlinks-walk.ts for desktop System Support user."""
         links = self.collect_desktop_nav_links(app_base_url, only_apps=["admin"])
+        self._verify_admin_pages(app_base_url, links)
+
+    @keyword("Verify Admin Only Phone Nav Links")
+    def verify_admin_only_phone_nav_links(self, app_base_url: str) -> None:
+        links = self._collect_nav_links(app_base_url, only_apps=["admin"], phone=True)
+        self._verify_admin_pages(app_base_url, links)
+
+    def _verify_admin_pages(self, app_base_url, links):
         hrefs = {lnk["href"] for lnk in links}
         origin = re.match(r"^(https?://[^/]+)", app_base_url).group(1)  # type: ignore[union-attr]
         for item in ADMIN_ONLY_NAV_LINKS:
