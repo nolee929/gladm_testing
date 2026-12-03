@@ -170,7 +170,7 @@ Submit One Time Code
     IF    '${otp_code}' != ''
         Input Text      ${KC_OTP_INPUT}    ${otp_code}
         Click Button    ${KC_SIGN_IN_BUTTON}
-        Wait Until Element Is Not Visible    ${KC_OTP_INPUT}    timeout=${OTP_TIMEOUT}
+        Wait Until Element Is Not Visible    ${KC_OTP_INPUT}    timeout=${SELENIUM_TIMEOUT}    error=OTP code was rejected or expired. Please provide a fresh 6-digit authenticator code.
     ELSE IF    ${is_headless}
         ${entered_otp}=    Prompt For OTP In Terminal    ${OTP_TIMEOUT}
         Input Text         ${KC_OTP_INPUT}    ${entered_otp}
@@ -202,3 +202,6 @@ Sign In To GLADM With Env Credentials
     Accept DoD Notice And Consent
     Submit Keycloak Username And Password    ${user}    ${pass}
     Submit One Time Code                     ${otp_to_use}
+    Wait Until Location Contains             /sgen-tcp/protected    timeout=${SELENIUM_TIMEOUT}
+    ${cookies}=    Get Cookies               as_dict=False
+    Evaluate       (lambda p, c: (__import__('os').makedirs(__import__('os').path.dirname(p), exist_ok=True), open(p, 'w').write(__import__('json').dumps({'cookies': c}, indent=2))))('${AUTH_SESSION_FILE}', $cookies)

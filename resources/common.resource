@@ -6,7 +6,12 @@ Resource          ../variables/config.resource
 *** Keywords ***
 Open Test Browser
     [Documentation]    Opens the configured browser at the requested URL.
-    [Arguments]        ${start_url}=${BASE_URL}
+    ...                When MOCK_MODE is True, skips --proxy-server and maps BASE_URL to MOCK_BASE_URL.
+    [Arguments]        ${start_url}=${BASE_URL}    ${window_size}=1920,1080
+    ${is_mock}=        Convert To Boolean    ${MOCK_MODE}
+    IF    ${is_mock} and '${start_url}' == '${BASE_URL}'
+        ${start_url}=    Set Variable    ${MOCK_APP_URL}
+    END
     ${options}=        Evaluate              sys.modules['selenium.webdriver'].ChromeOptions()    sys, selenium.webdriver
     ${is_headless}=    Convert To Boolean    ${HEADLESS}
     IF    ${is_headless}
@@ -18,14 +23,16 @@ Open Test Browser
         Call Method    ${options}    add_argument    --ignore-certificate-errors
     END
     ${use_proxy}=    Get Variable Value    ${PROXY_SERVER}    ${EMPTY}
-    IF    '${use_proxy}' != '${EMPTY}'
+    IF    not ${is_mock} and '${use_proxy}' != '${EMPTY}'
         Call Method    ${options}    add_argument    --proxy-server\=${use_proxy}
     END
-    Call Method    ${options}    add_argument    --window-size\=1920,1080
+    Call Method    ${options}    add_argument    --window-size\=${window_size}
     Open Browser    ${start_url}    ${BROWSER}    options=${options}
     Set Selenium Implicit Wait    ${IMPLICIT_WAIT}
     Set Selenium Timeout          ${SELENIUM_TIMEOUT}
-    Suppress Onboarding Prompts
+    IF    not ${is_mock}
+        Suppress Onboarding Prompts
+    END
 
 Suppress Onboarding Prompts
     [Documentation]    Sets per-user browser preferences when .env supplies a USERNAME.

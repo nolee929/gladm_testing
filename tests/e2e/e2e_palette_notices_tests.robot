@@ -1,0 +1,318 @@
+*** Settings ***
+Documentation     Phase 1 Critical E2E Suite — Command Palette, What's New, Classification Banners, Notification Settings, Empty States & Watch/Map/Today (Desktop 1440x900).
+...               Ported from Playwright critical specs:
+...               - palette.spec.ts
+...               - palette-goto.spec.ts
+...               - whats-new.spec.ts
+...               - banner-center.spec.ts
+...               - notification-settings.spec.ts
+...               - empty-states.spec.ts
+...               - watch-map-today.spec.ts
+Resource          ../../resources/e2e_fixtures.resource
+Test Teardown     Close E2E Browser
+Force Tags        e2e    e2e_critical    e2e_palette_notices
+
+*** Variables ***
+${WATCH_EXTRA_ROLES}        ["WATCHOFFICER"]
+${TESTER_LEAD_ROLES}        ["TESTER", "TESTLEAD"]
+
+*** Test Cases ***
+# ==============================================================================
+# palette.spec.ts (Dual-mode core + mock fixture lookups)
+# ==============================================================================
+Command Palette Opens With Advertised Shortcut Focuses Combobox And Closes On Escape
+    [Documentation]    Port of palette.spec.ts (desktop): opens via advertised Mod+K shortcut,
+    ...                verifies combobox focus, and confirms Escape closes and returns focus to opener.
+    [Tags]             spec:palette
+    Open E2E Desktop Browser    navigate_to=protected/today
+    Open Command Palette With Shortcut
+    Verify Role Element Focused    combobox    within=[role="dialog"]
+    Press Key Combo    Escape
+    Verify Role Element Hidden    dialog    Search
+
+    # Keyboard opener returns focus on Escape
+    ${opener}=    Wait For Role Element    button    Search and create    within=header, [role="banner"]
+    Execute Javascript    arguments[0].focus();    ARGUMENTS    ${opener}
+    Press Key Combo    Enter
+    Verify Role Element Visible    dialog    Search
+    Press Key Combo    Escape
+    Verify Role Element Hidden    dialog    Search
+    Verify Role Element Focused    button    Search and create    within=header, [role="banner"]
+
+Command Palette Ranks Trip Tickets Availability Rollup Start TMR And Records Recent Picks
+    [Documentation]    Port of palette.spec.ts (desktop): checks ranking for 'trip', 'availability rollup',
+    ...                'tmr', and verifies Recent picks group appears after selecting Trip tickets.
+    [Tags]             spec:palette
+    Open E2E Desktop Browser    navigate_to=protected/today
+    Open Command Palette With Shortcut
+    Fill Role Element    combobox    ${NONE}    availability rollup    within=[role="dialog"]
+    Verify Role Element Visible    option    /Capacity board/    within=[role="dialog"]
+    ${old_rollup}=    Count Role Elements    option    /Availability Rollup/    within=[role="dialog"]
+    Should Be Equal As Integers    ${old_rollup}    0
+
+    # 'trip' ranks Trip tickets first; Enter opens it and focuses main
+    Fill Role Element    combobox    ${NONE}    trip    within=[role="dialog"]
+    ${first_opt}=    Wait For Role Element    option    within=[role="dialog"]    index=0
+    ${first_txt}=    Get Text    ${first_opt}
+    Should Contain    ${first_txt}    Trip tickets
+    Press Key Combo    Enter
+    Verify Role Element Hidden    dialog    Search
+    Wait For Url Pattern    /protected/dispatch/trip-tickets$
+    Verify Role Element Focused    main
+
+    # Recent picks now contains Trip tickets
+    Open Command Palette With Button
+    Verify Role Element Visible    group    Recent    within=[role="dialog"]
+    Verify Element Contains Text    [role="dialog"]    Trip tickets
+
+    # 'tmr' ranks Start a TMR first and opens New TMR form
+    Fill Role Element    combobox    ${NONE}    tmr    within=[role="dialog"]
+    ${tmr_opt}=    Wait For Role Element    option    within=[role="dialog"]    index=0
+    ${tmr_txt}=    Get Text    ${tmr_opt}
+    Should Contain    ${tmr_txt}    Start a TMR
+    Press Key Combo    Enter
+    Wait For Url Pattern    /protected/requests/new\\?type=TMR$
+
+Command Palette Finds MEDEVAC By Shorthand 9 And Mock TMR By Number
+    [Documentation]    Port of palette.spec.ts (feedback #11 & server search, desktop):
+    ...                '9' ranks Log a MEDEVAC first in Watch floor, and '#T26' finds mock TMRs.
+    [Tags]             mock_only    spec:palette
+    Require Mock Mode
+    Open E2E Desktop Browser    navigate_to=protected/today
+    Open Command Palette With Shortcut
+    Fill Role Element    combobox    ${NONE}    \#T26    within=[role="dialog"]
+    Verify Role Element Visible    group    Requests    within=[role="dialog"]
+    Verify Role Element Visible    option    /^TMR T26/    within=[role="dialog"]
+    Press Key Combo    Escape
+
+    Goto E2E App    protected/apps/watch
+    Wait For Url Pattern    /protected/today
+    Open Command Palette With Shortcut
+    Fill Role Element    combobox    ${NONE}    9    within=[role="dialog"]
+    ${first_opt}=    Wait For Role Element    option    within=[role="dialog"]    index=0
+    ${first_txt}=    Get Text    ${first_opt}
+    Should Contain    ${first_txt}    Log a MEDEVAC
+    Press Key Combo    Enter
+    Wait For Url Pattern    /protected/watchlog/create/medevac$
+
+# ==============================================================================
+# palette-goto.spec.ts
+# ==============================================================================
+Command Palette On The Map Opens Red Beach Pin And Tracked LCAC Card
+    [Documentation]    Port of palette-goto.spec.ts (desktop 1440): searching 'red beach' opens the
+    ...                Operations map focused on Red Beach with pin & card; searching 'LCAC 91' moves to craft card.
+    [Tags]             mock_only    spec:palette-goto
+    Require Mock Mode
+    Open E2E Desktop Browser    fixed_map_tiles=${True}    navigate_to=protected/apps/watch
+    Wait For Url Pattern    /protected/today
+
+    Open Command Palette With Button
+    ${palette}=    Wait For Role Element    dialog    Search
+    Fill Role Element    combobox    ${NONE}    red beach    within=${palette}
+    Click Role Element    option    /Red Beach, MCB Camp Pendleton/    within=${palette}
+    Verify Role Element Hidden    dialog    Search
+    Wait For Url Pattern    /protected/map\\?.*focus=place(%3A|:)900000027
+    Verify Role Element Visible    region    Place: Red Beach, MCB Camp Pendleton    timeout=20
+    Verify Element Contains Text    [data-slot="ops-pin"]    Red Beach, MCB Camp Pendleton
+    Verify No Horizontal Overflow
+
+    Open Command Palette With Button
+    ${palette}=    Wait For Role Element    dialog    Search
+    Fill Role Element    combobox    ${NONE}    LCAC 91    within=${palette}
+    Verify Role Element Visible    option    within=${palette}    timeout=15
+    Press Key Combo    Enter
+    Verify Role Element Hidden    dialog    Search
+    Wait For Url Pattern    focus=(asset|tracked)
+    Verify Role Element Visible    dialog    /LCAC/    timeout=20
+    Wait Until Page Does Not Contain Element    css:[data-slot="ops-pin"]    timeout=10s
+
+# ==============================================================================
+# whats-new.spec.ts (Dual-mode routes + mock-only pop-up & update bar)
+# ==============================================================================
+Whats New Legacy Release Notes Redirects And Command Palette Finds Whats New
+    [Documentation]    Port of whats-new.spec.ts (with everything seen):
+    ...                /protected/help/releaseNotes redirects to /protected/help/whats-new,
+    ...                and searching "what's new" in the command palette navigates there.
+    [Tags]             spec:whats-new
+    Open E2E Desktop Browser    navigate_to=protected/help/releaseNotes
+    Wait For Url Pattern    /protected/help/whats-new$
+    Verify Role Element Visible    heading    What's new    level=1
+
+    Goto E2E App    protected/today
+    Open Command Palette With Button
+    Fill Role Element    combobox    ${NONE}    what's new    within=[role="dialog"]
+    Verify Role Element Visible    option    /What's new/    within=[role="dialog"]
+    Verify Element Does Not Contain Text    [role="dialog"]    Searching records…    timeout=10
+    Click Role Element    option    /What's new/    within=[role="dialog"]
+    Wait For Url Pattern    /protected/help/whats-new$
+
+Whats New Popup Shows Highlights Once Filters Full Page And Opens After App Update
+    [Documentation]    Port of whats-new.spec.ts (desktop 1440):
+    ...                (1) First visit shows What's new dialog with change-what/change-why above Show me, Got it persists;
+    ...                (2) Full page search & Fixed filter work;
+    ...                (3) Simulated deployedVersion mismatch raises update bar, Reload opens What's new since last visit.
+    [Tags]             mock_only    spec:whats-new
+    Require Mock Mode
+    Open E2E Desktop Browser    whats_new_seen=${NONE}    navigate_to=protected/today
+    Verify Role Element Visible    dialog    What's new in GLADM    timeout=15
+    Verify Element Contains Text    [data-slot="change-why"]    Why it helps:
+    Verify Role Element Focused    button    Got it    within=[role="dialog"]
+    Click Role Element    link    See everything that changed    within=[role="dialog"]
+    Wait For Url Pattern    /protected/help/whats-new#release-
+    Verify Role Element Visible    heading    What's new    level=1
+    Verify Role Element Hidden    dialog    What's new in GLADM
+
+    Fill Role Element    searchbox    Search changes    export
+    Verify Element Contains Text    main    \\d+ changes? found    is_regex=${True}
+    Click Role Element    radio    Fixed
+    Fill Role Element    searchbox    Search changes    zzzz no such change
+    Verify Role Element Visible    heading    No change matches 'zzzz no such change'
+    Click Role Element    button    Show all changes
+
+    # Verify update bar flow with mock deployed version
+    Close E2E Browser
+    Open E2E Desktop Browser    whats_new_seen=${ALL_SEEN}    extra_roles=${TESTER_LEAD_ROLES}    navigate_to=protected/today
+    Set LocalStorage Item    ${MOCK_DEPLOYED_VERSION_KEY}    f00dfeed
+    Wait Until Keyword Succeeds    30s    1s    Trigger Visibility Check For Update Bar
+    Set LocalStorage On Init    ${WHATS_NEW_SEEN_KEY}    2026-10-16-27
+    Click Role Element    button    Reload    within=[data-slot="app-update"]
+    Wait For App Shell
+    Verify Role Element Visible    dialog    What's new in GLADM    timeout=30
+    Verify Element Contains Text    [role="dialog"]    since you last looked
+    Click Role Element    link    /^Show me: /    within=[role="dialog"]
+    Verify Role Element Hidden    dialog    What's new in GLADM
+
+# ==============================================================================
+# banner-center.spec.ts (Dual-mode)
+# ==============================================================================
+Classification Banners Are Centered On Signed-In Today And Public Forgot Password Pages
+    [Documentation]    Port of banner-center.spec.ts (desktop 1440): measures Range text center vs viewport center
+    ...                for both top and bottom classification banners (within 2px, full bar width, no overlap).
+    [Tags]             spec:banner-center
+    ${is_mock}=    Is Mock Mode
+    Open E2E Desktop Browser    navigate_to=protected/today
+    Verify Classification Banners Centered    expect_mock_text=${is_mock}
+
+    Goto E2E Public Page    forgot-password
+    Verify Classification Banners Centered    expect_mock_text=${is_mock}
+
+# ==============================================================================
+# notification-settings.spec.ts
+# ==============================================================================
+Notification Settings Shows Own-Time Default Inline Saved Today Hidden Kind And Reset Undo
+    [Documentation]    Port of notification-settings.spec.ts (desktop 1440, America/Los_Angeles):
+    ...                verifies 06:00 Los Angeles default time, inline Saved beside toggled switch,
+    ...                Today naming the hidden notification kind, and Reset to defaults + Undo.
+    [Tags]             mock_only    spec:notification-settings
+    Require Mock Mode
+    Open E2E Desktop Browser    timezone_id=America/Los_Angeles    navigate_to=protected/settings/notifications
+    Verify Role Element Visible    heading    Notifications    level=1
+
+    ${send_at_text}=    Execute Javascript
+    ...    const s = document.querySelector('select[aria-label="Send at"], select');
+    ...    const opt = s ? s.querySelector('option:checked') : null;
+    ...    return opt ? opt.textContent.trim() : '';
+    Should Match Regexp    ${send_at_text}    ^1[34]:00Z \\(06:00 Los Angeles\\)$
+
+    Click Role Element    switch    Finish and submit
+    Verify Role Element Visible    switch    Finish and submit    checked=${False}
+    Verify Element Contains Text    [data-slot="notif-saved"]    Saved.
+    ${saved_count}=    Execute Javascript    return document.querySelectorAll('[data-slot="notif-saved"]').length;
+    Should Be Equal As Integers    ${saved_count}    1
+
+    # Client-side navigate to Today to keep in-memory MSW state
+    Execute Javascript
+    ...    history.pushState({}, '', '/sgen-tcp/protected/today');
+    ...    dispatchEvent(new PopStateEvent('popstate', { state: {} }));
+    Verify Element Contains Text    [data-slot="today-waiting-hidden"]    1 more (Finish and submit) is hidden by your notification settings.
+    Click Role Element    link    notification settings    within=[data-slot="today-waiting-hidden"]
+    Wait For Url Pattern    settings/notifications#notif-submit$
+    Verify Role Element Focused    switch    Finish and submit
+
+    Click Role Element    switch    E-mail me a daily summary
+    Click Role Element    button    Reset to defaults
+    Verify Role Element Visible    alertdialog    Reset notification settings?
+    Verify Element Contains Text    [role="alertdialog"]    06:00 Los Angeles
+    Click Role Element    button    Reset    within=[role="alertdialog"]
+    Verify Role Element Visible    switch    Finish and submit    checked=${True}
+    Verify Role Element Visible    switch    E-mail me a daily summary    checked=${False}
+
+    Click Role Element    button    Undo
+    Verify Role Element Visible    switch    Finish and submit    checked=${False}
+    Verify Role Element Visible    switch    E-mail me a daily summary    checked=${True}
+    Verify No Horizontal Overflow
+
+# ==============================================================================
+# empty-states.spec.ts
+# ==============================================================================
+Teaching Empty States Guide New Users On Equipment Notices And Empty Watch Log
+    [Documentation]    Port of empty-states.spec.ts (desktop 1440, light & dark themes):
+    ...                verifies teaching empty state copy, guide link, primary action button, WCAG audit,
+    ...                and navigation on Equipment Notices and Spt Co Watch Log.
+    [Tags]             mock_only    spec:empty-states
+    Require Mock Mode
+    FOR    ${theme}    IN    light    dark
+        Open E2E Desktop Browser    theme=${theme}    navigate_to=protected/equipment/notices
+        Verify Role Element Visible    heading    No notices yet    within=[data-slot="empty-state"]
+        Verify Element Contains Text    [data-slot="empty-state"]    tells everyone in your unit at once
+        ${guide_href}=    Get Role Element Attribute    link    Read the guide: notices    href    within=[data-slot="empty-state"]
+        Should Match Regexp    ${guide_href}    docs/journeys/J10-navigation-today-notices/index\\.html$
+        ${post_class}=    Get Role Element Attribute    button    Post the first notice    class    within=[data-slot="empty-state"]
+        Should Contain    ${post_class}    gl:bg-primary
+        Run Accessibility Audit    include_selector=main
+        Verify No Horizontal Overflow
+        Click Role Element    button    Post the first notice    within=[data-slot="empty-state"]
+        Verify Element Contains Text    main    Post a notice
+
+        Goto E2E App    protected/watchlog/view
+        Select From List By Label    xpath://main//select    Spt Co
+        Verify Role Element Visible    heading    Nothing logged in the last 24 hours    within=[data-slot="empty-state"]
+        Verify Element Contains Text    [data-slot="empty-state"]    the unit's record of the watch
+        Verify Role Element Visible    link    Read the guide: the watch log    within=[data-slot="empty-state"]
+        ${add_class}=    Get Role Element Attribute    link    Add the first entry    class    within=[data-slot="empty-state"]
+        Should Contain    ${add_class}    gl:bg-primary
+        Run Accessibility Audit    include_selector=main
+        Verify No Horizontal Overflow
+        Click Role Element    link    Add the first entry    within=[data-slot="empty-state"]
+        Wait For Url Pattern    /protected/watchlog/create$
+        Close E2E Browser
+    END
+
+# ==============================================================================
+# watch-map-today.spec.ts (Dual-mode bell footer + mock-only map/tour ordering)
+# ==============================================================================
+Notifications Bell Footer Links To Unit Notices
+    [Documentation]    Port of watch-map-today.spec.ts: clicking Notifications bell shows Unit notices link
+    ...                which navigates to /protected/notifications/unit.
+    [Tags]             spec:watch-map-today
+    Open E2E Desktop Browser    navigate_to=protected/today
+    Click Role Element    button    /^Notifications/    within=header, [role="banner"]
+    Click Role Element    link    Unit notices
+    Wait For Url Pattern    /protected/notifications/unit
+
+Watch Officer Map Shows Moving Now Without Weather And First Sign-In Offers Tour Before Whats New
+    [Documentation]    Port of watch-map-today.spec.ts (desktop 1440):
+    ...                (1) Watch officer sees Moving now chip on map with weather off by default;
+    ...                (2) First sign-in offers First-hour tour first and holds What's new until declined.
+    [Tags]             mock_only    spec:watch-map-today
+    Require Mock Mode
+    Open E2E Desktop Browser    today_job=coc    extra_roles=${WATCH_EXTRA_ROLES}    fixed_map_tiles=${True}    navigate_to=protected/map
+    Verify Role Element Visible    button    /^Moving now \\(\\d+\\)/    timeout=20
+    Verify Element Does Not Contain Text    body    Weather key:
+    Click Role Element    button    /^Moving now \\(\\d+\\)/
+    Wait Until Element Is Visible    css:[data-slot="mover-row"], [data-slot="out-row"]    timeout=15s
+    Close E2E Browser
+
+    Open E2E Desktop Browser    first_hour_tour_offered=${False}    whats_new_seen=${NONE}    navigate_to=protected/today
+    Verify Role Element Visible    dialog    New to GLADM?    timeout=15
+    Sleep    3.5s
+    ${wn_count}=    Count Role Elements    dialog    What's new in GLADM
+    Should Be Equal As Integers    ${wn_count}    0
+    Click Role Element    button    No thanks    within=[role="dialog"]
+    Verify Role Element Visible    dialog    What's new in GLADM    timeout=15
+
+*** Keywords ***
+Trigger Visibility Check For Update Bar
+    [Documentation]    Dispatches visibilitychange to trigger version.json check and verifies GLADM was updated bar.
+    Execute Javascript    document.dispatchEvent(new Event('visibilitychange'));
+    Verify Element Contains Text    [data-slot="app-update"]    GLADM was updated    timeout=3
