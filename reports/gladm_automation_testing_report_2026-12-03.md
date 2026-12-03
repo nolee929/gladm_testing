@@ -7,8 +7,11 @@
 | Run | Scope | Tests | Passed | Failed | Skipped | Result |
 | :--- | :--- | :---: | :---: | :---: | :---: | :---: |
 | E2E, mock mode | 12 suites in `tests/e2e/` against the GLADM mock UI on `localhost:5190` | 117 | 108 | 9 | 0 | **FAIL (92.3%)** |
+| E2E rerun after fixes, mock mode | 4 affected suites (see section 8) | 36 | 34 | 2 | 0 | **FAIL (94.4%)** |
 | Dry run | All 39 suites in `tests/`: syntax, imports, and keyword resolution only | 238 | 238 | 0 | 0 | **PASS** |
 | Live site | `https://gladm.defconai.dev` | — | — | — | — | **Not run** (see section 1) |
+
+**Update:** after the full run, commit `60bcbb2` fixed the Robot syntax errors behind two of the nine failures. A third failure, `requests-j05`, passed on the rerun with no change to its test. With those three resolved, **6 failures remain** in the full E2E set (see section 8).
 
 ---
 
@@ -84,19 +87,21 @@ These are real measurements, taken at a 390 px wide viewport. Either this build 
 
 | Test | Spec | Category | Message |
 | :--- | :--- | :--- | :--- |
-| Declined Column Opens From A Narrow Strip And Folds Again | `requests-board-header` | **Test defect** | `String '${strip}' used with invalid index 'data-collapsed=""'` |
-| Saved Views Restore Flag Type And Sort Across Navigation And Reload | `requests-saved-views` | Needs triage | `Element Attribute Value Should Be` failed after retrying for 5 s: `Element with locator 'true' not found` |
+| Declined Column Opens From A Narrow Strip And Folds Again | `requests-board-header` | **Test defect, fixed in `60bcbb2`** | `String '${strip}' used with invalid index 'data-collapsed=""'` |
+| Saved Views Restore Flag Type And Sort Across Navigation And Reload | `requests-saved-views` | **Test defect, fixed in `60bcbb2`** | `Element Attribute Value Should Be` failed after retrying for 5 s: `Element with locator 'true' not found` |
 
-- **Declined column:** lines 66 and 72 contain `css:${strip}[data-collapsed=""]`. Robot reads `[...]` right after a variable as item access. Escape the bracket (`css:${strip}\[data-collapsed=""]`) or define the full selector as a separate variable.
-- **Saved views:** the keyword received the string `true` where it expected a locator. That points at how arguments reach `Element Attribute Value Should Be` (around lines 181, 249, and 262), not at the page. The test log in `results/full_mock_e2e_2026-12-03/log.html` shows which call failed.
+- **Declined column:** lines 66 and 72 contained `css:${strip}[data-collapsed=""]`. Robot reads `[...]` right after a variable as item access. The bracket is now escaped (`css:${strip}\[data-collapsed=""]`).
+- **Saved views:** Robot variable names ignore case. In `Verify Request Filters`, the argument `${flagged}` (value `true`) hid the suite variable `${FLAGGED}`, which holds the locator, so the keyword looked for an element named `true`. The argument is now `${flagged_state}`.
 
-### 4.4 GTR review queue (`e2e_requests_tmr_gtr_lsr_tests.robot`): 1 failure, needs triage
+Both tests passed on the rerun (section 8).
+
+### 4.4 GTR review queue (`e2e_requests_tmr_gtr_lsr_tests.robot`): 1 failure, intermittent (passed on rerun)
 
 | Test | Spec | Message |
 | :--- | :--- | :--- |
 | Requests J05 Battlespace Review Queue Sorted By Departure Rejects With Reason And Tracks Status | `requests-j05` | `'[]' should not be empty.` |
 
-A collection the test expected to contain items (probably the review-queue rows) was empty. Check whether the mock fixtures in this build include GTRs that are waiting for battlespace review.
+A collection the test expected to contain items (probably the review-queue rows) was empty. The test passed on the rerun with no change to it, so the failure is intermittent. The cause hasn't been confirmed. One possibility is that the test reads the queue before its rows have loaded; if so, waiting for the first row before reading the queue would fix it.
 
 ### 4.5 Desktop rail at 1024 px (`e2e_responsive_layout_tests.robot`): 1 failure, possible app or build mismatch
 
@@ -126,15 +131,55 @@ A dry run doesn't open a browser, so it doesn't show whether the 121 journey tes
 
 - The live run reached Keycloak and signed in once with an OTP. The second test then asked for a new code because the new browser had no session.
 - The earlier way of sharing one login across browsers, `/tmp/opencode/gladm_proxy.py` on port 8899, has been turned off in `variables/config.resource`. It wasn't turned back on for this run.
-- To run the journey suites and the E2E suites against the live site again, the framework needs a way to reuse one login across browsers without the proxy, or a fresh OTP for each browser.
+- **Since this run:** commit `7c9b42a` adds `resources/SessionCookies.py`. After one sign-in, the session cookies are saved with all their attributes, and each new browser restores them, so a live run needs one OTP and no proxy. GLADM's own sign-out and idle timeout still apply. This has been tested locally in Chrome but not yet against the live site.
 
 ---
 
 ## 7. Recommended Follow-Ups
 
-1. Fix the Robot syntax defect in `Declined Column Opens From A Narrow Strip And Folds Again`, then rerun `--include spec:requests-board-header`.
-2. Rebuild the mock UI from the reference revision (`39a5a323c`) and rerun the failing specs:
-   `--variable MOCK_MODE:True --include spec:navlinks-phone-records --include spec:navlinks-phone-supply-reports --include spec:navlinks-phone-admin-help --include spec:phone --include spec:mobile-layout --include spec:requests-saved-views --include spec:requests-j05`
-3. Triage `requests-saved-views` (wrong argument passed as a locator) and `requests-j05` (empty review queue) using `log.html`.
+1. ~~Fix the Robot syntax defects in the board suite.~~ Done in `60bcbb2` (section 8).
+2. Rebuild the mock UI from the reference revision (`39a5a323c`) and rerun the remaining failing specs:
+   `--variable MOCK_MODE:True --include spec:navlinks-phone-records --include spec:navlinks-phone-supply-reports --include spec:navlinks-phone-admin-help --include spec:phone --include spec:mobile-layout`
+3. Watch `requests-j05` in future runs. If it fails again, check whether the test reads the review queue before its rows load.
 4. If the touch-target and rail-label failures remain on the reference build, report them as UI accessibility defects.
-5. Set up a way to sign in once for a whole live run without the proxy, then run all 39 suites live.
+5. ~~Set up a way to sign in once for a whole live run without the proxy.~~ Done in `7c9b42a`. Next, run all 39 suites against the live site with one OTP.
+
+---
+
+## 8. Syntax Fixes and Rerun (Commit `60bcbb2`)
+
+After the full run, every Robot file was checked for errors that a dry run can't catch: syntax that parses but fails or misbehaves when the test runs. Robocop 9.5.0 was used along with a scan for variables whose names collide.
+
+### 8.1 Fixes
+
+| Problem | Where | Effect before the fix |
+| :--- | :--- | :--- |
+| Literal `[` right after a variable, read as item access | `e2e_requests_board_list_tests.robot:66, 72` | `Declined Column Opens From A Narrow Strip And Folds Again` failed |
+| Argument `${flagged}` hid the `${FLAGGED}` locator | `e2e_requests_board_list_tests.robot`, `Verify Request Filters` | `Saved Views Restore Flag Type And Sort Across Navigation And Reload` failed |
+| `'${var}'` inside an `IF` or `Set Variable If` condition | 16 conditions in `resources/common.resource`, `resources/e2e_fixtures.resource`, `resources/pages/login_page.resource`, `resources/pages/navigation_page.resource`, and two E2E suites | A value containing a quote or a line break made the condition invalid Python. Confirmed for `.env` parsing: a password containing `'` stopped sign-in with `Invalid IF condition ... unterminated string literal`. |
+| Deprecated `Force Tags` | 6 E2E suites | Deprecation warnings, and the setting will stop working in a future Robot release |
+| Deprecated `Exit For Loop If` | `e2e_missions_dispatch_map_tests.robot`, `e2e_requests_tmr_gtr_lsr_tests.robot` | Same as above. Replaced with `IF ... BREAK`. |
+| Local variables named like suite variables (`${board}`, `${sheet}`) | Board suite and phone shell suite | No failures yet, but the suite variable was replaced for the rest of the test. Renamed. |
+| Trailing `=` in URL pattern arguments | `e2e_missions_dispatch_map_tests.robot:255, 266` | No failures yet, but Robot could read the value as a named argument. Now escaped as `\=`. |
+
+About 790 Robocop findings were style only (line length, blank lines, documentation, suggestions to use `VAR`) and were left alone. The dry run still passes 238 of 238.
+
+### 8.2 Rerun of the Affected Suites (Mock Mode)
+
+| Suite | Tests | Passed | Failed | Before the fixes |
+| :--- | :---: | :---: | :---: | :---: |
+| `e2e_requests_board_list_tests.robot` | 12 | 12 | 0 | 10 / 12 |
+| `e2e_phone_shell_tests.robot` | 7 | 5 | 2 | 5 / 7 |
+| `e2e_missions_dispatch_map_tests.robot` | 9 | 9 | 0 | 9 / 9 |
+| `e2e_requests_tmr_gtr_lsr_tests.robot` | 8 | 8 | 0 | 7 / 8 |
+| **Total** | **36** | **34** | **2** | **31 / 36** |
+
+The two phone-shell failures are the touch-target measurements in section 4.2, not syntax errors. `requests-j05` passed with no change to its test (section 4.4).
+
+### 8.3 Remaining Failures in the Full E2E Set
+
+| Spec | Section | Category |
+| :--- | :--- | :--- |
+| `navlinks-phone-records`, `navlinks-phone-supply-reports`, `navlinks-phone-admin-help` | 4.1 | Possible app or build mismatch |
+| `phone` (2 tests) | 4.2 | Possible app or build mismatch, or UI accessibility defect |
+| `mobile-layout` (`Desktop Rail Labels Fit At 1024`) | 4.5 | Possible app or build mismatch |
