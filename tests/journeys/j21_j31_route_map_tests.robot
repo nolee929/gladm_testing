@@ -1,10 +1,10 @@
 *** Settings ***
 Documentation     J21 & J31: Route Planner, Operations Map & Report My Location — Distance, Plan network, Threats, Tracks, Map Layers, and Check-in.
 ...               Covers R040, R041, R042, R043, R044, R045, UT-001.
-Resource          ../resources/common.resource
-Resource          ../resources/pages/login_page.resource
-Resource          ../resources/pages/navigation_page.resource
-Resource          ../resources/pages/map_page.resource
+Resource          ../../resources/common.resource
+Resource          ../../resources/pages/login_page.resource
+Resource          ../../resources/pages/navigation_page.resource
+Resource          ../../resources/pages/map_page.resource
 
 Suite Setup       Open Authenticated Map Session
 Suite Teardown    Close Test Browser

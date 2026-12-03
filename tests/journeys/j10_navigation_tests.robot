@@ -1,9 +1,9 @@
 *** Settings ***
 Documentation     J10: GLADM Navigation, Today Brief, Menu Rail, and Search Tests.
 ...               Requires an authenticated session.
-Resource          ../resources/common.resource
-Resource          ../resources/pages/login_page.resource
-Resource          ../resources/pages/navigation_page.resource
+Resource          ../../resources/common.resource
+Resource          ../../resources/pages/login_page.resource
+Resource          ../../resources/pages/navigation_page.resource
 
 Suite Setup       Open Authenticated Test Session
 Suite Teardown    Close Test Browser

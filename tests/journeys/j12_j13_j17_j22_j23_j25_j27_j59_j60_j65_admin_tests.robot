@@ -2,10 +2,10 @@
 Documentation     Admin, System Tools, Bulk Imports, Feedback, Data Feeds, Sessions, Time in GLADM,
 ...               Practice Units, Test a Guide & Site Announcements Test Suite
 ...               (Journeys J12, J13, J17, J22, J23, J25, J27, J58, J59, J60, and J65).
-Resource          ../resources/common.resource
-Resource          ../resources/pages/login_page.resource
-Resource          ../resources/pages/navigation_page.resource
-Resource          ../resources/pages/admin_testing_page.resource
+Resource          ../../resources/common.resource
+Resource          ../../resources/pages/login_page.resource
+Resource          ../../resources/pages/navigation_page.resource
+Resource          ../../resources/pages/admin_testing_page.resource
 Suite Setup       Open Authenticated Admin Session
 Suite Teardown    Close Test Browser
 

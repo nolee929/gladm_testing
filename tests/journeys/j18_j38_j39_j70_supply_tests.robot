@@ -2,10 +2,10 @@
 Documentation     Supply App Test Suite (Journeys J18, J38, J39, and J70):
 ...               Verifies LOGSTAT stock & reports, Bulk Fuel Dashboard & Count Fuel,
 ...               Ammunition Dashboard (by DODIC & location), and Supply Calculators.
-Resource          ../resources/common.resource
-Resource          ../resources/pages/login_page.resource
-Resource          ../resources/pages/navigation_page.resource
-Resource          ../resources/pages/supply_page.resource
+Resource          ../../resources/common.resource
+Resource          ../../resources/pages/login_page.resource
+Resource          ../../resources/pages/navigation_page.resource
+Resource          ../../resources/pages/supply_page.resource
 Suite Setup       Open Authenticated Supply Session
 Suite Teardown    Close Test Browser
 

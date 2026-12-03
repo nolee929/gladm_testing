@@ -1,10 +1,10 @@
 *** Settings ***
 Documentation     J06: Transportation Capacity Board — Shared Fleet Allocation, Drivers, Availability, Breakdown, and Thresholds.
 ...               Covers R127, R138, R142, R143, R144, R151, R153, R154, R158, R183, R316, R322, R332.
-Resource          ../resources/common.resource
-Resource          ../resources/pages/login_page.resource
-Resource          ../resources/pages/navigation_page.resource
-Resource          ../resources/pages/capacity_page.resource
+Resource          ../../resources/common.resource
+Resource          ../../resources/pages/login_page.resource
+Resource          ../../resources/pages/navigation_page.resource
+Resource          ../../resources/pages/capacity_page.resource
 
 Suite Setup       Open Authenticated Capacity Session
 Suite Teardown    Close Test Browser

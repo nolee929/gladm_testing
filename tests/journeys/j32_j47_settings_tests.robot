@@ -3,10 +3,10 @@ Documentation     User Settings Test Suite (Journeys J32 and J47):
 ...               Verifies Display settings (/protected/settings/display) including Grid format,
 ...               Distances, Speeds, and Second time zone (J32), and Notification settings
 ...               (/protected/settings/notifications) including Waiting on you switches and Daily e-mail (J47).
-Resource          ../resources/common.resource
-Resource          ../resources/pages/login_page.resource
-Resource          ../resources/pages/navigation_page.resource
-Resource          ../resources/pages/settings_page.resource
+Resource          ../../resources/common.resource
+Resource          ../../resources/pages/login_page.resource
+Resource          ../../resources/pages/navigation_page.resource
+Resource          ../../resources/pages/settings_page.resource
 Suite Setup       Open Authenticated Settings Session
 Suite Teardown    Close Test Browser
 

@@ -1,10 +1,10 @@
 *** Settings ***
 Documentation     J04: Personnel and Licenses — Roster, Person Profile, Driver/Vehicle Licenses, MOS, and Reports.
 ...               Covers R113, R114, R115, R116, R117, R118, R119, R261, R263, R274, R275, R276, R283, R284, R287, R290, R296, R298.
-Resource          ../resources/common.resource
-Resource          ../resources/pages/login_page.resource
-Resource          ../resources/pages/navigation_page.resource
-Resource          ../resources/pages/personnel_page.resource
+Resource          ../../resources/common.resource
+Resource          ../../resources/pages/login_page.resource
+Resource          ../../resources/pages/navigation_page.resource
+Resource          ../../resources/pages/personnel_page.resource
 
 Suite Setup       Open Authenticated Personnel Session
 Suite Teardown    Close Test Browser

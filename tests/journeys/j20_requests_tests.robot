@@ -2,10 +2,10 @@
 Documentation     J20: New to GLADM — Asking for Transport with Requests.
 ...               Covers Requests list navigation, bins, search, More filters, quick look,
 ...               and the 5-step New TMR wizard (What, Where and when, Cargo, Funding, Review).
-Resource          ../resources/common.resource
-Resource          ../resources/pages/login_page.resource
-Resource          ../resources/pages/navigation_page.resource
-Resource          ../resources/pages/requests_page.resource
+Resource          ../../resources/common.resource
+Resource          ../../resources/pages/login_page.resource
+Resource          ../../resources/pages/navigation_page.resource
+Resource          ../../resources/pages/requests_page.resource
 
 Suite Setup       Open Authenticated Requests Session
 Suite Teardown    Close Test Browser

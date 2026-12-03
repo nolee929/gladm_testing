@@ -1,10 +1,10 @@
 *** Settings ***
 Documentation     J01: TMR Lifecycle — From Request to Mission (Submit, Recall, Acknowledge, Review, Cancel).
 ...               Covers R392, R394, R397, R399, R400, R403, R410, R414, R418, R421, R429, R430, R431, R433, R434.
-Resource          ../resources/common.resource
-Resource          ../resources/pages/login_page.resource
-Resource          ../resources/pages/navigation_page.resource
-Resource          ../resources/pages/requests_page.resource
+Resource          ../../resources/common.resource
+Resource          ../../resources/pages/login_page.resource
+Resource          ../../resources/pages/navigation_page.resource
+Resource          ../../resources/pages/requests_page.resource
 
 Suite Setup       Open Authenticated TMR Lifecycle Session
 Suite Teardown    Close Test Browser

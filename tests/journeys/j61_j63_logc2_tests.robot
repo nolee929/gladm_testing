@@ -3,10 +3,10 @@ Documentation     LogC2 App Test Suite (Journeys J61, J62, and J63):
 ...               Verifies Ground troops (/protected/logc2/ground-troops), Orders (/protected/logc2/orders),
 ...               Receive higher's order (/protected/logc2/orders/receive), and Task organization
 ...               (/protected/logc2/task-org).
-Resource          ../resources/common.resource
-Resource          ../resources/pages/login_page.resource
-Resource          ../resources/pages/navigation_page.resource
-Resource          ../resources/pages/logc2_page.resource
+Resource          ../../resources/common.resource
+Resource          ../../resources/pages/login_page.resource
+Resource          ../../resources/pages/navigation_page.resource
+Resource          ../../resources/pages/logc2_page.resource
 Suite Setup       Open Authenticated LogC2 Session
 Suite Teardown    Close Test Browser
 

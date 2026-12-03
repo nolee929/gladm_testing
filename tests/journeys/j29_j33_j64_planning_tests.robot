@@ -3,10 +3,10 @@ Documentation     Lift Planning & Move Planning Test Suite (Journeys J29, J33, a
 ...               Verifies Plan moves (/protected/plans/new), Recent plans (/protected/plans),
 ...               Solver comparisons (/protected/plans/comparisons), and Plan the move
 ...               (/protected/plans/move and /protected/plans/move/new).
-Resource          ../resources/common.resource
-Resource          ../resources/pages/login_page.resource
-Resource          ../resources/pages/navigation_page.resource
-Resource          ../resources/pages/planning_page.resource
+Resource          ../../resources/common.resource
+Resource          ../../resources/pages/login_page.resource
+Resource          ../../resources/pages/navigation_page.resource
+Resource          ../../resources/pages/planning_page.resource
 Suite Setup       Open Authenticated Planning Session
 Suite Teardown    Close Test Browser
 

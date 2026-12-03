@@ -1,10 +1,10 @@
 *** Settings ***
 Documentation     J02: Missions and Resource Assignment.
 ...               Covers R201, R202, R206, R210, R213, R214, R215, R217, R226, R229, R234, R243, R245, R252, R253, R254.
-Resource          ../resources/common.resource
-Resource          ../resources/pages/login_page.resource
-Resource          ../resources/pages/navigation_page.resource
-Resource          ../resources/pages/missions_page.resource
+Resource          ../../resources/common.resource
+Resource          ../../resources/pages/login_page.resource
+Resource          ../../resources/pages/navigation_page.resource
+Resource          ../../resources/pages/missions_page.resource
 
 Suite Setup       Open Authenticated Missions Session
 Suite Teardown    Close Test Browser

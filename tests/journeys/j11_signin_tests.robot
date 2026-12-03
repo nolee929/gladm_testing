@@ -1,9 +1,9 @@
 *** Settings ***
 Documentation     J11: Sign-in, DoD Notice and Consent, and Session Tests.
 ...               NOTE: By default, only non-credential or single-attempt tests run to prevent account lockouts.
-Resource          ../resources/common.resource
-Resource          ../resources/pages/login_page.resource
-Resource          ../resources/pages/navigation_page.resource
+Resource          ../../resources/common.resource
+Resource          ../../resources/pages/login_page.resource
+Resource          ../../resources/pages/navigation_page.resource
 
 Test Setup        Open Test Browser
 Test Teardown     Close Test Browser

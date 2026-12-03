@@ -3,10 +3,10 @@ Documentation     Availability Updates Test Suite (Journey J07):
 ...               Verifies the 5-day Availability grid (/protected/records/availability),
 ...               Personnel and Equipment availability lists, and the Driver availability report
 ...               (/protected/reports/driver-availability).
-Resource          ../resources/common.resource
-Resource          ../resources/pages/login_page.resource
-Resource          ../resources/pages/navigation_page.resource
-Resource          ../resources/pages/availability_page.resource
+Resource          ../../resources/common.resource
+Resource          ../../resources/pages/login_page.resource
+Resource          ../../resources/pages/navigation_page.resource
+Resource          ../../resources/pages/availability_page.resource
 Suite Setup       Open Authenticated Availability Session
 Suite Teardown    Close Test Browser
 
