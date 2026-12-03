@@ -16,6 +16,7 @@ Resource          ../resources/pages/utilities_page.resource
 Resource          ../resources/pages/supply_page.resource
 Suite Setup       Open Test Browser
 Suite Teardown    Close Test Browser
+Test Setup        Prepare Form Validation Test
 
 *** Test Cases ***
 # ==============================================================================
@@ -305,3 +306,23 @@ Utilities Request And Supply Calculators Validate 4 Digit MOS And Day Range 1 To
     Input Text                  ${CALC_DAYS_INPUT}    14
     Press Keys                  ${CALC_DAYS_INPUT}    TAB
     Verify Field Not Marked Aria Invalid    ${CALC_DAYS_INPUT}
+
+*** Keywords ***
+Prepare Form Validation Test
+    [Documentation]    Test Setup for every test in this suite.
+    ...                Protected (requires_login) tests sign in if the browser is not already in the
+    ...                signed-in app, then dismiss all post-sign-in popups (announcements, What's new, tour).
+    ...                Public tests only close a site announcement if one is showing.
+    IF    'requires_login' in $TEST_TAGS
+        Sign In To GLADM If Needed
+        Dismiss Post Login Popups If Present
+    ELSE
+        Close Site Announcement If Open
+    END
+
+Sign In To GLADM If Needed
+    [Documentation]    Signs in unless the browser is already inside the signed-in app.
+    ${location}=    Get Location
+    ${on_dod_notice}=    Get Element Count    ${DOD_AGREE_BUTTON}
+    IF    '/sgen-tcp/protected/' in $location and ${on_dod_notice} == 0    RETURN
+    Sign In To GLADM With Env Credentials
