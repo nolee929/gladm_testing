@@ -9,7 +9,7 @@ Documentation     Phase 1 Critical E2E Suite — Desktop Navigation Link Walks (
 ...               verifying no 404, no error boundary, no uncaught exception, and no non-legacy console errors.
 Resource          ../../resources/e2e_fixtures.resource
 Test Teardown     Close E2E Browser
-Force Tags        e2e    e2e_critical    e2e_navlinks
+Test Tags         e2e    e2e_critical    e2e_navlinks
 
 *** Variables ***
 ${EXPECTED_MOCK_DESKTOP_LINKS}    116

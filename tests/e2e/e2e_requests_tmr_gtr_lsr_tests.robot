@@ -9,7 +9,7 @@ Documentation     Phase 1 Critical E2E Suite — Requests, TMR, GTR & LSR Workfl
 ...               - tmr-autofill.spec.ts
 Resource          ../../resources/e2e_fixtures.resource
 Test Teardown     Close E2E Browser
-Force Tags        e2e    e2e_critical    e2e_requests
+Test Tags         e2e    e2e_critical    e2e_requests
 
 *** Test Cases ***
 # ==============================================================================
@@ -287,7 +287,7 @@ New TMR Autofill Submits Standard TMR Typing Only Places And Catalog Search
     Should Not Be Empty    ${usual}
     Verify Element Contains Text    \#wizard-what-supportingUnit-fill    From your unit's last TMRs
     ${phone_val}=    Get Role Element Attribute    textbox    /^Phone/    value
-    IF    '${phone_val}' == ''
+    IF    $phone_val == ''
         Fill Role Element    textbox    /^Phone/    760-555-0123
     END
     Click Role Element    button    Next
@@ -316,7 +316,7 @@ New TMR Autofill Submits Standard TMR Typing Only Places And Catalog Search
     # Advance through optional Funding to Review
     FOR    ${i}    IN RANGE    3
         ${hd}=    Get Text    css:[data-testid="wizard-heading"]
-        Exit For Loop If    '${hd}' == 'Check and save'
+        IF    $hd == 'Check and save'    BREAK
         Click Role Element    button    Next
     END
     Verify Element Contains Text    [data-testid="wizard-heading"]    Check and save

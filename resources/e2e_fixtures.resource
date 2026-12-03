@@ -179,7 +179,7 @@ Open Desktop Rail Flyout
     [Documentation]    Opens a section flyout from the desktop left rail by its short label and waits for it to appear.
     [Arguments]        ${short_label}
     ${expanded}=       Get Role Element Attribute    button    ${short_label}    aria-expanded    exact=${True}    within=nav[aria-label="Main"] [data-slot="rail"]
-    IF    '${expanded}' != 'true'
+    IF    $expanded != 'true'
         Click Role Element    button    ${short_label}    exact=${True}    within=nav[aria-label="Main"] [data-slot="rail"]
     END
     ${expanded_after}=    Get Role Element Attribute    button    ${short_label}    aria-expanded    exact=${True}    within=nav[aria-label="Main"] [data-slot="rail"]

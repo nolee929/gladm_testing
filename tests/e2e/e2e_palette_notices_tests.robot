@@ -10,7 +10,7 @@ Documentation     Phase 1 Critical E2E Suite — Command Palette, What's New, Cl
 ...               - watch-map-today.spec.ts
 Resource          ../../resources/e2e_fixtures.resource
 Test Teardown     Close E2E Browser
-Force Tags        e2e    e2e_critical    e2e_palette_notices
+Test Tags         e2e    e2e_critical    e2e_palette_notices
 
 *** Variables ***
 ${WATCH_EXTRA_ROLES}        ["WATCHOFFICER"]

@@ -13,7 +13,7 @@ Documentation     Phase 1 Critical E2E Suite — Apps, Shell, Start Here, Home A
 ...               - first-hour-tour.spec.ts
 Resource          ../../resources/e2e_fixtures.resource
 Test Teardown     Close E2E Browser
-Force Tags        e2e    e2e_critical    e2e_shell
+Test Tags         e2e    e2e_critical    e2e_shell
 
 *** Variables ***
 ${DISPATCHER_ROLES}       ["GENERALUSER", "DISPATCHER"]

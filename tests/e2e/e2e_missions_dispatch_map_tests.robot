@@ -9,7 +9,7 @@ Documentation     Phase 1 Critical E2E Suite — Plan Moves, Mission Flow, Missi
 ...               - map.spec.ts
 Resource          ../../resources/e2e_fixtures.resource
 Test Teardown     Close E2E Browser
-Force Tags        e2e    e2e_critical    e2e_missions_dispatch
+Test Tags         e2e    e2e_critical    e2e_missions_dispatch
 
 *** Variables ***
 ${MASTERLOG_REVIEW_ROLES}    ["MASTERLOGREVIEW"]
@@ -176,18 +176,18 @@ Mission Flow Creates One-Truck Mission Assigns Crew Approves Plans Route And Ope
     Open E2E Desktop Browser    fixed_map_tiles=${True}    navigate_to=protected/missions/new?tmr=6003
     FOR    ${i}    IN RANGE    4
         ${create_count}=    Count Role Elements    button    Create mission    within=main
-        Exit For Loop If    ${create_count} > 0
+        IF    ${create_count} > 0    BREAK
         ${hours_count}=    Count Role Elements    spinbutton    /Takes \\(hours\\)/    within=main
         IF    ${hours_count} > 0
             ${hval}=    Get Role Element Attribute    spinbutton    /Takes \\(hours\\)/    value    within=main
-            IF    '${hval}' == ''
+            IF    $hval == ''
                 Fill Role Element    spinbutton    /Takes \\(hours\\)/    4    within=main
             END
         END
         ${dest_count}=    Count Role Elements    combobox    /^Destination/    within=main
         IF    ${dest_count} > 0
             ${dval}=    Get Role Element Attribute    combobox    /^Destination/    value    within=main
-            IF    '${dval}' == ''
+            IF    $dval == ''
                 Fill Role Element    combobox    /^Destination/    Camp Wilson    within=main
                 Press Key Combo    Escape
             END
@@ -230,11 +230,11 @@ Mission Flow Creates One-Truck Mission Assigns Crew Approves Plans Route And Ope
     Click Role Element    button    Send for approval    within=${next_region}
     ${confirm}=    Wait For Role Element    alertdialog
     ${mc_val}=     Get Role Element Attribute    combobox    /^Mission commander/    value    within=${confirm}
-    IF    '${mc_val}' == ''
+    IF    $mc_val == ''
         Fill Role Element    combobox    /^Mission commander/    1stLt Berger    within=${confirm}
     END
     ${amc_val}=    Get Role Element Attribute    combobox    /^Assistant mission commander/    value    within=${confirm}
-    IF    '${amc_val}' == ''
+    IF    $amc_val == ''
         Fill Role Element    combobox    /^Assistant mission commander/    SSgt Ballard    within=${confirm}
     END
     Click Role Element    button    Send for approval    within=${confirm}
@@ -252,7 +252,7 @@ Mission Flow Creates One-Truck Mission Assigns Crew Approves Plans Route And Ope
     # 5. Plan the route
     Verify Role Element Visible    heading    Plan the route    within=${next_region}
     Click Role Element    link    Plan the route    within=${next_region}
-    Wait For Url Pattern    /protected/route-planner\\?.*mission=
+    Wait For Url Pattern    /protected/route-planner\\?.*mission\=
     Click Role Element    button    /^Use this route for /    timeout=30
     Wait For Url Pattern    /protected/missions/
     Click Role Element    tab    /^Cargo & route/    within=main
@@ -263,7 +263,7 @@ Mission Flow Creates One-Truck Mission Assigns Crew Approves Plans Route And Ope
     ${next_region}=    Wait For Role Element    region    Next action    within=main
     Verify Role Element Visible    heading    Dispatch the loads out    within=${next_region}
     Click Role Element    link    Open the dispatch board    within=${next_region}
-    Wait For Url Pattern    /protected/dispatch\\?mission=
+    Wait For Url Pattern    /protected/dispatch\\?mission\=
 
 # ==============================================================================
 # missions-workspace.spec.ts (Mock-only: M-1001 7001, Canceled 7009, M-1004 7004)

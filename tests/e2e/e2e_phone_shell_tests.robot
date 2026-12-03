@@ -50,8 +50,8 @@ Menu Close Stays Reachable After Scrolling Its Pages
     Open Phone Menu
     Drill Into Phone Menu    Personnel    /menu, [0-9]+ groups?$/    button
     Drill Into Phone Menu    Records    /, [0-9]+ pages?$/    link
-    ${sheet}=    Get WebElement    css:${SHEET}
-    Verify Close After Scrolling    ${sheet}
+    ${sheet_element}=    Get WebElement    css:${SHEET}
+    Verify Close After Scrolling    ${sheet_element}
 
 Palette Close Stays Reachable After Scrolling Search Results
     Open Phone Shell    height=520

@@ -9,7 +9,7 @@ Documentation     Phase 1 Critical E2E Suite — Auth, Session, Admin Guards & T
 ...               - test-as.spec.ts
 Resource          ../../resources/e2e_fixtures.resource
 Test Teardown     Close E2E Browser
-Force Tags        e2e    e2e_critical    e2e_auth
+Test Tags         e2e    e2e_critical    e2e_auth
 
 *** Variables ***
 ${ADMIN_EXTRA_ROLES}     ["SystemSupportPersonnel"]

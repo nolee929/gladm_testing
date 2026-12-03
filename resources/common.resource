@@ -9,7 +9,7 @@ Open Test Browser
     ...                When MOCK_MODE is True, skips --proxy-server and maps BASE_URL to MOCK_BASE_URL.
     [Arguments]        ${start_url}=${BASE_URL}    ${window_size}=1920,1080
     ${is_mock}=        Convert To Boolean    ${MOCK_MODE}
-    IF    ${is_mock} and '${start_url}' == '${BASE_URL}'
+    IF    ${is_mock} and $start_url == $BASE_URL
         ${start_url}=    Set Variable    ${MOCK_APP_URL}
     END
     ${options}=        Evaluate              sys.modules['selenium.webdriver'].ChromeOptions()    sys, selenium.webdriver

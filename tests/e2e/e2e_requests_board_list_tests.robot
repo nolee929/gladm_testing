@@ -35,13 +35,13 @@ Board Controls Align And Route Search Narrows The Flagged Board
 Board Fits First Screen And Column Titles Stay Still While Cards Scroll
     [Tags]    spec:requests-board-header
     Open E2E Desktop Browser    navigate_to=${BOARD}
-    ${board}=    Wait For Role Element    region    Board columns
-    Wait Until Keyword Succeeds    5s    200ms    Element Attribute Value Should Be    ${board}    data-fit    ${EMPTY}
+    ${board_region}=    Wait For Role Element    region    Board columns
+    Wait Until Keyword Succeeds    5s    200ms    Element Attribute Value Should Be    ${board_region}    data-fit    ${EMPTY}
     ${bounds}=    Execute Javascript
     ...    const board = arguments[0], box = board.getBoundingClientRect();
     ...    const cols = Array.from(board.querySelectorAll('section[data-column]:not([data-collapsed])'));
     ...    return {bottom: box.bottom, height: box.height, columns: cols.map(c => c.getBoundingClientRect().height)};
-    ...    ARGUMENTS    ${board}
+    ...    ARGUMENTS    ${board_region}
     Should Be True    ${bounds}[bottom] <= ${E2E_DESKTOP_HEIGHT} + 1
     FOR    ${height}    IN    @{bounds}[columns]
         Should Be True    ${height} <= ${bounds}[height] + 1
@@ -52,7 +52,7 @@ Board Fits First Screen And Column Titles Stay Still While Cards Scroll
     ...    const title = list.closest('section').querySelector('h2'), before = title.getBoundingClientRect().top;
     ...    list.scrollTop = list.scrollHeight;
     ...    return {moved: list.scrollTop > 0, drift: Math.abs(title.getBoundingClientRect().top - before)};
-    ...    ARGUMENTS    ${board}
+    ...    ARGUMENTS    ${board_region}
     IF    $scroll is not None
         Should Be True    ${scroll}[moved]
         Should Be True    ${scroll}[drift] <= 1
@@ -63,13 +63,13 @@ Declined Column Opens From A Narrow Strip And Folds Again
     Require Mock Mode
     Open E2E Desktop Browser    navigate_to=${BOARD}
     ${strip}=    Set Variable    [data-column="Declined"]
-    Wait Until Element Is Visible    css:${strip}[data-collapsed=""]
+    Wait Until Element Is Visible    css:${strip}\[data-collapsed=""]
     ${width}=    Execute Javascript    return document.querySelector(arguments[0]).getBoundingClientRect().width;    ARGUMENTS    ${strip}
     Should Be True    ${width} <= 56
     Click Role Element    button    Show Declined    within=${strip}
     Wait Until Element Is Visible    css:${strip}:not([data-collapsed])
     Click Role Element    button    Hide Declined    within=${strip}
-    Wait Until Element Is Visible    css:${strip}[data-collapsed=""]
+    Wait Until Element Is Visible    css:${strip}\[data-collapsed=""]
 
 Acknowledge A Submitted Request From Its Row
     [Tags]    spec:requests-row-actions    mock_only
@@ -258,7 +258,7 @@ Request Sort Should Be
     Wait Until Keyword Succeeds    5s    200ms    List Selection Should Be    ${sort}    ${value}
 
 Verify Request Filters
-    [Arguments]    ${flagged}    ${type}    ${sort}
-    Wait Until Keyword Succeeds    5s    200ms    Element Attribute Value Should Be    ${FLAGGED}    aria-pressed    ${flagged}
+    [Arguments]    ${flagged_state}    ${type}    ${sort}
+    Wait Until Keyword Succeeds    5s    200ms    Element Attribute Value Should Be    ${FLAGGED}    aria-pressed    ${flagged_state}
     Verify Role Element Visible    radio    ${type}    exact=${True}    checked=${True}    within=main
     Request Sort Should Be    ${sort}

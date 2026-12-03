@@ -88,15 +88,15 @@ Load Credentials From Env File
     ${otp}=                          Set Variable    ${EMPTY}
     FOR    ${line}    IN    @{lines}
         ${stripped}=    Strip String    ${line}
-        IF    '${stripped}' != '' and not $stripped.startswith('#')
+        IF    $stripped != '' and not $stripped.startswith('#')
             @{parts}=    Split String    ${stripped}    separator==    max_split=1
             ${key}=      Strip String    ${parts}[0]
             ${val}=      Strip String    ${parts}[1]
-            IF    '${key}' == 'USERNAME'
+            IF    $key == 'USERNAME'
                 ${user}=    Set Variable    ${val}
-            ELSE IF    '${key}' == 'PASSWORD'
+            ELSE IF    $key == 'PASSWORD'
                 ${pass}=    Set Variable    ${val}
-            ELSE IF    '${key}' == 'OTP'
+            ELSE IF    $key == 'OTP'
                 ${otp}=     Set Variable    ${val}
             END
         END
@@ -144,7 +144,7 @@ Wait For OTP In Browser Or Terminal
             END
             IF    ${has_tty}
                 ${terminal_otp}=    Evaluate    (lambda f, sel: f.readline().strip() if sel.select([f], [], [], 0.5)[0] else '')(open('/dev/tty', 'r'), __import__('select'))
-                IF    '${terminal_otp}' != ''
+                IF    $terminal_otp != ''
                     Input Text      ${KC_OTP_INPUT}    ${terminal_otp}
                     Click Button    ${KC_SIGN_IN_BUTTON}
                     Set Selenium Implicit Wait    ${IMPLICIT_WAIT}
@@ -168,7 +168,7 @@ Submit One Time Code
     [Arguments]    ${otp_code}=${EMPTY}
     Wait Until Element Is Visible    ${KC_OTP_INPUT}
     ${is_headless}=    Convert To Boolean    ${HEADLESS}
-    IF    '${otp_code}' != ''
+    IF    $otp_code != ''
         Input Text      ${KC_OTP_INPUT}    ${otp_code}
         Click Button    ${KC_SIGN_IN_BUTTON}
         Wait Until Element Is Not Visible    ${KC_OTP_INPUT}    timeout=${SELENIUM_TIMEOUT}    error=OTP code was rejected or expired. Please provide a fresh 6-digit authenticator code.
@@ -203,8 +203,8 @@ Sign In To GLADM With Env Credentials
     ${user}    ${pass}    ${env_otp}=    Load Credentials From Env File
     ${cli_otp}=    Get Variable Value    ${OTP}    ${EMPTY}
     ${otp_to_use}=    Set Variable If
-    ...    '${otp_override}' != ''    ${otp_override}
-    ...    '${cli_otp}' != ''         ${cli_otp}
+    ...    $otp_override != ''    ${otp_override}
+    ...    $cli_otp != ''         ${cli_otp}
     ...    ${env_otp}
     Accept DoD Notice And Consent
     Submit Keycloak Username And Password    ${user}    ${pass}
