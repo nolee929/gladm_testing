@@ -1,10 +1,10 @@
 *** Settings ***
 Documentation     J08: Dispatch and the Master Log — Daily Master Log, Trip Tickets, Search, and Supervisor Review.
 ...               Covers R002, R003, R004, R005, R006, R008, R009, R207, R233, R236, R242, R249, R259, R260, R352, R353, R356.
-Resource          ../resources/common.resource
-Resource          ../resources/pages/login_page.resource
-Resource          ../resources/pages/navigation_page.resource
-Resource          ../resources/pages/dispatch_page.resource
+Resource          ../../resources/common.resource
+Resource          ../../resources/pages/login_page.resource
+Resource          ../../resources/pages/navigation_page.resource
+Resource          ../../resources/pages/dispatch_page.resource
 
 Suite Setup       Open Authenticated Dispatch Session
 Suite Teardown    Close Test Browser

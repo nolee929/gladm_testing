@@ -1,10 +1,10 @@
 *** Settings ***
 Documentation     J09: Reports & Exports — Report library, transportation, equipment, driver, and data summary reports.
 ...               Covers R147, R176, R231, R232, R234, R264, R266, R287, R288, R289, R349, R350, R359, R367, R371, R372, R373, R374, R443.
-Resource          ../resources/common.resource
-Resource          ../resources/pages/login_page.resource
-Resource          ../resources/pages/navigation_page.resource
-Resource          ../resources/pages/reports_page.resource
+Resource          ../../resources/common.resource
+Resource          ../../resources/pages/login_page.resource
+Resource          ../../resources/pages/navigation_page.resource
+Resource          ../../resources/pages/reports_page.resource
 
 Suite Setup       Open Authenticated Reports Session
 Suite Teardown    Close Test Browser

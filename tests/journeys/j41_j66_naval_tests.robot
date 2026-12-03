@@ -3,10 +3,10 @@ Documentation     MEU/ARG & Naval Amphibious Planning Test Suite (Journeys J41, 
 ...               Verifies ARG presence (/protected/naval/presence), Plan the offload (/protected/naval/offload),
 ...               MEU sustainment (/protected/naval/sustainment), Plan MEU resupply (/protected/naval/resupply),
 ...               and Fleet schedule (/protected/naval/fleet-schedule).
-Resource          ../resources/common.resource
-Resource          ../resources/pages/login_page.resource
-Resource          ../resources/pages/navigation_page.resource
-Resource          ../resources/pages/naval_page.resource
+Resource          ../../resources/common.resource
+Resource          ../../resources/pages/login_page.resource
+Resource          ../../resources/pages/navigation_page.resource
+Resource          ../../resources/pages/naval_page.resource
 Suite Setup       Open Authenticated Naval Session
 Suite Teardown    Close Test Browser
 

@@ -1,10 +1,10 @@
 *** Settings ***
 Documentation     J03: Equipment, TAMCNs, and Models — Equipment List, Vehicle Profiles, and Catalog.
 ...               Covers R010, R011, R013, R014, R015, R016, R017, R022, R024, R026, R027, R030, R033, R035, R040, R042, R044, R046, R049, R050, R053, R055, R061, R064, R066, R068, R073.
-Resource          ../resources/common.resource
-Resource          ../resources/pages/login_page.resource
-Resource          ../resources/pages/navigation_page.resource
-Resource          ../resources/pages/equipment_page.resource
+Resource          ../../resources/common.resource
+Resource          ../../resources/pages/login_page.resource
+Resource          ../../resources/pages/navigation_page.resource
+Resource          ../../resources/pages/equipment_page.resource
 
 Suite Setup       Open Authenticated Equipment Session
 Suite Teardown    Close Test Browser

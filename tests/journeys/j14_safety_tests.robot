@@ -1,10 +1,10 @@
 *** Settings ***
 Documentation     J14: Safety, Mishaps & Citations — Mishap reports, investigation, traffic citations, and archiving.
 ...               Covers R188, R189, R190, R191, R192, R193, R194, R255, R256, R257, R258, R362.
-Resource          ../resources/common.resource
-Resource          ../resources/pages/login_page.resource
-Resource          ../resources/pages/navigation_page.resource
-Resource          ../resources/pages/safety_page.resource
+Resource          ../../resources/common.resource
+Resource          ../../resources/pages/login_page.resource
+Resource          ../../resources/pages/navigation_page.resource
+Resource          ../../resources/pages/safety_page.resource
 
 Suite Setup       Open Authenticated Safety Session
 Suite Teardown    Close Test Browser

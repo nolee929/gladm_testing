@@ -1,10 +1,10 @@
 *** Settings ***
 Documentation     J16: LSR (Logistics Support Request) Lifecycle — From Request to TMR.
 ...               Covers R399, R400, R401, R415, R416, R418, R421.
-Resource          ../resources/common.resource
-Resource          ../resources/pages/login_page.resource
-Resource          ../resources/pages/navigation_page.resource
-Resource          ../resources/pages/requests_page.resource
+Resource          ../../resources/common.resource
+Resource          ../../resources/pages/login_page.resource
+Resource          ../../resources/pages/navigation_page.resource
+Resource          ../../resources/pages/requests_page.resource
 
 Suite Setup       Open Authenticated LSR Session
 Suite Teardown    Close Test Browser

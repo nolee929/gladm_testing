@@ -1,10 +1,10 @@
 *** Settings ***
 Documentation     J15 & J24: Watch Log, Activity Log, Help & Form Library — 24-hour Watch Log, MEDEVAC 9-line, Activity Log, Glossary, and Forms.
 ...               Covers R145, R148, R149, R168, R169, R170, R171, R172, R173, R177, R346, R347, R348.
-Resource          ../resources/common.resource
-Resource          ../resources/pages/login_page.resource
-Resource          ../resources/pages/navigation_page.resource
-Resource          ../resources/pages/watchlog_page.resource
+Resource          ../../resources/common.resource
+Resource          ../../resources/pages/login_page.resource
+Resource          ../../resources/pages/navigation_page.resource
+Resource          ../../resources/pages/watchlog_page.resource
 
 Suite Setup       Open Authenticated Watchlog Session
 Suite Teardown    Close Test Browser

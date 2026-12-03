@@ -40,33 +40,35 @@ Comprehensive **Robot Framework + SeleniumLibrary** end-to-end testing suite for
 │       └── logc2_page.resource                     # J61, J62, J63: Ground Troops, Orders In, Task Organization
 ├── run_all_tests.sh                                # Single entry point for all Robot suites
 └── tests/                                          # Robot Framework test suites
+    ├── e2e/                                        # End-to-end suites (most need the mock UI, MOCK_MODE=True)
     ├── form_field_validation_tests.robot
-    ├── j01_tmr_lifecycle_tests.robot
-    ├── j02_missions_tests.robot
-    ├── j03_equipment_tests.robot
-    ├── j04_personnel_tests.robot
-    ├── j05_gtr_lifecycle_tests.robot
-    ├── j06_capacity_tests.robot
-    ├── j07_availability_tests.robot
-    ├── j08_dispatch_tests.robot
-    ├── j09_reports_tests.robot
-    ├── j10_navigation_tests.robot
-    ├── j11_signin_tests.robot
-    ├── j12_j13_j17_j22_j23_j25_j27_j59_j60_j65_admin_tests.robot
-    ├── j14_safety_tests.robot
-    ├── j15_watchlog_activity_tests.robot
-    ├── j16_lsr_lifecycle_tests.robot
-    ├── j18_j38_j39_j70_supply_tests.robot
-    ├── j20_requests_tests.robot
-    ├── j21_j31_route_map_tests.robot
-    ├── j29_j33_j64_planning_tests.robot
-    ├── j30_j34_j35_gunny_chat_tests.robot
-    ├── j32_j47_settings_tests.robot
-    ├── j40_motor_pool_tests.robot
-    ├── j41_j66_naval_tests.robot
-    ├── j48_j57_utilities_tests.robot
-    ├── j61_j63_logc2_tests.robot
-    └── j69_j71_j72_j73_j74_j76_j77_new_apps_tests.robot
+    └── journeys/                                   # User journey suites (J01–J95)
+        ├── j01_tmr_lifecycle_tests.robot
+        ├── j02_missions_tests.robot
+        ├── j03_equipment_tests.robot
+        ├── j04_personnel_tests.robot
+        ├── j05_gtr_lifecycle_tests.robot
+        ├── j06_capacity_tests.robot
+        ├── j07_availability_tests.robot
+        ├── j08_dispatch_tests.robot
+        ├── j09_reports_tests.robot
+        ├── j10_navigation_tests.robot
+        ├── j11_signin_tests.robot
+        ├── j12_j13_j17_j22_j23_j25_j27_j59_j60_j65_admin_tests.robot
+        ├── j14_safety_tests.robot
+        ├── j15_watchlog_activity_tests.robot
+        ├── j16_lsr_lifecycle_tests.robot
+        ├── j18_j38_j39_j70_supply_tests.robot
+        ├── j20_requests_tests.robot
+        ├── j21_j31_route_map_tests.robot
+        ├── j29_j33_j64_planning_tests.robot
+        ├── j30_j34_j35_gunny_chat_tests.robot
+        ├── j32_j47_settings_tests.robot
+        ├── j40_motor_pool_tests.robot
+        ├── j41_j66_naval_tests.robot
+        ├── j48_j57_utilities_tests.robot
+        ├── j61_j63_logc2_tests.robot
+        └── j69_j71_j72_j73_j74_j76_j77_new_apps_tests.robot
 ```
 
 ---
@@ -98,7 +100,7 @@ Verify all test suites without opening a browser.
 ### 2. Run Unauthenticated (`safe`) Tests Only
 Runs tests that verify the DoD Notice and Consent banner, Keycloak redirect, Request an Account, Forgot Password, and public form field validations without submitting a password (zero risk of account lockout):
 ```bash
-.venv/bin/robot --include safe --outputdir results tests/j11_signin_tests.robot tests/form_field_validation_tests.robot
+.venv/bin/robot --include safe --outputdir results tests/journeys/j11_signin_tests.robot tests/form_field_validation_tests.robot
 ```
 
 ### 3. Run an Authenticated Test Suite
@@ -106,15 +108,15 @@ Each authenticated suite logs in **once** during `Suite Setup`. Tests run in **h
 
 - **Headless mode (default).** If no OTP is configured, the test prompts in the terminal.
   ```bash
-  .venv/bin/robot --outputdir results tests/j01_tmr_lifecycle_tests.robot
+  .venv/bin/robot --outputdir results tests/journeys/j01_tmr_lifecycle_tests.robot
   ```
 - **Headed mode.** Enter the OTP in the browser or terminal, or supply it with `-v OTP`.
   ```bash
-  .venv/bin/robot --variable HEADLESS:False --outputdir results tests/j01_tmr_lifecycle_tests.robot
+  .venv/bin/robot --variable HEADLESS:False --outputdir results tests/journeys/j01_tmr_lifecycle_tests.robot
   ```
 - **Command-line OTP.** This works in either mode.
   ```bash
-  .venv/bin/robot --variable OTP:123456 --outputdir results tests/j01_tmr_lifecycle_tests.robot
+  .venv/bin/robot --variable OTP:123456 --outputdir results tests/journeys/j01_tmr_lifecycle_tests.robot
   ```
 
 ### 4. Run Every Test Suite

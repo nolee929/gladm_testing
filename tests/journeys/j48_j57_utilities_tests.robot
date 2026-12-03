@@ -3,10 +3,10 @@ Documentation     Utilities App Test Suite (Journeys J48–J57):
 ...               Verifies Utilities Home (J48), Ask for Utilities (J49), Handle & Plan Requests (J50–J52),
 ...               Utilities Operations — Dispatch, Log Today & Bring In (J53–J55),
 ...               Utilities Board (J56), and Utilities Reports (J57).
-Resource          ../resources/common.resource
-Resource          ../resources/pages/login_page.resource
-Resource          ../resources/pages/navigation_page.resource
-Resource          ../resources/pages/utilities_page.resource
+Resource          ../../resources/common.resource
+Resource          ../../resources/pages/login_page.resource
+Resource          ../../resources/pages/navigation_page.resource
+Resource          ../../resources/pages/utilities_page.resource
 Suite Setup       Open Authenticated Utilities Session
 Suite Teardown    Close Test Browser
 

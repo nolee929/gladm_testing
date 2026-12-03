@@ -4,10 +4,10 @@ Documentation     New Feature Apps & Consolidated MVCR1 Guides Test Suite
 ...               Verifies the 88-guide User Manuals index & MVCR1 pack, Future ops (J71),
 ...               ItemEyes CMR (J72), War Reserve planner (J73), Data home (J74),
 ...               Flight schedule / Flight Forge (J76), and GCSS-MC beside GLADM (J77).
-Resource          ../resources/common.resource
-Resource          ../resources/pages/login_page.resource
-Resource          ../resources/pages/navigation_page.resource
-Resource          ../resources/pages/new_apps_page.resource
+Resource          ../../resources/common.resource
+Resource          ../../resources/pages/login_page.resource
+Resource          ../../resources/pages/navigation_page.resource
+Resource          ../../resources/pages/new_apps_page.resource
 
 Suite Setup       Open Authenticated New Apps Session
 Suite Teardown    Close Test Browser

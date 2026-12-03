@@ -2,10 +2,10 @@
 Documentation     Motor Pool & Parking Test Suite (Journey J40):
 ...               Verifies the Motor pool parking board (/protected/motor-pool), counts bar,
 ...               Find a vehicle filter, Not in a space list, and Set up a lot flow.
-Resource          ../resources/common.resource
-Resource          ../resources/pages/login_page.resource
-Resource          ../resources/pages/navigation_page.resource
-Resource          ../resources/pages/motor_pool_page.resource
+Resource          ../../resources/common.resource
+Resource          ../../resources/pages/login_page.resource
+Resource          ../../resources/pages/navigation_page.resource
+Resource          ../../resources/pages/motor_pool_page.resource
 Suite Setup       Open Authenticated Motor Pool Session
 Suite Teardown    Close Test Browser
 

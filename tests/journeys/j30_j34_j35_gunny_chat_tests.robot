@@ -2,10 +2,10 @@
 Documentation     Gunny AI Assistant & Team Chat Test Suite (Journeys J30, J34, and J35):
 ...               Verifies What Gunny can do (/protected/help/gunny), Gunny top-bar assistant panel
 ...               and map integration (J30, J34), and What's new & Team Chat links (J35).
-Resource          ../resources/common.resource
-Resource          ../resources/pages/login_page.resource
-Resource          ../resources/pages/navigation_page.resource
-Resource          ../resources/pages/gunny_chat_page.resource
+Resource          ../../resources/common.resource
+Resource          ../../resources/pages/login_page.resource
+Resource          ../../resources/pages/navigation_page.resource
+Resource          ../../resources/pages/gunny_chat_page.resource
 Suite Setup       Open Authenticated Gunny Session
 Suite Teardown    Close Test Browser
 

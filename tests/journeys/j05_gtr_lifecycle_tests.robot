@@ -1,10 +1,10 @@
 *** Settings ***
 Documentation     J05: GTR (Ground Transportation Request) Lifecycle & Convoy Review Queue.
 ...               Covers R080, R083, R092, R093, R094, R096, R097, R098, R101, R108, R111, R112.
-Resource          ../resources/common.resource
-Resource          ../resources/pages/login_page.resource
-Resource          ../resources/pages/navigation_page.resource
-Resource          ../resources/pages/requests_page.resource
+Resource          ../../resources/common.resource
+Resource          ../../resources/pages/login_page.resource
+Resource          ../../resources/pages/navigation_page.resource
+Resource          ../../resources/pages/requests_page.resource
 
 Suite Setup       Open Authenticated GTR Session
 Suite Teardown    Close Test Browser
