@@ -8,6 +8,7 @@ Resource          ../../resources/pages/personnel_page.resource
 
 Suite Setup       Open Authenticated Personnel Session
 Suite Teardown    Close Test Browser
+Test Setup        Close Site Announcement If Open
 
 *** Keywords ***
 Open Authenticated Personnel Session

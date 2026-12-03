@@ -29,7 +29,11 @@ ${SIGN_OUT_MENU_ITEM}           xpath://*[contains(text(), 'Sign out')]
 
 # Post-Login Popups (J11 Step 3a)
 ${TOUR_NO_THANKS_BUTTON}        xpath://button[contains(., 'No thanks')]
-${ANNOUNCEMENT_LATER_BUTTON}    xpath://button[contains(., 'Later') or contains(., "I've read this")]
+# "I've read this" acknowledges the announcement so it does not come back; "Later" only snoozes it until the next page.
+# Match on 'read this' so both straight (') and curly (’) apostrophes in the button text work.
+${ANNOUNCEMENT_READ_BUTTON}     xpath://button[contains(., 'read this')]
+${ANNOUNCEMENT_LATER_BUTTON}    xpath://button[normalize-space()='Later']
+${ANNOUNCEMENT_ANY_BUTTON}      xpath://button[contains(., 'read this') or normalize-space()='Later']
 ${WHATS_NEW_GOT_IT_BUTTON}      xpath://button[contains(., 'Got it')]
 
 # Test As Bar & Sheet (J58)
@@ -69,12 +73,8 @@ Dismiss Post Login Popups If Present
     ...        sessionStorage.setItem('gladm.feedback.answersPrompt.noah.lee', '1');
     ...    } catch(e) {}
     FOR    ${i}    IN RANGE    3
-        ${has_announcement}=    Run Keyword And Return Status    Wait Until Element Is Visible    ${ANNOUNCEMENT_LATER_BUTTON}    timeout=1s
-        IF    ${has_announcement}
-            ${el}=    Get WebElement    ${ANNOUNCEMENT_LATER_BUTTON}
-            Execute Javascript    arguments[0].click();    ARGUMENTS    ${el}
-            Sleep    0.3s
-        END
+        ${has_announcement}=    Run Keyword And Return Status    Wait Until Element Is Visible    ${ANNOUNCEMENT_ANY_BUTTON}    timeout=1s
+        IF    ${has_announcement}    Close Site Announcement If Open
         ${has_whats_new}=    Run Keyword And Return Status    Wait Until Element Is Visible    ${WHATS_NEW_GOT_IT_BUTTON}    timeout=1s
         IF    ${has_whats_new}
             ${el}=    Get WebElement    ${WHATS_NEW_GOT_IT_BUTTON}
@@ -90,6 +90,20 @@ Dismiss Post Login Popups If Present
         ${any_more}=    Run Keyword And Return Status    Element Should Be Visible    xpath://*[@data-slot="dialog-overlay"]
         IF    not ${any_more}
             BREAK
+        END
+    END
+
+Close Site Announcement If Open
+    [Documentation]    Closes a site announcement dialog if one is showing right now, without waiting.
+    ...                Clicks "I've read this" so the announcement is acknowledged and stays closed, and
+    ...                falls back to "Later" if there is no read button. Used as Test Setup in every journey suite.
+    FOR    ${locator}    IN    ${ANNOUNCEMENT_READ_BUTTON}    ${ANNOUNCEMENT_LATER_BUTTON}
+        ${visible}=    Run Keyword And Return Status    Element Should Be Visible    ${locator}
+        IF    ${visible}
+            ${el}=    Get WebElement    ${locator}
+            Execute Javascript    arguments[0].click();    ARGUMENTS    ${el}
+            Run Keyword And Ignore Error    Wait Until Page Does Not Contain Element    ${locator}    timeout=3s
+            RETURN
         END
     END
 

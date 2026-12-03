@@ -8,6 +8,7 @@ Resource          ../../resources/pages/watchlog_page.resource
 
 Suite Setup       Open Authenticated Watchlog Session
 Suite Teardown    Close Test Browser
+Test Setup        Close Site Announcement If Open
 
 *** Keywords ***
 Open Authenticated Watchlog Session

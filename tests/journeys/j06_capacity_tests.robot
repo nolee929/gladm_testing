@@ -8,6 +8,7 @@ Resource          ../../resources/pages/capacity_page.resource
 
 Suite Setup       Open Authenticated Capacity Session
 Suite Teardown    Close Test Browser
+Test Setup        Close Site Announcement If Open
 
 *** Keywords ***
 Open Authenticated Capacity Session

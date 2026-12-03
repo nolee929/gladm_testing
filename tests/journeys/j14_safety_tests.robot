@@ -8,6 +8,7 @@ Resource          ../../resources/pages/safety_page.resource
 
 Suite Setup       Open Authenticated Safety Session
 Suite Teardown    Close Test Browser
+Test Setup        Close Site Announcement If Open
 
 *** Keywords ***
 Open Authenticated Safety Session

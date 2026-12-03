@@ -8,6 +8,7 @@ Resource          ../../resources/pages/navigation_page.resource
 Resource          ../../resources/pages/motor_pool_page.resource
 Suite Setup       Open Authenticated Motor Pool Session
 Suite Teardown    Close Test Browser
+Test Setup        Close Site Announcement If Open
 
 *** Keywords ***
 Open Authenticated Motor Pool Session

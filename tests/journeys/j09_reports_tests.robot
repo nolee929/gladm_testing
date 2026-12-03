@@ -8,6 +8,7 @@ Resource          ../../resources/pages/reports_page.resource
 
 Suite Setup       Open Authenticated Reports Session
 Suite Teardown    Close Test Browser
+Test Setup        Close Site Announcement If Open
 
 *** Keywords ***
 Open Authenticated Reports Session

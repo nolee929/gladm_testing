@@ -8,6 +8,7 @@ Resource          ../../resources/pages/map_page.resource
 
 Suite Setup       Open Authenticated Map Session
 Suite Teardown    Close Test Browser
+Test Setup        Close Site Announcement If Open
 
 *** Keywords ***
 Open Authenticated Map Session

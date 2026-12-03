@@ -8,6 +8,7 @@ Resource          ../../resources/pages/missions_page.resource
 
 Suite Setup       Open Authenticated Missions Session
 Suite Teardown    Close Test Browser
+Test Setup        Close Site Announcement If Open
 
 *** Keywords ***
 Open Authenticated Missions Session

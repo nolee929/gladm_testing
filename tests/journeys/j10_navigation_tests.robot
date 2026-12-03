@@ -7,6 +7,7 @@ Resource          ../../resources/pages/navigation_page.resource
 
 Suite Setup       Open Authenticated Test Session
 Suite Teardown    Close Test Browser
+Test Setup        Close Site Announcement If Open
 
 *** Keywords ***
 Open Authenticated Test Session

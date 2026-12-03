@@ -9,6 +9,7 @@ Resource          ../../resources/pages/navigation_page.resource
 Resource          ../../resources/pages/planning_page.resource
 Suite Setup       Open Authenticated Planning Session
 Suite Teardown    Close Test Browser
+Test Setup        Close Site Announcement If Open
 
 *** Keywords ***
 Open Authenticated Planning Session
