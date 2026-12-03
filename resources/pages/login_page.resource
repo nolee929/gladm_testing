@@ -3,6 +3,7 @@ Documentation     Page Object for the GLADM DoD Notice and Consent wrapper and K
 Library           SeleniumLibrary
 Library           OperatingSystem
 Library           String
+Library           ../SessionCookies.py
 Resource          ../../variables/config.resource
 
 *** Variables ***
@@ -87,15 +88,15 @@ Load Credentials From Env File
     ${otp}=                          Set Variable    ${EMPTY}
     FOR    ${line}    IN    @{lines}
         ${stripped}=    Strip String    ${line}
-        IF    '${stripped}' != '' and not $stripped.startswith('#')
+        IF    $stripped != '' and not $stripped.startswith('#')
             @{parts}=    Split String    ${stripped}    separator==    max_split=1
             ${key}=      Strip String    ${parts}[0]
             ${val}=      Strip String    ${parts}[1]
-            IF    '${key}' == 'USERNAME'
+            IF    $key == 'USERNAME'
                 ${user}=    Set Variable    ${val}
-            ELSE IF    '${key}' == 'PASSWORD'
+            ELSE IF    $key == 'PASSWORD'
                 ${pass}=    Set Variable    ${val}
-            ELSE IF    '${key}' == 'OTP'
+            ELSE IF    $key == 'OTP'
                 ${otp}=     Set Variable    ${val}
             END
         END
@@ -143,7 +144,7 @@ Wait For OTP In Browser Or Terminal
             END
             IF    ${has_tty}
                 ${terminal_otp}=    Evaluate    (lambda f, sel: f.readline().strip() if sel.select([f], [], [], 0.5)[0] else '')(open('/dev/tty', 'r'), __import__('select'))
-                IF    '${terminal_otp}' != ''
+                IF    $terminal_otp != ''
                     Input Text      ${KC_OTP_INPUT}    ${terminal_otp}
                     Click Button    ${KC_SIGN_IN_BUTTON}
                     Set Selenium Implicit Wait    ${IMPLICIT_WAIT}
@@ -167,10 +168,10 @@ Submit One Time Code
     [Arguments]    ${otp_code}=${EMPTY}
     Wait Until Element Is Visible    ${KC_OTP_INPUT}
     ${is_headless}=    Convert To Boolean    ${HEADLESS}
-    IF    '${otp_code}' != ''
+    IF    $otp_code != ''
         Input Text      ${KC_OTP_INPUT}    ${otp_code}
         Click Button    ${KC_SIGN_IN_BUTTON}
-        Wait Until Element Is Not Visible    ${KC_OTP_INPUT}    timeout=${OTP_TIMEOUT}
+        Wait Until Element Is Not Visible    ${KC_OTP_INPUT}    timeout=${SELENIUM_TIMEOUT}    error=OTP code was rejected or expired. Please provide a fresh 6-digit authenticator code.
     ELSE IF    ${is_headless}
         ${entered_otp}=    Prompt For OTP In Terminal    ${OTP_TIMEOUT}
         Input Text         ${KC_OTP_INPUT}    ${entered_otp}
@@ -182,23 +183,38 @@ Submit One Time Code
 
 Sign In To GLADM With Env Credentials
     [Documentation]    Completes the full J11 sign-in flow (DoD Consent -> Username/Password -> 6-digit OTP),
-    ...                or reuses the active authenticated session when already signed in via the session proxy.
+    ...                or reuses the session saved in ${AUTH_SESSION_FILE} by an earlier sign-in in this
+    ...                or another browser. The saved cookies are refreshed after every successful sign-in or reuse.
     [Arguments]    ${otp_override}=${EMPTY}
-    ${has_session}=    Run Keyword And Return Status    File Should Exist    ${AUTH_SESSION_FILE}
-    IF    ${has_session}
+    ${restored}=    Restore Session Cookies    ${AUTH_SESSION_FILE}    ${BASE_URL}/robots.txt
+    IF    ${restored} > 0
         Go To    ${APP_URL}/protected/today
-        ${already_in}=    Run Keyword And Return Status    Wait Until Location Contains    /sgen-tcp/protected/    timeout=8s
+        ${already_in}=    Run Keyword And Return Status    Wait For Protected App Shell
         IF    ${already_in}
-            Wait Until Element Is Visible    xpath://header | //main | //*[@data-slot="app-shell"]    timeout=${SELENIUM_TIMEOUT}
+            Save Session Cookies    ${AUTH_SESSION_FILE}
             RETURN
         END
+        Log    Saved session was not accepted; signing in again.    console=True
+    END
+    ${location}=    Get Location
+    IF    $location.endswith('/robots.txt')
+        Go To    ${BASE_URL}
     END
     ${user}    ${pass}    ${env_otp}=    Load Credentials From Env File
     ${cli_otp}=    Get Variable Value    ${OTP}    ${EMPTY}
     ${otp_to_use}=    Set Variable If
-    ...    '${otp_override}' != ''    ${otp_override}
-    ...    '${cli_otp}' != ''         ${cli_otp}
+    ...    $otp_override != ''    ${otp_override}
+    ...    $cli_otp != ''         ${cli_otp}
     ...    ${env_otp}
     Accept DoD Notice And Consent
     Submit Keycloak Username And Password    ${user}    ${pass}
     Submit One Time Code                     ${otp_to_use}
+    Wait Until Location Contains             /sgen-tcp/protected    timeout=${SELENIUM_TIMEOUT}
+    Save Session Cookies                     ${AUTH_SESSION_FILE}
+
+Wait For Protected App Shell
+    [Documentation]    Passes only when the browser is inside the signed-in app, not on the DoD notice or Keycloak.
+    Wait Until Location Contains     /sgen-tcp/protected/    timeout=8s
+    Wait Until Element Is Visible    xpath://header | //main | //*[@data-slot="app-shell"]    timeout=${SELENIUM_TIMEOUT}
+    Location Should Contain          /sgen-tcp/protected/
+    Page Should Not Contain Element    ${DOD_AGREE_BUTTON}

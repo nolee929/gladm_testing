@@ -120,7 +120,7 @@ Start Test As Position
     IF    ${needs_unit}
         Wait Until Page Contains Element    xpath://*[@data-slot="test-as-sheet"]//select/option[@value!=""]    timeout=10s
         ${curr_val}=    Get Value    ${TEST_AS_UNIT_SELECT}
-        IF    "${curr_val}" == ""
+        IF    $curr_val == ""
             Select From List By Index    ${TEST_AS_UNIT_SELECT}    1
         END
     END
