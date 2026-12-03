@@ -8,6 +8,7 @@ Resource          ../../resources/pages/requests_page.resource
 
 Suite Setup       Open Authenticated TMR Lifecycle Session
 Suite Teardown    Close Test Browser
+Test Setup        Close Site Announcement If Open
 
 *** Keywords ***
 Open Authenticated TMR Lifecycle Session

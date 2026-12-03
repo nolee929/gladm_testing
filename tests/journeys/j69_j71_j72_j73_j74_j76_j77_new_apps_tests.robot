@@ -11,6 +11,7 @@ Resource          ../../resources/pages/new_apps_page.resource
 
 Suite Setup       Open Authenticated New Apps Session
 Suite Teardown    Close Test Browser
+Test Setup        Close Site Announcement If Open
 
 *** Keywords ***
 Open Authenticated New Apps Session

@@ -8,6 +8,7 @@ Resource          ../../resources/pages/equipment_page.resource
 
 Suite Setup       Open Authenticated Equipment Session
 Suite Teardown    Close Test Browser
+Test Setup        Close Site Announcement If Open
 
 *** Keywords ***
 Open Authenticated Equipment Session

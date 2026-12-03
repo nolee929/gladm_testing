@@ -8,6 +8,7 @@ Resource          ../../resources/pages/dispatch_page.resource
 
 Suite Setup       Open Authenticated Dispatch Session
 Suite Teardown    Close Test Browser
+Test Setup        Close Site Announcement If Open
 
 *** Keywords ***
 Open Authenticated Dispatch Session

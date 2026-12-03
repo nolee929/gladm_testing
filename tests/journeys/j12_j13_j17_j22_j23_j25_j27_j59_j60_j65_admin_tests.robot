@@ -8,6 +8,7 @@ Resource          ../../resources/pages/navigation_page.resource
 Resource          ../../resources/pages/admin_testing_page.resource
 Suite Setup       Open Authenticated Admin Session
 Suite Teardown    Close Test Browser
+Test Setup        Close Site Announcement If Open
 
 *** Keywords ***
 Open Authenticated Admin Session
