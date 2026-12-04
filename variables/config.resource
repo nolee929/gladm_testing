@@ -14,7 +14,7 @@ ${E2E_MOCK_USER}        mock.user
 ${BROWSER}              chrome
 ${HEADLESS}             ${True}
 ${PROXY_SERVER}         ${EMPTY}
-${AUTH_SESSION_FILE}    /tmp/opencode/auth_session.json
+${AUTH_SESSION_FILE}    ${CURDIR}/../.auth/auth_session.json
 ${IGNORE_CERT_ERRORS}   ${True}
 ${IMPLICIT_WAIT}        5s
 ${EXPLICIT_WAIT}        15s
