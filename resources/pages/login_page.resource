@@ -184,17 +184,19 @@ Sign In To GLADM With Env Credentials
         END
         Log    Saved session was not accepted; signing in again.    console=True
     END
-    # Start from the DoD notice. The browser may be on robots.txt (saved session rejected) or still on
-    # an earlier test's page (no usable saved session, so Restore Session Cookies opened nothing).
-    ${on_dod_notice}=    Any Element Is Visible    ${DOD_AGREE_BUTTON}
-    IF    not ${on_dod_notice}    Go To    ${BASE_URL}
     ${user}    ${env_otp}=    Load Credentials From Env File    ${ENV_FILE}
     ${cli_otp}=    Get Variable Value    ${OTP}    ${EMPTY}
     ${otp_to_use}=    Set Variable If
     ...    $otp_override != ''    ${otp_override}
     ...    $cli_otp != ''         ${cli_otp}
     ...    ${env_otp}
-    Accept DoD Notice And Consent
+    # Always start from the sign-in entry point: an earlier test may have left the browser on another
+    # page, and Restore Session Cookies opens no page when there is no usable saved session.
+    # GLADM skips the DoD notice while an earlier consent is remembered, so wait for either page and
+    # agree only if the notice shows. The in-page wait logs no failure or screenshot.
+    Go To    ${BASE_URL}/login
+    ${first_page}=    Wait For First Visible Element    ${DOD_AGREE_BUTTON}    ${KC_USERNAME_INPUT}    timeout=${SELENIUM_TIMEOUT}
+    IF    $first_page == $DOD_AGREE_BUTTON    Click Button    ${DOD_AGREE_BUTTON}
     Submit Keycloak Username And Password    ${user}
     Submit One Time Code                     ${otp_to_use}
     Wait Until Location Contains             /sgen-tcp/protected    timeout=${SELENIUM_TIMEOUT}
