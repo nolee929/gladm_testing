@@ -4,6 +4,7 @@ Library           SeleniumLibrary
 Library           OperatingSystem
 Library           String
 Library           ../SessionCookies.py
+Library           ../TerminalInput.py
 Library           ../EnvCredentials.py
 Library           ../Popups.py
 Resource          ../../variables/config.resource
@@ -91,26 +92,31 @@ Submit Keycloak Username And Password
     Click Button                     ${KC_SIGN_IN_BUTTON}
 
 Prompt For OTP In Terminal
-    [Documentation]    Prompts for the 6-digit OTP code in the terminal (/dev/tty or stdin) when running headless.
+    [Documentation]    Prompts for the 6-digit OTP code in the terminal when running headless.
+    ...                Works on Linux, macOS and Windows (see resources/TerminalInput.py), and fails at once
+    ...                with a clear message when there is no terminal to type in.
     [Arguments]    ${timeout}=${OTP_TIMEOUT}
-    Log To Console    \n[OTP REQUIRED - HEADLESS] Enter the 6-digit OTP code in the terminal and press Enter (waiting up to ${timeout}):${SPACE}    no_newline=True
-    ${timeout_secs}=    Evaluate    __import__('robot.utils').utils.timestr_to_secs('${timeout}')
-    ${has_tty}=         Run Keyword And Return Status    Evaluate    open('/dev/tty', 'r').close()
-    IF    ${has_tty}
-        ${entered_otp}=    Evaluate    (lambda f, sel, t: f.readline().strip() if sel.select([f], [], [], t)[0] else '')(open('/dev/tty', 'r'), __import__('select'), ${timeout_secs})
-    ELSE
-        ${entered_otp}=    Evaluate    (lambda f, sel, t: f.readline().strip() if f and not f.closed and sel.select([f], [], [], t)[0] else '')(__import__('sys').__stdin__, __import__('select'), ${timeout_secs})
+    ${has_terminal}=    Terminal Input Is Available
+    IF    not ${has_terminal}
+        Fail    No OTP code is set and there is no terminal to type it in. Run with --variable HEADLESS:False to enter it in the browser, or pass --variable OTP:123456.
     END
+    Log To Console    \n[OTP REQUIRED - HEADLESS] Enter the 6-digit OTP code in the terminal and press Enter (waiting up to ${timeout}):${SPACE}    no_newline=True
+    ${entered_otp}=    Read Terminal Line    ${timeout}
     Should Not Be Empty    ${entered_otp}    msg=No OTP code was entered in the terminal within ${timeout}. Pass -v OTP:123456, set OTP in .env, or enter the code when prompted.
     RETURN    ${entered_otp}
 
 Wait For OTP In Browser Or Terminal
     [Documentation]    In headed mode, waits up to ${timeout} for the user to either submit the OTP in the open browser window or type it in the terminal.
+    ...                Terminal input works on Linux, macOS and Windows; without a terminal, only the browser is watched.
     [Arguments]    ${timeout}=${OTP_TIMEOUT}
-    Log To Console    \n[OTP REQUIRED] Enter the 6-digit code in the browser window and click Sign In, or type it in the terminal and press Enter (waiting up to ${timeout})...
+    ${has_terminal}=    Terminal Input Is Available
+    IF    ${has_terminal}
+        Log To Console    \n[OTP REQUIRED] Enter the 6-digit code in the browser window and click Sign In, or type it in the terminal and press Enter (waiting up to ${timeout})...
+    ELSE
+        Log To Console    \n[OTP REQUIRED] Enter the 6-digit code in the browser window and click Sign In (waiting up to ${timeout})...
+    END
     ${timeout_secs}=    Evaluate    int(__import__('robot.utils').utils.timestr_to_secs('${timeout}'))
     ${deadline}=        Evaluate    __import__('time').time() + ${timeout_secs}
-    ${has_tty}=         Run Keyword And Return Status    Evaluate    open('/dev/tty', 'r').close()
     Set Selenium Implicit Wait    0s
     TRY
         WHILE    True    limit=10000
@@ -118,8 +124,14 @@ Wait For OTP In Browser Or Terminal
             IF    ${browser_done}
                 RETURN
             END
-            IF    ${has_tty}
-                ${terminal_otp}=    Evaluate    (lambda f, sel: f.readline().strip() if sel.select([f], [], [], 0.5)[0] else '')(open('/dev/tty', 'r'), __import__('select'))
+            IF    ${has_terminal}
+                TRY
+                    ${terminal_otp}=    Read Terminal Line    0.5s
+                EXCEPT
+                    # Standard input ended: keep watching the browser only.
+                    ${has_terminal}=    Set Variable    ${False}
+                    ${terminal_otp}=    Set Variable    ${EMPTY}
+                END
                 IF    $terminal_otp != ''
                     Input Text      ${KC_OTP_INPUT}    ${terminal_otp}
                     Click Button    ${KC_SIGN_IN_BUTTON}
