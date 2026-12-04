@@ -8,6 +8,7 @@ Comprehensive **Robot Framework + SeleniumLibrary** end-to-end testing suite for
 
 ```text
 ├── .env                                            # Local credentials (USERNAME, PASSWORD) — gitignored
+├── .env.example                                    # Template for .env
 ├── requirements.txt                                # Python dependencies (robotframework, seleniumlibrary)
 ├── docs/                                           # Offline mirror of all 63 GLADM user manuals & RTM (gitignored)
 ├── variables/
@@ -75,16 +76,27 @@ Comprehensive **Robot Framework + SeleniumLibrary** end-to-end testing suite for
 
 ## Setup
 
-1. Activate the virtual environment:
+1. **Install Python dependencies** (Python 3.10 or later, and Google Chrome):
    ```bash
-   source .venv/bin/activate
+   python3 -m venv .venv
+   .venv/bin/pip install -r requirements.txt
    ```
+   On Windows, use `.venv\Scripts\pip` and `.venv\Scripts\robot`. The first run downloads a matching ChromeDriver, so it needs internet access.
 
-2. Ensure `.env` exists in the project root with your GLADM Keycloak credentials:
+2. **Add your credentials.** Copy `.env.example` to `.env` and fill in your own GLADM account:
    ```dotenv
-   USERNAME=your_username
+   USERNAME=your.username
    PASSWORD=your_password
    ```
+   `USERNAME` must be your GLADM sign-in name exactly. The tests also use it to switch off the tour, What's new and feedback popups for your account, so a wrong value leaves popups that block clicks.
+
+3. **Sign in once.** The first authenticated run stops at the 6-digit OTP step and waits up to 2 minutes for you to type the code in the terminal. After a successful sign-in, the session is saved to `.auth/auth_session.json` (gitignored) and reused until it expires. Delete that file to force a fresh sign-in.
+
+4. **Check your account's positions.** Several suites switch position with **Test as**. Your account needs Test as access to **Unit supervisor (S-4)**, **Dispatcher**, **Mishap manager (SNCO and CO)** and **Citation manager**, or those tests fail.
+
+5. **Proxy (only if your network needs one).** No proxy is used by default. Pass one with `--variable PROXY_SERVER:http://host:port`.
+
+If tests pass for one person and not another, compare these first: the `.env` username, the account's positions, and whether a proxy is needed.
 
 ---
 

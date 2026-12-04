@@ -5,6 +5,8 @@ Library           OperatingSystem
 Library           String
 Library           ../SessionCookies.py
 Library           ../TerminalInput.py
+Library           ../EnvCredentials.py
+Library           ../Popups.py
 Resource          ../../variables/config.resource
 
 *** Variables ***
@@ -79,40 +81,14 @@ Accept DoD Notice And Consent
     Verify DoD Notice And Consent Page
     Click Button                     ${DOD_AGREE_BUTTON}
 
-Load Credentials From Env File
-    [Documentation]    Loads USERNAME, PASSWORD, and optional OTP from the local .env file.
-    File Should Exist                ${ENV_FILE}    msg=Please create a .env file with USERNAME and PASSWORD.
-    ${content}=                      Get File       ${ENV_FILE}
-    @{lines}=                        Split To Lines    ${content}
-    ${user}=                         Set Variable    ${EMPTY}
-    ${pass}=                         Set Variable    ${EMPTY}
-    ${otp}=                          Set Variable    ${EMPTY}
-    FOR    ${line}    IN    @{lines}
-        ${stripped}=    Strip String    ${line}
-        IF    $stripped != '' and not $stripped.startswith('#')
-            @{parts}=    Split String    ${stripped}    separator==    max_split=1
-            ${key}=      Strip String    ${parts}[0]
-            ${val}=      Strip String    ${parts}[1]
-            IF    $key == 'USERNAME'
-                ${user}=    Set Variable    ${val}
-            ELSE IF    $key == 'PASSWORD'
-                ${pass}=    Set Variable    ${val}
-            ELSE IF    $key == 'OTP'
-                ${otp}=     Set Variable    ${val}
-            END
-        END
-    END
-    Should Not Be Empty    ${user}    msg=USERNAME is missing in .env
-    Should Not Be Empty    ${pass}    msg=PASSWORD is missing in .env
-    RETURN    ${user}    ${pass}    ${otp}
-
 Submit Keycloak Username And Password
-    [Documentation]    Submits username and password on the Sign in to GLADM page (J11 Step 2 / R458).
-    [Arguments]    ${username}    ${password}
+    [Documentation]    Submits the username and the .env password on the Sign in to GLADM page (J11 Step 2 / R458).
+    ...                The password is typed by Input Password From Env File so it never appears in the logs.
+    [Arguments]    ${username}
     Wait Until Element Is Visible    ${KC_USERNAME_INPUT}
     Title Should Be                  Sign in to GLADM
     Input Text                       ${KC_USERNAME_INPUT}    ${username}
-    Input Password                   ${KC_PASSWORD_INPUT}    ${password}
+    Input Password From Env File     ${KC_PASSWORD_INPUT}    ${ENV_FILE}
     Click Button                     ${KC_SIGN_IN_BUTTON}
 
 Prompt For OTP In Terminal
@@ -208,18 +184,18 @@ Sign In To GLADM With Env Credentials
         END
         Log    Saved session was not accepted; signing in again.    console=True
     END
-    ${location}=    Get Location
-    IF    $location.endswith('/robots.txt')
-        Go To    ${BASE_URL}
-    END
-    ${user}    ${pass}    ${env_otp}=    Load Credentials From Env File
+    # Start from the DoD notice. The browser may be on robots.txt (saved session rejected) or still on
+    # an earlier test's page (no usable saved session, so Restore Session Cookies opened nothing).
+    ${on_dod_notice}=    Any Element Is Visible    ${DOD_AGREE_BUTTON}
+    IF    not ${on_dod_notice}    Go To    ${BASE_URL}
+    ${user}    ${env_otp}=    Load Credentials From Env File    ${ENV_FILE}
     ${cli_otp}=    Get Variable Value    ${OTP}    ${EMPTY}
     ${otp_to_use}=    Set Variable If
     ...    $otp_override != ''    ${otp_override}
     ...    $cli_otp != ''         ${cli_otp}
     ...    ${env_otp}
     Accept DoD Notice And Consent
-    Submit Keycloak Username And Password    ${user}    ${pass}
+    Submit Keycloak Username And Password    ${user}
     Submit One Time Code                     ${otp_to_use}
     Wait Until Location Contains             /sgen-tcp/protected    timeout=${SELENIUM_TIMEOUT}
     Save Session Cookies                     ${AUTH_SESSION_FILE}

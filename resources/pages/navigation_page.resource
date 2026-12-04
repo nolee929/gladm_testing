@@ -2,6 +2,7 @@
 Documentation     Page Object for GLADM main navigation, Today brief, and Test As position bar (J10, J11, J58).
 Library           SeleniumLibrary
 Library           ../Popups.py
+Resource          ../common.resource
 
 *** Variables ***
 # Top Bar Navigation & Actions (J10)
@@ -67,14 +68,9 @@ Open Notifications Bell
     Wait Until Element Is Visible    ${NOTICES_PANEL}
 
 Dismiss Post Login Popups If Present
-    [Documentation]    Suppresses automatic tour/What's-new popups in localStorage and closes any visible post-sign-in dialogs (J11 Step 3a).
-    Execute Javascript
-    ...    try {
-    ...        localStorage.setItem('gladm.whatsNew.auto.noah.lee', 'off');
-    ...        localStorage.setItem('gladm.firstHourTour.noah.lee', JSON.stringify({status:'ended',tour:'general',step:0,at:new Date().toISOString()}));
-    ...        localStorage.setItem('gladm.utilitiesTourOffered.noah.lee', new Date().toISOString());
-    ...        sessionStorage.setItem('gladm.feedback.answersPrompt.noah.lee', '1');
-    ...    } catch(e) {}
+    [Documentation]    Switches off the automatic tour, What's new and feedback popups for the .env USERNAME
+    ...                (Suppress Onboarding Prompts), then closes any visible post-sign-in dialogs (J11 Step 3a).
+    Suppress Onboarding Prompts
     # One in-page check per round: absent pop-ups cost at most 1s and take no screenshot.
     FOR    ${i}    IN RANGE    3
         ${clicked}=    Click First Visible Popup Button
