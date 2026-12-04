@@ -196,6 +196,18 @@ Classification Banners Are Centered On Signed-In Today And Public Forgot Passwor
     Goto E2E Public Page    forgot-password
     Verify Classification Banners Centered    expect_mock_text=${is_mock}
 
+Classification Banners Are Centered On Tablet
+    [Tags]    mock_only    spec:banner-center
+    Check Mock Classification Banners At Size    768    1024
+
+Classification Banners Are Centered On Portrait Phone
+    [Tags]    mock_only    spec:banner-center
+    Check Mock Classification Banners At Size    390    844
+
+Classification Banners Are Centered On Landscape Phone
+    [Tags]    mock_only    spec:banner-center
+    Check Mock Classification Banners At Size    844    390
+
 # ==============================================================================
 # notification-settings.spec.ts
 # ==============================================================================
@@ -316,3 +328,13 @@ Trigger Visibility Check For Update Bar
     [Documentation]    Dispatches visibilitychange to trigger version.json check and verifies GLADM was updated bar.
     Execute Javascript    document.dispatchEvent(new Event('visibilitychange'));
     Verify Element Contains Text    [data-slot="app-update"]    GLADM was updated    timeout=3
+
+Check Mock Classification Banners At Size
+    [Arguments]    ${width}    ${height}
+    Require Mock Mode
+    Open E2E Desktop Browser
+    Set Viewport Size    ${width}    ${height}
+    Goto E2E App    protected/today
+    Verify Classification Banners Centered    expect_mock_text=${True}
+    Goto E2E Public Page    forgot-password
+    Verify Classification Banners Centered    expect_mock_text=${True}
