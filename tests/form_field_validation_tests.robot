@@ -328,6 +328,6 @@ Prepare Form Validation Test
 Sign In To GLADM If Needed
     [Documentation]    Signs in unless the browser is already inside the signed-in app.
     ${location}=    Get Location
-    ${on_dod_notice}=    Get Element Count    ${DOD_AGREE_BUTTON}
-    IF    '/sgen-tcp/protected/' in $location and ${on_dod_notice} == 0    RETURN
+    ${on_dod_notice}=    Any Element Is Visible    ${DOD_AGREE_BUTTON}
+    IF    '/sgen-tcp/protected/' in $location and not ${on_dod_notice}    RETURN
     Sign In To GLADM With Env Credentials
