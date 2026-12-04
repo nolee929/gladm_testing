@@ -102,29 +102,15 @@ Command Palette On The Map Opens Red Beach Pin And Tracked LCAC Card
     [Documentation]    Port of palette-goto.spec.ts (desktop 1440): searching 'red beach' opens the
     ...                Operations map focused on Red Beach with pin & card; searching 'LCAC 91' moves to craft card.
     [Tags]             mock_only    spec:palette-goto
-    Require Mock Mode
-    Open E2E Desktop Browser    fixed_map_tiles=${True}    navigate_to=protected/apps/watch
-    Wait For Url Pattern    /protected/today
+    Check Command Palette On The Map Opens Red Beach Pin And Tracked LCAC Card    1440    900
 
-    Open Command Palette With Button
-    ${palette}=    Wait For Role Element    dialog    Search
-    Fill Role Element    combobox    ${NONE}    red beach    within=${palette}
-    Click Role Element    option    /Red Beach, MCB Camp Pendleton/    within=${palette}
-    Verify Role Element Hidden    dialog    Search
-    Wait For Url Pattern    /protected/map\\?.*focus=place(%3A|:)900000027
-    Verify Role Element Visible    region    Place: Red Beach, MCB Camp Pendleton    timeout=20
-    Verify Element Contains Text    [data-slot="ops-pin"]    Red Beach, MCB Camp Pendleton
-    Verify No Horizontal Overflow
+Command Palette On The Map Opens Red Beach Pin And Tracked LCAC Card At 390x844
+    [Tags]             spec:palette-goto    mock_only
+    Check Command Palette On The Map Opens Red Beach Pin And Tracked LCAC Card    390    844
 
-    Open Command Palette With Button
-    ${palette}=    Wait For Role Element    dialog    Search
-    Fill Role Element    combobox    ${NONE}    LCAC 91    within=${palette}
-    Verify Role Element Visible    option    within=${palette}    timeout=15
-    Press Key Combo    Enter
-    Verify Role Element Hidden    dialog    Search
-    Wait For Url Pattern    focus=(asset|tracked)
-    Verify Role Element Visible    dialog    /LCAC/    timeout=20
-    Wait Until Page Does Not Contain Element    css:[data-slot="ops-pin"]    timeout=10s
+Command Palette On The Map Opens Red Beach Pin And Tracked LCAC Card At 768x1024
+    [Tags]             spec:palette-goto    mock_only
+    Check Command Palette On The Map Opens Red Beach Pin And Tracked LCAC Card    768    1024
 
 # ==============================================================================
 # whats-new.spec.ts (Dual-mode routes + mock-only pop-up & update bar)
@@ -152,35 +138,11 @@ Whats New Popup Shows Highlights Once Filters Full Page And Opens After App Upda
     ...                (2) Full page search & Fixed filter work;
     ...                (3) Simulated deployedVersion mismatch raises update bar, Reload opens What's new since last visit.
     [Tags]             mock_only    spec:whats-new
-    Require Mock Mode
-    Open E2E Desktop Browser    whats_new_seen=${NONE}    navigate_to=protected/today
-    Verify Role Element Visible    dialog    What's new in GLADM    timeout=15
-    Verify Element Contains Text    [data-slot="change-why"]    Why it helps:
-    Verify Role Element Focused    button    Got it    within=[role="dialog"]
-    Click Role Element    link    See everything that changed    within=[role="dialog"]
-    Wait For Url Pattern    /protected/help/whats-new#release-
-    Verify Role Element Visible    heading    What's new    level=1
-    Verify Role Element Hidden    dialog    What's new in GLADM
+    Check Whats New Popup Shows Highlights Once Filters Full Page And Opens After App Update    1440    900
 
-    Fill Role Element    searchbox    Search changes    export
-    Verify Element Contains Text    main    \\d+ changes? found    is_regex=${True}
-    Click Role Element    radio    Fixed
-    Fill Role Element    searchbox    Search changes    zzzz no such change
-    Verify Role Element Visible    heading    No change matches 'zzzz no such change'
-    Click Role Element    button    Show all changes
-
-    # Verify update bar flow with mock deployed version
-    Close E2E Browser
-    Open E2E Desktop Browser    whats_new_seen=${ALL_SEEN}    extra_roles=${TESTER_LEAD_ROLES}    navigate_to=protected/today
-    Set LocalStorage Item    ${MOCK_DEPLOYED_VERSION_KEY}    f00dfeed
-    Wait Until Keyword Succeeds    30s    1s    Trigger Visibility Check For Update Bar
-    Set LocalStorage On Init    ${WHATS_NEW_SEEN_KEY}    2026-10-16-27
-    Click Role Element    button    Reload    within=[data-slot="app-update"]
-    Wait For App Shell
-    Verify Role Element Visible    dialog    What's new in GLADM    timeout=30
-    Verify Element Contains Text    [role="dialog"]    since you last looked
-    Click Role Element    link    /^Show me: /    within=[role="dialog"]
-    Verify Role Element Hidden    dialog    What's new in GLADM
+Whats New Popup Shows Highlights Once Filters Full Page And Opens After App Update At 390x844
+    [Tags]             spec:whats-new    mock_only
+    Check Whats New Popup Shows Highlights Once Filters Full Page And Opens After App Update    390    844
 
 # ==============================================================================
 # banner-center.spec.ts (Dual-mode)
@@ -216,43 +178,15 @@ Notification Settings Shows Own-Time Default Inline Saved Today Hidden Kind And 
     ...                verifies 06:00 Los Angeles default time, inline Saved beside toggled switch,
     ...                Today naming the hidden notification kind, and Reset to defaults + Undo.
     [Tags]             mock_only    spec:notification-settings
-    Require Mock Mode
-    Open E2E Desktop Browser    timezone_id=America/Los_Angeles    navigate_to=protected/settings/notifications
-    Verify Role Element Visible    heading    Notifications    level=1
+    Check Notification Settings Shows Own-Time Default Inline Saved Today Hidden Kind And Reset Undo    1440    900
 
-    ${send_at_text}=    Execute Javascript
-    ...    const s = document.querySelector('select[aria-label="Send at"], select');
-    ...    const opt = s ? s.querySelector('option:checked') : null;
-    ...    return opt ? opt.textContent.trim() : '';
-    Should Match Regexp    ${send_at_text}    ^1[34]:00Z \\(06:00 Los Angeles\\)$
+Notification Settings Shows Own-Time Default Inline Saved Today Hidden Kind And Reset Undo At 390x844
+    [Tags]             spec:notification-settings    mock_only
+    Check Notification Settings Shows Own-Time Default Inline Saved Today Hidden Kind And Reset Undo    390    844
 
-    Click Role Element    switch    Finish and submit
-    Verify Role Element Visible    switch    Finish and submit    checked=${False}
-    Verify Element Contains Text    [data-slot="notif-saved"]    Saved.
-    ${saved_count}=    Execute Javascript    return document.querySelectorAll('[data-slot="notif-saved"]').length;
-    Should Be Equal As Integers    ${saved_count}    1
-
-    # Client-side navigate to Today to keep in-memory MSW state
-    Execute Javascript
-    ...    history.pushState({}, '', '/sgen-tcp/protected/today');
-    ...    dispatchEvent(new PopStateEvent('popstate', { state: {} }));
-    Verify Element Contains Text    [data-slot="today-waiting-hidden"]    1 more (Finish and submit) is hidden by your notification settings.
-    Click Role Element    link    notification settings    within=[data-slot="today-waiting-hidden"]
-    Wait For Url Pattern    settings/notifications#notif-submit$
-    Verify Role Element Focused    switch    Finish and submit
-
-    Click Role Element    switch    E-mail me a daily summary
-    Click Role Element    button    Reset to defaults
-    Verify Role Element Visible    alertdialog    Reset notification settings?
-    Verify Element Contains Text    [role="alertdialog"]    06:00 Los Angeles
-    Click Role Element    button    Reset    within=[role="alertdialog"]
-    Verify Role Element Visible    switch    Finish and submit    checked=${True}
-    Verify Role Element Visible    switch    E-mail me a daily summary    checked=${False}
-
-    Click Role Element    button    Undo
-    Verify Role Element Visible    switch    Finish and submit    checked=${False}
-    Verify Role Element Visible    switch    E-mail me a daily summary    checked=${True}
-    Verify No Horizontal Overflow
+Notification Settings Shows Own-Time Default Inline Saved Today Hidden Kind And Reset Undo At 768x1024
+    [Tags]             spec:notification-settings    mock_only
+    Check Notification Settings Shows Own-Time Default Inline Saved Today Hidden Kind And Reset Undo    768    1024
 
 # ==============================================================================
 # empty-states.spec.ts
@@ -338,3 +272,115 @@ Check Mock Classification Banners At Size
     Verify Classification Banners Centered    expect_mock_text=${True}
     Goto E2E Public Page    forgot-password
     Verify Classification Banners Centered    expect_mock_text=${True}
+
+Check Notification Settings Shows Own-Time Default Inline Saved Today Hidden Kind And Reset Undo
+    [Arguments]    ${width}    ${height}
+    Require Mock Mode
+    Open E2E Desktop Browser    width=${width}    height=${height}    timezone_id=America/Los_Angeles    navigate_to=protected/settings/notifications
+    Verify Role Element Visible    heading    Notifications    level=1
+
+    ${send_at_text}=    Execute Javascript
+    ...    const s = document.querySelector('select[aria-label="Send at"], select');
+    ...    const opt = s ? s.querySelector('option:checked') : null;
+    ...    return opt ? opt.textContent.trim() : '';
+    Should Match Regexp    ${send_at_text}    ^1[34]:00Z \\(06:00 Los Angeles\\)$
+
+    Click Role Element    switch    Finish and submit
+    Verify Role Element Visible    switch    Finish and submit    checked=${False}
+    Verify Element Contains Text    [data-slot="notif-saved"]    Saved.
+    ${saved_count}=    Execute Javascript    return document.querySelectorAll('[data-slot="notif-saved"]').length;
+    Should Be Equal As Integers    ${saved_count}    1
+
+    ${toggle}=    Wait For Role Element    switch    Finish and submit
+    ${inline}=    Execute Javascript
+    ...    const row=arguments[0].closest('li'), saved=row?.querySelector('[data-slot="notif-saved"]');
+    ...    if (!saved) return false;
+    ...    const box=row.getBoundingClientRect(), mark=saved.getBoundingClientRect(); return mark.top >= box.top - 1 && mark.bottom <= box.bottom + 1;
+    ...    ARGUMENTS    ${toggle}
+    Should Be True    ${inline}
+
+    # Client-side navigate to Today to keep in-memory MSW state
+    Execute Javascript
+    ...    history.pushState({}, '', '/sgen-tcp/protected/today');
+    ...    dispatchEvent(new PopStateEvent('popstate', { state: {} }));
+    Verify Element Contains Text    [data-slot="today-waiting-hidden"]    1 more (Finish and submit) is hidden by your notification settings.
+    Click Role Element    link    notification settings    within=[data-slot="today-waiting-hidden"]
+    Wait For Url Pattern    settings/notifications#notif-submit$
+    Verify Role Element Focused    switch    Finish and submit
+
+    Click Role Element    switch    E-mail me a daily summary
+    Click Role Element    button    Reset to defaults
+    Verify Role Element Visible    alertdialog    Reset notification settings?
+    Verify Element Contains Text    [role="alertdialog"]    06:00 Los Angeles
+    Click Role Element    button    Reset    within=[role="alertdialog"]
+    Verify Role Element Visible    switch    Finish and submit    checked=${True}
+    Verify Role Element Visible    switch    E-mail me a daily summary    checked=${False}
+
+    Click Role Element    button    Undo
+    Verify Role Element Visible    switch    Finish and submit    checked=${False}
+    Verify Role Element Visible    switch    E-mail me a daily summary    checked=${True}
+    Verify No Horizontal Overflow
+
+Check Whats New Popup Shows Highlights Once Filters Full Page And Opens After App Update
+    [Arguments]    ${width}    ${height}
+    Require Mock Mode
+    Open E2E Desktop Browser    width=${width}    height=${height}    whats_new_seen=${NONE}    navigate_to=protected/today
+    Verify Role Element Visible    dialog    What's new in GLADM    timeout=15
+    Verify Element Contains Text    [data-slot="change-why"]    Why it helps:
+    Verify Role Element Focused    button    Got it    within=[role="dialog"]
+    Click Role Element    link    See everything that changed    within=[role="dialog"]
+    Wait For Url Pattern    /protected/help/whats-new#release-
+    Verify Role Element Visible    heading    What's new    level=1
+    Verify Role Element Hidden    dialog    What's new in GLADM
+
+    Fill Role Element    searchbox    Search changes    export
+    Verify Element Contains Text    main    \\d+ changes? found    is_regex=${True}
+    Click Role Element    radio    Fixed
+    Fill Role Element    searchbox    Search changes    zzzz no such change
+    Verify Role Element Visible    heading    No change matches 'zzzz no such change'
+    Click Role Element    button    Show all changes
+
+    # Verify update bar flow with mock deployed version
+    Close E2E Browser
+    Open E2E Desktop Browser    width=${width}    height=${height}    whats_new_seen=${ALL_SEEN}    extra_roles=${TESTER_LEAD_ROLES}    navigate_to=protected/today
+    Set LocalStorage Item    ${MOCK_DEPLOYED_VERSION_KEY}    f00dfeed
+    Wait Until Keyword Succeeds    30s    1s    Trigger Visibility Check For Update Bar
+    Set LocalStorage On Init    ${WHATS_NEW_SEEN_KEY}    2026-10-16-27
+    Click Role Element    button    Reload    within=[data-slot="app-update"]
+    Wait For App Shell
+    Verify Role Element Visible    dialog    What's new in GLADM    timeout=30
+    Verify Element Contains Text    [role="dialog"]    since you last looked
+    ${link}=    Wait For Role Element    link    /^Show me: /    within=[role="dialog"]
+    ${target}=    Execute Javascript    return arguments[0].pathname;    ARGUMENTS    ${link}
+    Click Element    ${link}
+    Verify Role Element Hidden    dialog    What's new in GLADM
+    ${target_pattern}=    Regexp Escape    ${target}
+    Wait For Url Pattern    ${target_pattern}([?#].*)?$
+
+Check Command Palette On The Map Opens Red Beach Pin And Tracked LCAC Card
+    [Arguments]    ${width}    ${height}
+    Require Mock Mode
+    Open E2E Desktop Browser    width=${width}    height=${height}    fixed_map_tiles=${True}    navigate_to=protected/apps/watch
+    Wait For Url Pattern    /protected/today
+
+    Open Command Palette With Button
+    ${palette}=    Wait For Role Element    dialog    Search
+    Fill Role Element    combobox    ${NONE}    red beach    within=${palette}
+    ${group}=    Wait For Role Element    group    On the map    within=${palette}
+    Click Role Element    option    /Red Beach, MCB Camp Pendleton/    within=${group}
+    Verify Role Element Hidden    dialog    Search
+    Wait For Url Pattern    /protected/map\\?.*focus=place(%3A|:)900000027
+    Verify Role Element Visible    region    Place: Red Beach, MCB Camp Pendleton    timeout=20
+    Verify Element Contains Text    [data-slot="ops-pin"]    Red Beach, MCB Camp Pendleton
+    Verify No Horizontal Overflow
+
+    Open Command Palette With Button
+    ${palette}=    Wait For Role Element    dialog    Search
+    Fill Role Element    combobox    ${NONE}    LCAC 91    within=${palette}
+    ${group}=    Wait For Role Element    group    On the map    within=${palette}
+    Verify Role Element Visible    option    within=${group}    timeout=15
+    Press Key Combo    Enter
+    Verify Role Element Hidden    dialog    Search
+    Wait For Url Pattern    focus=(asset|tracked)
+    Verify Role Element Visible    dialog    /LCAC/    timeout=20
+    Wait Until Page Does Not Contain Element    css:[data-slot="ops-pin"]    timeout=10s

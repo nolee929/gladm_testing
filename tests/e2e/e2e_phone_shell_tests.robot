@@ -119,6 +119,32 @@ Tapping The Active Requests Tab Opens Its Groups And Marks The Current Page
     ${count}=    Count Role Elements    button    /current page here/    within=${groups}
     Should Be Equal As Integers    ${count}    1
 
+Phone Frame Meets WCAG Target Spacing
+    [Tags]    -spec:phone    spec:a11y
+    Open Phone Shell
+    Verify WCAG Target Sizes
+
+Phone Navigation Sheet Meets WCAG Target Spacing
+    [Tags]    -spec:phone    spec:a11y
+    Open Phone Shell
+    Open Phone Menu
+    Verify WCAG Target Sizes
+    Drill Into Phone Menu    Requests    /menu, [0-9]+ groups?$/    button
+    Verify WCAG Target Sizes
+
+Phone Account Menu Meets WCAG Target Spacing
+    [Tags]    -spec:phone    spec:a11y
+    Open Phone Shell
+    Open Account Menu
+    Verify Role Element Visible    menu
+    Verify WCAG Target Sizes
+
+Phone Search Results Meets WCAG Target Spacing
+    [Tags]    -spec:phone    spec:a11y
+    Open Phone Shell
+    Search Phone Palette    tr
+    Verify WCAG Target Sizes
+
 *** Keywords ***
 Open Phone Shell
     [Arguments]    ${height}=844    ${path}=${LANDING_PATH}

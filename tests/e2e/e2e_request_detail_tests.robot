@@ -8,26 +8,12 @@ Test Teardown     Close E2E Browser
 *** Test Cases ***
 Copy TMR Number Writes The Header Number And Confirms It
     [Tags]    spec:request-copy-number
-    Open E2E Desktop Browser
-    ${clipboard}=    Catenate    SEPARATOR=\n
-    ...    window.copiedNumbers = [];
-    ...    Object.defineProperty(navigator, 'clipboard', {configurable: true,
-    ...    value: {writeText: async text => { window.copiedNumbers.push(text); }}});
-    Add CDP Init Script    ${clipboard}
-    Goto E2E App    protected/requests/6005
-    ${heading}=    Wait For Role Element    heading    /^T[0-9]{6}-0005$/    level=1    within=main
-    ${number}=    Get Text    ${heading}
-    ${copy}=    Wait For Role Element    button    Copy TMR number    within=main
-    ${distance}=    Execute Javascript
-    ...    const centers = Array.from(arguments, el => { const r = el.getBoundingClientRect(); return r.y + r.height / 2; });
-    ...    return Math.abs(centers[0] - centers[1]);
-    ...    ARGUMENTS    ${heading}    ${copy}
-    Should Be True    ${distance} < 24
-    Click Element    ${copy}
-    Wait Until Element Is Visible    xpath://*[normalize-space(text())='Copied ${number}.']
-    ${writes}=    Execute Javascript    return window.copiedNumbers;
-    ${expected}=    Create List    ${number}
-    Should Be Equal    ${writes}    ${expected}
+    Check Copy TMR Number Writes The Header Number And Confirms It    1440    900
+
+Copy TMR Number Writes The Header Number And Confirms It At 390x844
+    [Tags]    spec:request-copy-number    mock_only
+    Require Mock Mode
+    Check Copy TMR Number Writes The Header Number And Confirms It    390    844
 
 Each Request Tab Starts Twenty Pixels Below The Tab List
     [Tags]    spec:request-tabs-gap
@@ -71,3 +57,26 @@ Tab Row Should Be At Top
     [Arguments]    ${tabs}
     ${offset}=    Execute Javascript    return arguments[0].scrollTop;    ARGUMENTS    ${tabs}
     Should Be Equal As Integers    ${offset}    0
+
+Check Copy TMR Number Writes The Header Number And Confirms It
+    [Arguments]    ${width}    ${height}
+    Open E2E Desktop Browser    width=${width}    height=${height}
+    ${clipboard}=    Catenate    SEPARATOR=\n
+    ...    window.copiedNumbers = [];
+    ...    Object.defineProperty(navigator, 'clipboard', {configurable: true,
+    ...    value: {writeText: async text => { window.copiedNumbers.push(text); }}});
+    Add CDP Init Script    ${clipboard}
+    Goto E2E App    protected/requests/6005
+    ${heading}=    Wait For Role Element    heading    /^T[0-9]{6}-0005$/    level=1    within=main
+    ${number}=    Get Text    ${heading}
+    ${copy}=    Wait For Role Element    button    Copy TMR number    within=main
+    ${distance}=    Execute Javascript
+    ...    const centers = Array.from(arguments, el => { const r = el.getBoundingClientRect(); return r.y + r.height / 2; });
+    ...    return Math.abs(centers[0] - centers[1]);
+    ...    ARGUMENTS    ${heading}    ${copy}
+    Should Be True    ${distance} < 24
+    Click Element    ${copy}
+    Wait Until Element Is Visible    xpath://*[normalize-space(text())='Copied ${number}.']
+    ${writes}=    Execute Javascript    return window.copiedNumbers;
+    ${expected}=    Create List    ${number}
+    Should Be Equal    ${writes}    ${expected}

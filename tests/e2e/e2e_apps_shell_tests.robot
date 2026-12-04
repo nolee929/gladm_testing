@@ -17,7 +17,7 @@ Test Tags         e2e    e2e_critical    e2e_shell
 
 *** Variables ***
 ${DISPATCHER_ROLES}       ["GENERALUSER", "DISPATCHER"]
-${ADMIN_STAFF_ROLES}      ["GENERALUSER", "UNITSUPERVISOR", "SystemSupportPersonnel"]
+${ADMIN_STAFF_ROLES}      ["GENERALUSER", "UNITSUPERVISOR", "SystemSupportPersonnel", "MEFG4MANAGER"]
 ${START_HERE_TIP}         Start here shows your most-used tasks. Change it with Choose what's here.
 
 *** Test Cases ***
@@ -573,6 +573,295 @@ First-Hour Tour Offer Starts General Tour Walks All 7 Stops And Persists Across 
     Press Key Combo    Escape
     Wait Until Element Is Not Visible    css:[data-slot="tour-card"]    timeout=10s
 
+Top Bar Buttons Fit At 360 Logc2 Orders
+    [Tags]    mock_only    spec:apps
+    Require Mock Mode
+    Top Bar Buttons Fit The Phone    360    protected/logc2/orders
+
+Top Bar Buttons Fit At 360 Naval
+    [Tags]    mock_only    spec:apps
+    Require Mock Mode
+    Top Bar Buttons Fit The Phone    360    protected/naval
+
+Top Bar Buttons Fit At 360 Requests
+    [Tags]    mock_only    spec:apps
+    Require Mock Mode
+    Top Bar Buttons Fit The Phone    360    protected/requests
+
+Top Bar Buttons Fit At 360 Watchlog View
+    [Tags]    mock_only    spec:apps
+    Require Mock Mode
+    Top Bar Buttons Fit The Phone    360    protected/watchlog/view
+
+Top Bar Buttons Fit At 390 Logc2 Orders
+    [Tags]    mock_only    spec:apps
+    Require Mock Mode
+    Top Bar Buttons Fit The Phone    390    protected/logc2/orders
+
+Top Bar Buttons Fit At 390 Naval
+    [Tags]    mock_only    spec:apps
+    Require Mock Mode
+    Top Bar Buttons Fit The Phone    390    protected/naval
+
+Top Bar Buttons Fit At 390 Requests
+    [Tags]    mock_only    spec:apps
+    Require Mock Mode
+    Top Bar Buttons Fit The Phone    390    protected/requests
+
+Top Bar Buttons Fit At 390 Watchlog View
+    [Tags]    mock_only    spec:apps
+    Require Mock Mode
+    Top Bar Buttons Fit The Phone    390    protected/watchlog/view
+
+Single App Brand Returns Home At 1440x900
+    [Tags]    mock_only    spec:apps-way-back
+    Require Mock Mode
+    Single App Brand Returns Home    1440    900
+
+Single App Brand Returns Home At 390x844
+    [Tags]    mock_only    spec:apps-way-back
+    Require Mock Mode
+    Single App Brand Returns Home    390    844
+
+Single App Brand Returns Home At 768x1024
+    [Tags]    mock_only    spec:apps-way-back
+    Require Mock Mode
+    Single App Brand Returns Home    768    1024
+
+All Four Links Return To The App Launcher At 390x844
+    [Tags]    mock_only    spec:apps-way-back
+    Require Mock Mode
+    All Four Links Return To The App Launcher    390    844
+
+All Four Links Return To The App Launcher At 768x1024
+    [Tags]    mock_only    spec:apps-way-back
+    Require Mock Mode
+    All Four Links Return To The App Launcher    768    1024
+
+Single App Redirect Explains Today And Remembers Dismissal At 390x844
+    [Tags]    mock_only    spec:apps
+    Require Mock Mode
+    Single App Redirect Explains Today And Remembers Dismissal    390    844
+
+App Subtitles Describe Supply And Fit The Screen At 1440x900
+    [Tags]    mock_only    spec:apps
+    Require Mock Mode
+    App Subtitles Describe Supply And Fit The Screen    1440    900
+
+App Subtitles Describe Supply And Fit The Screen At 390x844
+    [Tags]    mock_only    spec:apps
+    Require Mock Mode
+    App Subtitles Describe Supply And Fit The Screen    390    844
+
+Supply Home Summary Fits The Screen At 1440x900
+    [Tags]    mock_only    spec:apps
+    Require Mock Mode
+    Supply Home Summary Fits The Screen    1440    900
+
+Supply Home Summary Fits The Screen At 390x844
+    [Tags]    mock_only    spec:apps
+    Require Mock Mode
+    Supply Home Summary Fits The Screen    390    844
+
+Find Orders With App Search At 1440x900
+    [Tags]    mock_only    spec:apps
+    Require Mock Mode
+    Find Orders With App Search    1440    900
+
+Find Orders With App Search At 390x844
+    [Tags]    mock_only    spec:apps
+    Require Mock Mode
+    Find Orders With App Search    390    844
+
+Open Orders From The LogC2 Home Tile At 1440x900
+    [Tags]    mock_only    spec:apps
+    Require Mock Mode
+    Open Orders From The LogC2 Home Tile    1440    900
+
+Open Orders From The LogC2 Home Tile At 390x844
+    [Tags]    mock_only    spec:apps
+    Require Mock Mode
+    Open Orders From The LogC2 Home Tile    390    844
+
+Event Manager Opens Exercises From LogC2 At 1440x900
+    [Tags]    mock_only    spec:apps
+    Require Mock Mode
+    Event Manager Opens Exercises From LogC2    1440    900
+
+Event Manager Opens Exercises From LogC2 At 390x844
+    [Tags]    mock_only    spec:apps
+    Require Mock Mode
+    Event Manager Opens Exercises From LogC2    390    844
+
+Supervisor Switches Between MEU And TCPT At 1440x900
+    [Tags]    mock_only    spec:apps
+    Require Mock Mode
+    Supervisor Switches Between MEU And TCPT    1440    900
+
+Supervisor Switches Between MEU And TCPT At 390x844
+    [Tags]    mock_only    spec:apps
+    Require Mock Mode
+    Supervisor Switches Between MEU And TCPT    390    844
+
+Cross App Deep Link And Search Select The Owning App At 1440x900
+    [Tags]    mock_only    spec:apps
+    Require Mock Mode
+    Cross App Deep Link And Search Select The Owning App    1440    900
+
+Cross App Deep Link And Search Select The Owning App At 390x844
+    [Tags]    mock_only    spec:apps
+    Require Mock Mode
+    Cross App Deep Link And Search Select The Owning App    390    844
+
+Requester Creates And Opens A Utilities Request At 1440x900
+    [Tags]    mock_only    spec:apps
+    Require Mock Mode
+    Requester Creates And Opens A Utilities Request    1440    900
+
+Requester Creates And Opens A Utilities Request At 390x844
+    [Tags]    mock_only    spec:apps
+    Require Mock Mode
+    Requester Creates And Opens A Utilities Request    390    844
+
+Dispatcher Can Open Shared TCPT Tasks At 1440x900
+    [Tags]    mock_only    spec:apps
+    Require Mock Mode
+    Dispatcher Can Open Shared TCPT Tasks    1440    900
+
+Dispatcher Can Open Shared TCPT Tasks At 390x844
+    [Tags]    mock_only    spec:apps
+    Require Mock Mode
+    Dispatcher Can Open Shared TCPT Tasks    390    844
+
+Single App Dispatcher Sees Only TCPT Destinations At 390x844
+    [Tags]    mock_only    spec:apps
+    Require Mock Mode
+    Single App Dispatcher Sees Only TCPT Destinations    390    844
+
+Select A Unit From Partial Name Suggestions At 1440x900
+    [Tags]    mock_only    spec:home-areas
+    Require Mock Mode
+    Select A Unit From Partial Name Suggestions    1440    900
+
+Select A Unit From Partial Name Suggestions At 390x844
+    [Tags]    mock_only    spec:home-areas
+    Require Mock Mode
+    Select A Unit From Partial Name Suggestions    390    844
+
+Driver Sees Four Live Areas At 1440x900
+    [Tags]    mock_only    spec:home-areas
+    Require Mock Mode
+    Driver Sees Four Live Areas    1440    900
+
+Driver Sees Four Live Areas At 390x844
+    [Tags]    mock_only    spec:home-areas
+    Require Mock Mode
+    Driver Sees Four Live Areas    390    844
+
+Phone Tile Picker Persists Pin And Unpin
+    [Tags]    mock_only    spec:home-areas
+    Require Mock Mode
+    Open E2E Desktop Browser    width=390    height=844    navigate_to=protected/today?view=areas
+    FOR    ${action}    IN    pin    unpin
+        ${pinned}=    Wait For Role Element    region    Pinned
+        Click Role Element    button    Choose your tiles    within=${pinned}
+        ${dialog}=    Wait For Role Element    dialog    Choose your tiles
+        Click Role Element    checkbox    /^Maintenance and motor pool/    within=${dialog}
+        IF    $action == 'pin'
+            Verify Element Contains Text    [role="dialog"] [role="status"]    4 of 8 pinned.
+        END
+        Click Role Element    button    Done    within=${dialog}
+        Reload Page
+        Wait For App Shell
+        ${pinned}=    Wait For Role Element    region    Pinned
+        IF    $action == 'pin'
+            Verify Role Element Visible    link    /Maintenance and motor pool/    within=${pinned}
+        ELSE
+            Verify Role Element Hidden    link    /Maintenance and motor pool/    within=${pinned}
+        END
+    END
+    Click Role Element    tab    Today
+    Wait Until Element Is Visible    css:[data-slot="today-headline"]
+    Goto E2E App    protected/today
+    Verify Role Element Visible    tab    Today    selected=${True}
+
+Phone Supervisor Home Separates TCPT And LogC2 Areas
+    [Tags]    mock_only    spec:home-areas
+    Require Mock Mode
+    Open E2E Desktop Browser    width=390    height=844    home_view=${NONE}    navigate_to=protected/today
+    Verify Role Element Visible    tab    All areas    selected=${True}
+    Check Area Titles    Pinned    Requests    Transportation    Readiness
+    Check Area Titles    Logistics    Dispatch and Master Log    Route planner    Maintenance and motor pool    Utilities support
+    ${headings}=    Get Role Elements Text    heading    level=2
+    ${expected}=    Create List    Pinned    Logistics    Forces and training    Records and tools
+    Should Be Equal    ${headings}    ${expected}
+    FOR    ${tile}    IN    orders    task-org    teep    naval    supply    watch    utilities    testing
+        Page Should Not Contain Element    css:[data-tile="${tile}"]
+    END
+    Page Should Not Contain Element    css:[data-slot="area-tile"][data-status="coming"], [data-slot="areas-legend"]
+    Verify Element Contains Text    [data-tile="requests"] [data-slot="area-line"]    ^1 waiting for your review · [0-9]+ more$    is_regex=${True}
+    Verify Element Contains Text    [data-slot="areas-summary"]    waiting on you
+    Verify No Horizontal Overflow
+    Run Accessibility Audit
+    Goto E2E App    protected/apps/logc2
+    Verify Element Contains Text    [data-slot="app-home-title"]    LogC2
+    Verify Role Element Hidden    tablist    Home view
+    Check Area Titles    Command and control    Orders    Task organization    Battle management    LogC2 Factory TEEP    Operation planning
+    Element Attribute Value Should Be    css:[data-tile="orders"]    data-status    live
+    Element Attribute Value Should Be    css:[data-tile="task-org"]    data-status    live
+    Element Attribute Value Should Be    css:[data-tile="battle"]    data-status    coming
+    Element Attribute Value Should Be    css:[data-tile="teep"]    data-status    planned
+    Page Should Not Contain Element    css:[data-tile="requests"]
+    Click Role Element    link    within=[data-tile="battle"]
+    Wait For Url Pattern    /protected/areas/battle$
+    Verify Role Element Visible    heading    Battle management    level=1
+    Verify Element Contains Text    [data-slot="area-status"]    Coming
+    Verify Role Element Visible    button    Tell us what you need
+    Click Role Element    link    Back to all areas
+    Verify Role Element Visible    region    Command and control
+
+Dispatcher Starts From Home Tiles And More Menu At 390x844
+    [Tags]    mock_only    spec:start-here
+    Require Mock Mode
+    Dispatcher Starts From Home Tiles And More Menu    390    844
+
+Dispatcher Starts From Home Tiles And More Menu At 768x1024
+    [Tags]    mock_only    spec:start-here
+    Require Mock Mode
+    Dispatcher Starts From Home Tiles And More Menu    768    1024
+
+Driver Restarts The Tour From Account Menu
+    [Tags]    mock_only    spec:driver-brief
+    Require Mock Mode
+    Open E2E Desktop Browser    first_hour_tour_offered=${False}    navigate_to=protected/today?job=driver
+    Click Role Element    button    No thanks    within=[role="dialog"]
+    Open Account Menu
+    Click Role Element    menuitem    Take the 5-minute tour
+    Verify Role Element Visible    dialog    You're signed in
+    Verify Element Contains Text    [data-slot="tour-card"]    1 of 7
+    Click Role Element    button    Next    within=[data-slot="tour-card"]
+    Verify Role Element Visible    dialog    My next trip
+
+Driver Tour Fits Portrait Phone
+    [Tags]    mock_only    spec:driver-brief
+    Require Mock Mode
+    Start And Walk Job Tour    driver    driver    []    390    844    ${True}
+
+Driver Tour Fits Landscape Phone
+    [Tags]    mock_only    spec:driver-brief
+    Require Mock Mode
+    Start And Walk Job Tour    driver    driver    []    844    390    ${True}
+
+Dispatcher Job Tour Covers All Seven Stops
+    [Tags]    mock_only    spec:first-hour-tour
+    Require Mock Mode
+    Start And Walk Job Tour    dispatcher    dispatcher    []    1440    900    ${False}
+
+Watch Job Tour Covers All Seven Stops
+    [Tags]    mock_only    spec:first-hour-tour
+    Require Mock Mode
+    Start And Walk Job Tour    watch    coc    ["WATCHOFFICER"]    1440    900    ${False}
+
 *** Keywords ***
 Verify Single H1 On Route
     [Documentation]    Navigates to path and verifies exactly one <h1> exists on the page matching expected title.
@@ -581,3 +870,456 @@ Verify Single H1 On Route
     Verify Role Element Visible    heading    ${expected_title}    level=1    within=main#main-content    timeout=20
     ${h1_count}=    Execute Javascript    return document.querySelectorAll('h1').length;
     Should Be Equal As Integers    ${h1_count}    1    Expected exactly one <h1> on /${path}, found ${h1_count}
+
+Top Bar Buttons Fit The Phone
+    [Arguments]    ${width}    ${route}
+    Open E2E Desktop Browser    roles=${ADMIN_STAFF_ROLES}    width=${width}    height=800    navigate_to=${route}
+    ${header}=    Wait For Role Element    banner
+    ${switch}=    Get WebElement    css:header [data-slot="app-switcher"]
+    ${search}=    Wait For Role Element    button    Search and create    within=${header}
+    ${account}=    Wait For Role Element    button    /^Account menu/    within=${header}
+    FOR    ${button}    IN    ${switch}    ${search}    ${account}
+        Element Should Be Visible    ${button}
+        ${fits}=    Execute Javascript    const r=arguments[0].getBoundingClientRect(); return r.width > 0 && r.left >= 0 && r.right <= innerWidth;    ARGUMENTS    ${button}
+        Should Be True    ${fits}
+    END
+    Verify No Horizontal Overflow
+
+Single App Brand Returns Home
+    [Arguments]    ${width}    ${height}
+    Open E2E Desktop Browser    roles=${DISPATCHER_ROLES}    width=${width}    height=${height}    navigate_to=protected/requests
+    Wait Until Element Is Visible    css:[data-slot="sample-data-chip"]
+    Page Should Not Contain Element    css:[data-slot="app-switcher"], [data-slot="rail-all-apps"]
+    Verify Role Element Hidden    link    All apps
+    IF    int($width) < 1024
+        Open More Navigation Sheet
+        Verify Role Element Hidden    link    All apps    within=[data-slot="nav-sheet"]
+        Press Key Combo    Escape
+    END
+    Click Element    css:[data-slot="product-home"]
+    Wait For Url Pattern    /protected/today
+    Page Should Not Contain Element    css:[data-slot="home-all-apps"]
+    Verify Role Element Hidden    link    All apps
+    Verify No Horizontal Overflow
+
+All Four Links Return To The App Launcher
+    [Arguments]    ${width}    ${height}
+    Open E2E Desktop Browser    roles=${ADMIN_STAFF_ROLES}    width=${width}    height=${height}    navigate_to=protected/apps/tcpt
+    Wait Until Element Is Visible    css:[data-slot="sample-data-chip"]
+    Wait Until Element Is Visible    css:[data-slot="app-switcher-grid"]
+    Verify Role Element Visible    button    /Switch app or go to All apps/
+    Element Attribute Value Should Be    css:[data-slot="app-switcher"]    aria-haspopup    menu
+    IF    int($width) >= 640
+        Element Text Should Be    css:[data-slot="app-switcher-label"]    TCPT
+    END
+    Click Element    css:[data-slot="app-switcher"]
+    ${items}=    Get Role Elements Text    menuitem    within=[role="menu"]
+    Should Be Equal    ${items}[0]    All apps
+    Click Role Element    menuitem    All apps
+    Verify Apps Landing
+    Goto E2E App    protected/apps/tcpt
+    Open More Navigation Sheet
+    Click Role Element    link    All apps    within=[data-slot="nav-sheet"]
+    Verify Apps Landing
+    FOR    ${slot}    IN    home-all-apps    product-home
+        Goto E2E App    protected/apps/tcpt
+        Click Element    css:[data-slot="${slot}"]
+        Verify Apps Landing
+    END
+
+Single App Redirect Explains Today And Remembers Dismissal
+    [Arguments]    ${width}    ${height}
+    Open E2E Desktop Browser    roles=${DISPATCHER_ROLES}    width=${width}    height=${height}    navigate_to=protected/apps
+    Wait For Url Pattern    /protected/today
+    Verify Element Contains Text    [data-slot="no-apps-notice"]    Your role uses Today as its home, so Apps isn't shown.
+    ${url}=    Get Location
+    Should Not Contain    ${url}    from=apps
+    Click Role Element    button    Dismiss    within=[data-slot="no-apps-notice"]
+    Wait Until Page Does Not Contain Element    css:[data-slot="no-apps-notice"]
+    Reload Page
+    Wait For App Shell
+    Page Should Not Contain Element    css:[data-slot="no-apps-notice"]
+    Verify No Horizontal Overflow
+
+App Subtitles Describe Supply And Fit The Screen
+    [Arguments]    ${width}    ${height}
+    Open E2E Desktop Browser    roles=["GENERALUSER","UNITSUPERVISOR"]    width=${width}    height=${height}    navigate_to=protected/apps
+    Verify Element Contains Text    [data-app="supply"] [data-slot="app-blurb"]    LOGSTAT
+    Verify Role Element Visible    link    /Supply.*LOGSTAT/
+    ${lines}=    Execute Javascript    return Array.from(document.querySelectorAll('[data-slot="app-tile"] [data-slot="app-blurb"]'), e => Math.round(e.getBoundingClientRect().height / parseFloat(getComputedStyle(e).lineHeight)));
+    Should Be True    len($lines) >= 9
+    IF    int($width) < 768
+        Should Be True    set($lines) == {1}
+    END
+    Verify No Horizontal Overflow
+    Run Accessibility Audit
+
+Supply Home Summary Fits The Screen
+    [Arguments]    ${width}    ${height}
+    Open E2E Desktop Browser    roles=["GENERALUSER","UNITSUPERVISOR"]    width=${width}    height=${height}    navigate_to=protected/apps
+    Open Launcher Tile    supply    Supply
+    Verify Role Element Visible    table    Status by class of supply    within=[data-slot="supply-glance"]
+    Verify Role Element Visible    link    Open LOGSTAT    within=[data-slot="supply-glance"]
+    Verify No Horizontal Overflow
+    Run Accessibility Audit
+
+Find Orders With App Search
+    [Arguments]    ${width}    ${height}
+    Open E2E Desktop Browser    roles=${ADMIN_STAFF_ROLES}    width=${width}    height=${height}    navigate_to=protected/apps
+    Open Launcher Tile    logc2    LogC2
+    Goto E2E App    protected/today
+    IF    int($width) > 768
+        Open Command Palette With Shortcut
+    ELSE
+        Open Command Palette With Button
+    END
+    Pick Search Result    orders    /^Orders/
+    Wait For Url Pattern    /protected/logc2/orders
+    Verify Role Element Visible    heading    Orders    level=1
+
+Open Orders From The LogC2 Home Tile
+    [Arguments]    ${width}    ${height}
+    Open E2E Desktop Browser    roles=${ADMIN_STAFF_ROLES}    width=${width}    height=${height}    navigate_to=${EMPTY}
+    Verify Apps Landing
+    Wait Until Element Is Visible    css:[data-app="admin"]
+    Open Launcher Tile    logc2    LogC2
+    Element Attribute Value Should Be    css:[data-tile="orders"]    data-status    live
+    Element Attribute Value Should Be    css:[data-tile="ground-troops"]    data-status    live
+    ${links}=    Collect Current App Menu Links    ${width}
+    Should Contain    ${links}    /sgen-tcp/protected/logc2/orders
+    IF    int($width) >= 768
+        Element Attribute Value Should Be    css:[data-tile="task-org"]    data-status    live
+        Should Contain    ${links}    /sgen-tcp/protected/logc2/task-org
+        Should Contain    ${links}    /sgen-tcp/protected/logc2/ground-troops
+    END
+    Goto E2E App    protected/today
+    Click Role Element    link    within=[data-tile="orders"]
+    Wait For Url Pattern    /protected/logc2/orders
+    Verify Role Element Visible    heading    Orders    level=1
+
+Event Manager Opens Exercises From LogC2
+    [Arguments]    ${width}    ${height}
+    Open E2E Desktop Browser    roles=["GENERALUSER","EVENTMANAGER"]    width=${width}    height=${height}    navigate_to=${EMPTY}
+    Verify Apps Landing
+    Verify Role Element Visible    link    /Watch floor/    within=[data-slot="app-tile"][data-app="watch"]
+    Page Should Not Contain Element    css:[data-app="admin"][data-slot="app-tile"]
+    Open Launcher Tile    logc2    LogC2
+    ${links}=    Collect Current App Menu Links    ${width}
+    Should Contain    ${links}    /sgen-tcp/protected/admin/exercises
+    Goto E2E App    protected/admin/exercises
+    Verify Role Element Visible    heading    Exercises    level=1
+    Verify Element Contains Text    [data-slot="app-switcher"]    LogC2
+
+Supervisor Switches Between MEU And TCPT
+    [Arguments]    ${width}    ${height}
+    Open E2E Desktop Browser    roles=["GENERALUSER","UNITSUPERVISOR"]    width=${width}    height=${height}    navigate_to=${EMPTY}
+    Verify Apps Landing
+    ${titles}=    Execute Javascript    return Array.from(document.querySelectorAll('[data-slot="app-tile"] [data-slot="app-title"]'), el => el.textContent.trim());
+    ${expected}=    Create List    TCPT    MEU/ARG    LogC2    Future ops    War Reserve    Supply    ItemEyes    Utilities    Watch floor
+    Should Be Equal    ${titles}    ${expected}
+    Wait Until Element Is Visible    css:[data-slot="apps-summary"]
+    Verify Element Contains Text    [data-app="tcpt"] [data-slot="app-waiting"]    things? waiting on you|Nothing waiting    is_regex=${True}
+    Open Launcher Tile    meu    MEU/ARG
+    Wait Until Element Is Visible    css:[data-tile="naval"]
+    Page Should Not Contain Element    css:[data-tile="requests"]
+    ${links}=    Collect Current App Menu Links    ${width}
+    Should Be True    any('/protected/naval' in link for link in $links)
+    Should Be True    not any(path in link for link in $links for path in ('/protected/requests','/protected/missions','/protected/dispatch'))
+    Click Element    css:[data-slot="app-switcher"]
+    ${items}=    Get Element Count    css:[data-slot="app-switcher-item"]
+    Should Be Equal As Integers    ${items}    9
+    Verify Element Contains Text    [data-slot="app-switcher-item"][aria-current="true"]    MEU/ARG
+    Click Role Element    menuitem    /TCPT/
+    Wait For Url Pattern    /protected/today
+    Verify Element Contains Text    [data-slot="app-switcher"]    TCPT
+    Page Should Not Contain Element    css:[data-slot="app-home-title"]
+    Verify No Horizontal Overflow
+
+Cross App Deep Link And Search Select The Owning App
+    [Arguments]    ${width}    ${height}
+    Open E2E Desktop Browser    roles=["GENERALUSER","UNITSUPERVISOR"]    width=${width}    height=${height}    navigate_to=protected/apps/tcpt
+    Set LocalStorage On Init    gladm.app.mock.user    tcpt
+    Goto E2E App    protected/naval/offload
+    Verify Element Contains Text    [data-slot="app-switcher"]    MEU/ARG
+    Verify Element Contains Text    [data-slot="app-switched"]    You're now in MEU/ARG
+    ${fits}=    Execute Javascript    return document.querySelector('[data-slot="app-switched"]').getBoundingClientRect().bottom <= document.querySelector('main').getBoundingClientRect().top + 1;
+    Should Be True    ${fits}
+    Dismiss Sonner Notifications
+    Click Role Element    button    Close    within=[data-slot="app-switched"]
+    Wait Until Page Does Not Contain Element    css:[data-slot="app-switched"]
+    Goto E2E App    protected/requests
+    Verify Element Contains Text    [data-slot="app-switcher"]    TCPT
+    Open Command Palette With Button
+    Fill Role Element    combobox    ${NONE}    offload    within=[role="dialog"]
+    ${group}=    Wait For Role Element    group    In MEU/ARG
+    Verify Role Element Visible    option    /Search all apps/
+    Click Role Element    option    within=${group}
+    Wait For Url Pattern    /protected/naval/offload
+    Verify Element Contains Text    [data-slot="app-switcher"]    MEU/ARG
+
+Requester Creates And Opens A Utilities Request
+    [Arguments]    ${width}    ${height}
+    Open E2E Desktop Browser    roles=["GENERALUSER"]    width=${width}    height=${height}    navigate_to=${EMPTY}
+    Wait For Url Pattern    /protected/today
+    Page Should Not Contain Element    css:[data-slot="app-switcher"]
+    Open Command Palette With Button
+    Pick Search Result    utilities support    /Start a utilities support request/
+    Wait For Url Pattern    /protected/utilities/requests/new
+    Verify Role Element Visible    heading    Ask for utilities support    level=1
+    ${links}=    Collect Current App Menu Links    ${width}
+    Should Be True    any('/protected/utilities/requests' in link for link in $links)
+    Goto E2E App    protected/utilities/requests/new
+    Click Element    css:[data-testid="ut-next-what"]
+    ${count}=    Get Element Count    css:[data-testid="ut-location"]
+    IF    not $count
+        Click Element    css:[data-testid="ut-add-location"]
+    END
+    Click Role Element    combobox    Add a tent, item or system    within=[data-testid="ut-location"]
+    Click Role Element    option    /GP Tent/
+    Click Element    css:[data-testid="ut-next-check"]
+    Click Element    css:[data-testid="ut-send"]
+    Wait Until Element Is Visible    css:[data-testid="ut-request-page"]
+    Verify Element Contains Text    [data-testid="ut-request-next"]    Waiting on
+    Page Should Not Contain Element    css:[data-slot="app-switcher"]
+    Goto E2E App    protected/usr
+    Wait For Url Pattern    /protected/utilities/requests$
+
+Dispatcher Can Open Shared TCPT Tasks
+    [Arguments]    ${width}    ${height}
+    Open E2E Desktop Browser    roles=${DISPATCHER_ROLES}    width=${width}    height=${height}    navigate_to=protected/today
+    IF    int($width) < 768
+        Click Role Element    link    Count fuel    within=[data-slot="today-count-fuel"]
+        Verify Role Element Visible    heading    Count fuel    level=1
+        Verify Role Element Hidden    link    /Bulk fuel/
+        Goto E2E App    protected/today
+    END
+    Open Command Palette With Button
+    Fill Role Element    combobox    ${NONE}    9    within=[role="dialog"]
+    ${first}=    Wait For Role Element    option    within=[role="dialog"]
+    Element Should Contain    ${first}    Log a MEDEVAC
+    Press Key Combo    Enter
+    Wait For Url Pattern    /protected/watchlog/create/medevac
+    Verify Role Element Visible    heading    Log a MEDEVAC    level=1
+    Page Should Not Contain Element    css:[data-slot="app-switcher"]
+    Click Role Element    radio    Watch log entry
+    Verify Role Element Visible    heading    Add an entry to the watch log    level=1
+    Goto E2E App    protected/watchlog/view
+    Verify Role Element Visible    heading    24-hour watch log    level=1
+    Goto E2E App    protected/watchlog/notices
+    Verify Role Element Visible    heading    /is not available to you|can't open this page/    level=1
+    IF    int($width) >= 768
+        ${links}=    Collect Current App Menu Links    ${width}
+        Should Contain    ${links}    /sgen-tcp/protected/map
+    END
+    Goto E2E App    protected/map
+    Wait Until Page Contains Element    xpath://h1[normalize-space(.)="Transport map"]
+    Verify Role Element Hidden    heading    Operations map
+
+Single App Dispatcher Sees Only TCPT Destinations
+    [Arguments]    ${width}    ${height}
+    Open E2E Desktop Browser    roles=${DISPATCHER_ROLES}    width=${width}    height=${height}    navigate_to=${EMPTY}
+    Wait For Url Pattern    /protected/today
+    Page Should Not Contain Element    css:[data-slot="app-switcher"]
+    ${links}=    Collect Current App Menu Links    ${width}
+    Should Be True    len($links) > 3
+    FOR    ${link}    IN    @{links}
+        Should Not Match Regexp    ${link}    /protected/(naval|logstat|fuel(?!/count)|ammunition|watchlog(?!/(create|view|summary|search))|utilities(?!/(requests|calculators))|admin|logc2|lattice|tak)(/|$)
+    END
+    Open Command Palette With Button
+    FOR    ${term}    IN    offload    logstat    utilities
+        Fill Role Element    combobox    ${NONE}    ${term}    within=[role="dialog"]
+        Verify Role Element Hidden    option    /^(Offload|LOGSTAT|Utilities home)(?!:)/
+        Verify Role Element Hidden    option    /Search all apps/
+    END
+    Fill Role Element    combobox    ${NONE}    watch log    within=[role="dialog"]
+    Verify Role Element Visible    option    /^Watch log(?! entry)/
+    Fill Role Element    combobox    ${NONE}    tmr    within=[role="dialog"]
+    Verify Role Element Visible    option    /Start a TMR/
+    Press Key Combo    Escape
+    Goto E2E App    protected/today?view=areas
+    Wait Until Element Is Visible    css:[data-slot="area-tile"]
+    Page Should Not Contain Element    css:[data-slot="area-tile"]:is([data-status="coming"],[data-status="planned"],[data-tile="naval"],[data-tile="watch"])
+    Click Role Element    button    /^Notifications/    within=header
+    Wait Until Element Is Visible    css:[data-slot="notifications-panel"]
+    Verify Element Does Not Contain Text    [data-slot="notifications-panel"]    Utilities
+    Verify Element Does Not Contain Text    [data-slot="notifications-panel"]    Password help
+    Press Key Combo    Escape
+    Goto E2E App    protected/apps
+    Wait For Url Pattern    /protected/today
+    Goto E2E App    protected/naval
+    Verify Role Element Visible    heading    /is not available to you/    level=1
+    Verify Element Contains Text    main    This page is in MEU/ARG
+
+Open More Navigation Sheet
+    Click Role Element    button    More    within=nav[aria-label="Main"]
+    Verify Role Element Visible    dialog    Menu
+
+Verify Apps Landing
+    Wait For Url Pattern    /protected/apps$
+    Verify Role Element Visible    heading    Your apps    level=1
+
+Open Launcher Tile
+    [Arguments]    ${app}    ${title}
+    Click Role Element    link    within=[data-slot="app-tile"][data-app="${app}"]
+    Verify Element Contains Text    [data-slot="app-home-title"]    ${title}
+
+Pick Search Result
+    [Arguments]    ${query}    ${option}
+    Fill Role Element    combobox    ${NONE}    ${query}    within=[role="dialog"]
+    Click Role Element    option    ${option}    within=[role="dialog"]
+
+Collect Current App Menu Links
+    [Arguments]    ${width}
+    ${links}=    Create List
+    IF    int($width) < 768
+        ${links}=    Execute Javascript    return Array.from(document.querySelectorAll('nav[aria-label="Main"] a[href]'), a => a.getAttribute('href'));
+        Open More Navigation Sheet
+        ${sheet}=    Execute Javascript    return Array.from(document.querySelectorAll('[data-slot="nav-sheet"] a[href]'), a => a.getAttribute('href'));
+        Append To List    ${links}    @{sheet}
+        Press Key Combo    Escape
+    ELSE
+        ${sections}=    Execute Javascript    return Array.from(document.querySelectorAll('[data-slot="rail"] button[data-section]'), b => b.innerText.trim());
+        Should Not Be Empty    ${sections}
+        FOR    ${section}    IN    @{sections}
+            Open Desktop Rail Flyout    ${section}
+            Expand All Flyout Groups
+            ${group}=    Execute Javascript    return Array.from(document.querySelectorAll('[data-slot="nav-flyout"] a[href]'), a => a.getAttribute('href'));
+            Append To List    ${links}    @{group}
+            Press Key Combo    Escape
+        END
+    END
+    RETURN    ${links}
+
+Select A Unit From Partial Name Suggestions
+    [Arguments]    ${width}    ${height}
+    Open E2E Desktop Browser    width=${width}    height=${height}    navigate_to=protected/today
+    ${box}=    Wait For Role Element    combobox    Unit    within=[data-slot="unit-chip"]
+    ${old}=    Get Value    ${box}
+    Should Not Be Empty    ${old}
+    Click Element    ${box}
+    ${list}=    Wait For Role Element    listbox    Unit suggestions
+    ${second}=    Wait For Role Element    option    within=${list}    index=1
+    ${name}=    Execute Javascript    return arguments[0].querySelector('span').textContent.replace(/^[\\s–]+/, '');    ARGUMENTS    ${second}
+    ${query}=    Evaluate    $name[:max(3,len($name)-1)]
+    Fill Role Element    combobox    Unit    ${query}    within=[data-slot="unit-chip"]
+    ${hit}=    Wait For Role Element    option    ${name}    within=${list}
+    Verify Element Top In Viewport    ${hit}
+    Click Element    ${hit}
+    Wait For Url Pattern    [?&]unit=[0-9]+
+    Textfield Value Should Be    ${box}    ${name}
+    Should Not Be Equal    ${old}    ${name}
+    Verify No Horizontal Overflow
+    Run Accessibility Audit
+
+Driver Sees Four Live Areas
+    [Arguments]    ${width}    ${height}
+    Open E2E Desktop Browser    width=${width}    height=${height}    navigate_to=protected/today?job=driver
+    Verify Role Element Visible    tab    Today    selected=${True}
+    Click Role Element    tab    All areas
+    ${tiles}=    Get Element Count    css:[data-slot="area-tile"]
+    Should Be Equal As Integers    ${tiles}    4
+    ${live}=    Get Element Count    css:[data-slot="area-tile"][data-status="live"]
+    Should Be Equal As Integers    ${live}    4
+    Check Area Titles    Pinned    Transportation    Maintenance and motor pool
+    Verify Role Element Visible    region    Your other areas
+    Page Should Not Contain Element    css:[data-slot="areas-legend"]
+    Verify No Horizontal Overflow
+    Run Accessibility Audit
+
+Check Area Titles
+    [Arguments]    ${name}    @{expected}
+    ${region}=    Wait For Role Element    region    ${name}
+    ${actual}=    Execute Javascript    return Array.from(arguments[0].querySelectorAll('[data-slot="area-title"]'), e => e.innerText.trim());    ARGUMENTS    ${region}
+    Should Be Equal    ${actual}    ${expected}
+
+Dispatcher Starts From Home Tiles And More Menu
+    [Arguments]    ${width}    ${height}
+    Open E2E Desktop Browser    width=${width}    height=${height}    today_job=dispatcher    navigate_to=protected/today
+    ${dispatch}=    Wait For Role Element    link    Dispatch a mission    within=[data-slot="start-here-tiles"]
+    Verify Element Top In Viewport    ${dispatch}
+    Verify Role Element Hidden    link    Today    within=[data-slot="start-here-tiles"]
+    ${tiles}=    Get Role Elements Text    link    within=[data-slot="start-here-tiles"]
+    Should Be Equal    ${tiles}[0]    Dispatch a mission
+    IF    int($width) < 768
+        ${expected}=    Create List    Dispatch a mission    Daily Master Log    Request board
+        Should Be Equal    ${tiles}    ${expected}
+        ${rows}=    Execute Javascript    return new Set(Array.from(document.querySelectorAll('[data-start-tile]')).filter(el=>el.offsetWidth).map(el=>Math.round(el.getBoundingClientRect().top))).size;
+        Should Be Equal As Integers    ${rows}    1
+        Verify Role Element Hidden    button    Choose what's here    within=[data-slot="start-here-tiles"]
+    ELSE
+        Should Be True    len($tiles) > 3
+    END
+    Open More Navigation Sheet
+    Verify Role Element Visible    heading    Start here    within=[data-slot="start-here"]
+    ${list}=    Wait For Role Element    list    Start here    within=[data-slot="start-here"]
+    ${links}=    Get Role Elements Text    link    within=${list}
+    Should Be True    4 <= len($links) <= 7 and $links[:3] == ['Today','Dispatch a mission','Daily Master Log']
+    Verify Element Contains Text    [data-slot="start-here"]    ${START_HERE_TIP}
+    ${choose}=    Wait For Role Element    button    Choose what's here    within=[data-slot="start-here"]
+    Verify Element Top In Viewport    ${choose}
+    Verify No Horizontal Overflow
+    Click Role Element    link    Dispatch a mission    within=${list}
+    Wait For Url Pattern    /protected/dispatch
+
+Start And Walk Job Tour
+    [Arguments]    ${tour}    ${job}    ${roles}    ${width}    ${height}    ${touch}
+    Open E2E Desktop Browser    first_hour_tour_offered=${False}    today_job=${job}    extra_roles=${roles}
+    ...    width=${width}    height=${height}    touch=${touch}    fixed_map_tiles=${True}    navigate_to=protected/today
+    Click Role Element    button    Take the tour    within=[role="dialog"]
+    Walk All Tour Stops    ${tour}    ${width}
+
+Walk All Tour Stops
+    [Arguments]    ${tour}    ${width}
+    IF    $tour == 'driver'
+        Verify Tour Stop    ${tour}    1    sign-in    You're signed in    /protected/today    ${width}
+        Verify Tour Stop    ${tour}    2    my-trip    My next trip    /protected/today[?]job=driver&view=today$    ${width}
+        Verify Tour Stop    ${tour}    3    check-in    Report in    /protected/today[?]job=driver&view=today$    ${width}
+        Verify Tour Stop    ${tour}    4    map    The map    /protected/map    ${width}
+        Verify Tour Stop    ${tour}    5    my-licences    My licenses    /protected/today[?]job=driver&view=today$    ${width}
+        Verify Tour Stop    ${tour}    6    notifications    Notifications    ${NONE}    ${width}
+        Verify Tour Stop    ${tour}    7    help    Help is always here    ${NONE}    ${width}
+    ELSE IF    $tour == 'dispatcher'
+        Verify Tour Stop    ${tour}    1    sign-in    You're signed in    /protected/today    ${width}
+        Verify Tour Stop    ${tour}    2    brief    Your dispatcher brief    /protected/today    ${width}
+        Verify Tour Stop    ${tour}    3    inbox    Missions: the Inbox    /protected/missions[?]bin=1$    ${width}
+        Verify Tour Stop    ${tour}    4    trucks-drivers    Trucks and drivers    /protected/missions[?]bin=3$    ${width}
+        Verify Tour Stop    ${tour}    5    master-log    Dispatch out and in    /protected/dispatch$    ${width}
+        Verify Tour Stop    ${tour}    6    map    The Operations map    /protected/map    ${width}
+        Verify Tour Stop    ${tour}    7    help    Help is always here    ${NONE}    ${width}
+    ELSE IF    $tour == 'watch'
+        Verify Tour Stop    ${tour}    1    sign-in    You're signed in    /protected/today    ${width}
+        Verify Tour Stop    ${tour}    2    brief    Your watch brief    /protected/today    ${width}
+        Verify Tour Stop    ${tour}    3    watch-log    The 24-hour watch log    /protected/watchlog/view$    ${width}
+        Verify Tour Stop    ${tour}    4    medevac    Log a MEDEVAC    /protected/watchlog/view$    ${width}
+        Verify Tour Stop    ${tour}    5    notices    Notices    /protected/notifications/unit$    ${width}
+        Verify Tour Stop    ${tour}    6    map    What's moving    /protected/map    ${width}
+        Verify Tour Stop    ${tour}    7    help    Help is always here    ${NONE}    ${width}
+    END
+    Wait Until Element Is Not Visible    css:[data-slot="tour-card"]
+    ${saved}=    Get LocalStorage Item    ${FIRST_HOUR_TOUR_KEY}
+    ${record}=    Evaluate    json.loads($saved)    modules=json
+    Should Be Equal    ${record}[status]    finished
+    Should Be Equal    ${record}[tour]    ${tour}
+
+Verify Tour Stop
+    [Arguments]    ${tour}    ${index}    ${step}    ${title}    ${route}    ${width}
+    ${dialog}=    Wait For Role Element    dialog    ${title}    exact=${True}
+    Element Attribute Value Should Be    css:[data-slot="tour-card"]    data-tour-step    ${step}
+    Element Should Contain    ${dialog}    ${index} of 7
+    IF    $route is not None
+        Wait For Url Pattern    ${route}
+    END
+    Wait Until Element Is Visible    css:[data-slot="tour-ring"]
+    IF    $tour != 'driver'
+        Verify Role Element Focused    heading    ${title}    within=${dialog}
+        IF    $step == 'map'
+            Wait Until Element Is Visible    css:[data-slot="moving-now"] > button
+        END
+    END
+    ${fits}=    Execute Javascript    const r=document.querySelector('[data-slot="tour-card"]').getBoundingClientRect(); return r.left >= 0 && r.top >= 0 && r.right <= innerWidth + 1 && r.bottom <= innerHeight + 1;
+    Should Be True    ${fits}
+    ${placement}=    Set Variable If    ${{int($width) < 768}}    sheet    beside
+    Element Attribute Value Should Be    css:[data-slot="tour-card"]    data-placement    ${placement}
+    Verify No Horizontal Overflow
+    ${action}=    Set Variable If    ${{int($index) == 7}}    Finish    Next
+    Click Role Element    button    ${action}    within=${dialog}

@@ -172,98 +172,15 @@ Mission Flow Creates One-Truck Mission Assigns Crew Approves Plans Route And Ope
     ...                adds fitting truck, assigns driver & A-driver, sends for approval, approves,
     ...                plans route via route-planner, verifies Planned route tab, and opens dispatch board.
     [Tags]             mock_only    spec:mission-flow
-    Require Mock Mode
-    Open E2E Desktop Browser    fixed_map_tiles=${True}    navigate_to=protected/missions/new?tmr=6003
-    FOR    ${i}    IN RANGE    4
-        ${create_count}=    Count Role Elements    button    Create mission    within=main
-        IF    ${create_count} > 0    BREAK
-        ${hours_count}=    Count Role Elements    spinbutton    /Takes \\(hours\\)/    within=main
-        IF    ${hours_count} > 0
-            ${hval}=    Get Role Element Attribute    spinbutton    /Takes \\(hours\\)/    value    within=main
-            IF    $hval == ''
-                Fill Role Element    spinbutton    /Takes \\(hours\\)/    4    within=main
-            END
-        END
-        ${dest_count}=    Count Role Elements    combobox    /^Destination/    within=main
-        IF    ${dest_count} > 0
-            ${dval}=    Get Role Element Attribute    combobox    /^Destination/    value    within=main
-            IF    $dval == ''
-                Fill Role Element    combobox    /^Destination/    Camp Wilson    within=main
-                Press Key Combo    Escape
-            END
-        END
-        Click Role Element    button    Next    within=main
-    END
-    Click Role Element    button    Create mission    within=main
-    Wait For Url Pattern    /protected/missions/\\d+$
-    ${next_region}=    Wait For Role Element    region    Next action    within=main
+    Check Mission Flow Creates One-Truck Mission Assigns Crew Approves Plans Route And Opens Dispatch    1440    900
 
-    # 1. Add trucks (fits cargo first, no Select all, no forklifts by default)
-    Click Role Element    button    Add trucks    within=main
-    ${trucks_dlg}=    Wait For Role Element    dialog    Add trucks
-    ${fits_list}=     Wait For Role Element    list    Fits this cargo    within=${trucks_dlg}
-    ${sel_all}=       Count Role Elements    checkbox    /Select all/    within=${trucks_dlg}
-    Should Be Equal As Integers    ${sel_all}    0
-    ${no_cargo}=      Count Role Elements    list    Vehicles that carry no cargo    within=${trucks_dlg}
-    Should Be Equal As Integers    ${no_cargo}    0
-    Click Role Element    checkbox    ${NONE}    within=${fits_list}    index=0
-    Click Role Element    button    Add 1 load    within=${trucks_dlg}
-    Verify Role Element Hidden    dialog    Add trucks
-    Verify Element Contains Text    [data-sonner-toast]    All cargo is on load
+Mission Flow Creates One-Truck Mission Assigns Crew Approves Plans Route And Opens Dispatch At 390x844
+    [Tags]             spec:mission-flow    mock_only
+    Check Mission Flow Creates One-Truck Mission Assigns Crew Approves Plans Route And Opens Dispatch    390    844
 
-    # 2. Assign drivers
-    Click Role Element    button    Assign drivers    within=main
-    ${crews_dlg}=    Wait For Role Element    dialog    Assign drivers
-    Click Role Element    combobox    /^Driver of/    within=${crews_dlg}
-    Click Role Element    option    ${NONE}    index=0
-    Click Role Element    combobox    /^A-driver of/    within=${crews_dlg}
-    Click Role Element    option    ${NONE}    index=0
-    Click Role Element    button    /^Save crews on 1 load$/    within=${crews_dlg}
-    ${warn_count}=    Count Role Elements    button    Assign anyway    within=${crews_dlg}
-    IF    ${warn_count} > 0
-        Click Role Element    button    Assign anyway    within=${crews_dlg}
-    END
-    Verify Role Element Hidden    dialog    Assign drivers
-
-    # 3. Send for approval
-    Verify Role Element Visible    heading    Send for approval    within=${next_region}
-    Click Role Element    button    Send for approval    within=${next_region}
-    ${confirm}=    Wait For Role Element    alertdialog
-    ${mc_val}=     Get Role Element Attribute    combobox    /^Mission commander/    value    within=${confirm}
-    IF    $mc_val == ''
-        Fill Role Element    combobox    /^Mission commander/    1stLt Berger    within=${confirm}
-    END
-    ${amc_val}=    Get Role Element Attribute    combobox    /^Assistant mission commander/    value    within=${confirm}
-    IF    $amc_val == ''
-        Fill Role Element    combobox    /^Assistant mission commander/    SSgt Ballard    within=${confirm}
-    END
-    Click Role Element    button    Send for approval    within=${confirm}
-    Verify Role Element Hidden    alertdialog
-
-    # 4. Approve mission
-    Verify Role Element Visible    heading    Approve the mission    within=${next_region}
-    Click Role Element    button    Approve mission    within=${next_region}
-    ${approving}=    Wait For Role Element    alertdialog
-    ${amc_after}=    Get Role Element Attribute    combobox    /^Assistant mission commander/    value    within=${approving}
-    Should Not Be Empty    ${amc_after}
-    Click Role Element    button    Approve mission    within=${approving}
-    Verify Role Element Hidden    alertdialog
-
-    # 5. Plan the route
-    Verify Role Element Visible    heading    Plan the route    within=${next_region}
-    Click Role Element    link    Plan the route    within=${next_region}
-    Wait For Url Pattern    /protected/route-planner\\?.*mission\=
-    Click Role Element    button    /^Use this route for /    timeout=30
-    Wait For Url Pattern    /protected/missions/
-    Click Role Element    tab    /^Cargo & route/    within=main
-    Verify Role Element Visible    group    Planned route    within=main
-    Verify Element Contains Text    main    →
-
-    # 6. Dispatch the loads out
-    ${next_region}=    Wait For Role Element    region    Next action    within=main
-    Verify Role Element Visible    heading    Dispatch the loads out    within=${next_region}
-    Click Role Element    link    Open the dispatch board    within=${next_region}
-    Wait For Url Pattern    /protected/dispatch\\?mission\=
+Mission Flow Creates One-Truck Mission Assigns Crew Approves Plans Route And Opens Dispatch At 768x900
+    [Tags]             spec:mission-flow    mock_only
+    Check Mission Flow Creates One-Truck Mission Assigns Crew Approves Plans Route And Opens Dispatch    768    900
 
 # ==============================================================================
 # missions-workspace.spec.ts (Mock-only: M-1001 7001, Canceled 7009, M-1004 7004)
@@ -492,6 +409,32 @@ Route Map On TMR 6002 Draws Non-Collapsed Map Surface And Pickup Marker
     Should Be True    ${box}[height] > 100
     Verify Role Element Visible    button    /^Pickup/
 
+Legacy Unit Override Opens Waiting Reviews
+    [Tags]    mock_only    spec:dispatch-graduate
+    Require Mock Mode
+    Legacy Dispatch Bookmark Opens Expected Page    protected/admin/system/unitMasterLogOverride    /protected/dispatch/log[?]tab=review&rstatus=waiting&rbelow=true$    Master log
+
+Legacy Trip Detail Opens The Trip Page
+    [Tags]    mock_only    spec:dispatch-graduate
+    Require Mock Mode
+    Legacy Dispatch Bookmark Opens Expected Page    protected/masterLog/masterLogDetails/8001    /protected/dispatch/8001$    /^Trip [0-9]+ · USMC/
+
+Legacy Master Log Preserves Selected Unit
+    [Tags]    mock_only    spec:dispatch-graduate
+    Require Mock Mode
+    Legacy Dispatch Bookmark Opens Expected Page    protected/masterLog?unitId=4&unitName=GDC    /protected/dispatch[?]unit=4$    Daily Master Log
+
+Phone Log Type Labels Stay Inside Their Tabs
+    [Tags]    mock_only    spec:dispatch-graduate
+    Require Mock Mode
+    Open E2E Desktop Browser    width=390    height=844    navigate_to=protected/dispatch
+    ${group}=    Wait For Role Element    radiogroup    Log type    within=main
+    Verify Role Element Visible    radio    within=${group}
+    ${overflow}=    Execute Javascript
+    ...    return Array.from(arguments[0].querySelectorAll('[role="radio"]')).filter(el => Array.from(el.querySelectorAll('span')).some(s => s.getBoundingClientRect().right > el.getBoundingClientRect().right + 1)).map(el => el.textContent);
+    ...    ARGUMENTS    ${group}
+    Should Be Empty    ${overflow}
+
 *** Keywords ***
 Verify Forward Route And Heading
     [Documentation]    Navigates to a legacy route, verifies the redirected URL regex and H1 heading inside main.
@@ -506,3 +449,103 @@ Verify Mission Tab Section
     Click Role Element    tab    ${tab_regex}    within=main
     Verify Role Element Visible    region    ${region_regex}    within=main    timeout=15
     Verify Element Does Not Contain Text    main    Couldn't load    timeout=5
+
+Check Mission Flow Creates One-Truck Mission Assigns Crew Approves Plans Route And Opens Dispatch
+    [Arguments]    ${width}    ${height}
+    Require Mock Mode
+    Open E2E Desktop Browser    width=${width}    height=${height}    fixed_map_tiles=${True}    navigate_to=protected/missions/new?tmr=6003
+    FOR    ${i}    IN RANGE    4
+        ${create_count}=    Count Role Elements    button    Create mission    within=main
+        IF    ${create_count} > 0    BREAK
+        ${hours_count}=    Count Role Elements    spinbutton    /Takes \\(hours\\)/    within=main
+        IF    ${hours_count} > 0
+            ${hval}=    Get Role Element Attribute    spinbutton    /Takes \\(hours\\)/    value    within=main
+            IF    $hval == ''
+                Fill Role Element    spinbutton    /Takes \\(hours\\)/    4    within=main
+            END
+        END
+        ${dest_count}=    Count Role Elements    combobox    /^Destination/    within=main
+        IF    ${dest_count} > 0
+            ${dval}=    Get Role Element Attribute    combobox    /^Destination/    value    within=main
+            IF    $dval == ''
+                Fill Role Element    combobox    /^Destination/    Camp Wilson    within=main
+                Press Key Combo    Escape
+            END
+        END
+        Click Role Element    button    Next    within=main
+    END
+    Click Role Element    button    Create mission    within=main
+    Wait For Url Pattern    /protected/missions/\\d+$
+    ${next_region}=    Wait For Role Element    region    Next action    within=main
+
+    # 1. Add trucks (fits cargo first, no Select all, no forklifts by default)
+    Click Role Element    button    Add trucks    within=main
+    ${trucks_dlg}=    Wait For Role Element    dialog    Add trucks
+    ${fits_list}=     Wait For Role Element    list    Fits this cargo    within=${trucks_dlg}
+    ${sel_all}=       Count Role Elements    checkbox    /Select all/    within=${trucks_dlg}
+    Should Be Equal As Integers    ${sel_all}    0
+    ${no_cargo}=      Count Role Elements    list    Vehicles that carry no cargo    within=${trucks_dlg}
+    Should Be Equal As Integers    ${no_cargo}    0
+    Click Role Element    checkbox    ${NONE}    within=${fits_list}    index=0
+    Click Role Element    button    Add 1 load    within=${trucks_dlg}
+    Verify Role Element Hidden    dialog    Add trucks
+    Verify Element Contains Text    [data-sonner-toast]    All cargo is on load
+
+    # 2. Assign drivers
+    Click Role Element    button    Assign drivers    within=main
+    ${crews_dlg}=    Wait For Role Element    dialog    Assign drivers
+    Click Role Element    combobox    /^Driver of/    within=${crews_dlg}
+    Click Role Element    option    ${NONE}    index=0
+    Click Role Element    combobox    /^A-driver of/    within=${crews_dlg}
+    Click Role Element    option    ${NONE}    index=0
+    Click Role Element    button    /^Save crews on 1 load$/    within=${crews_dlg}
+    ${warn_count}=    Count Role Elements    button    Assign anyway    within=${crews_dlg}
+    IF    ${warn_count} > 0
+        Click Role Element    button    Assign anyway    within=${crews_dlg}
+    END
+    Verify Role Element Hidden    dialog    Assign drivers
+
+    # 3. Send for approval
+    Verify Role Element Visible    heading    Send for approval    within=${next_region}
+    Click Role Element    button    Send for approval    within=${next_region}
+    ${confirm}=    Wait For Role Element    alertdialog
+    ${mc_val}=     Get Role Element Attribute    combobox    /^Mission commander/    value    within=${confirm}
+    IF    $mc_val == ''
+        Fill Role Element    combobox    /^Mission commander/    1stLt Berger    within=${confirm}
+    END
+    ${amc_val}=    Get Role Element Attribute    combobox    /^Assistant mission commander/    value    within=${confirm}
+    IF    $amc_val == ''
+        Fill Role Element    combobox    /^Assistant mission commander/    SSgt Ballard    within=${confirm}
+    END
+    Click Role Element    button    Send for approval    within=${confirm}
+    Verify Role Element Hidden    alertdialog
+
+    # 4. Approve mission
+    Verify Role Element Visible    heading    Approve the mission    within=${next_region}
+    Click Role Element    button    Approve mission    within=${next_region}
+    ${approving}=    Wait For Role Element    alertdialog
+    ${amc_after}=    Get Role Element Attribute    combobox    /^Assistant mission commander/    value    within=${approving}
+    Should Not Be Empty    ${amc_after}
+    Click Role Element    button    Approve mission    within=${approving}
+    Verify Role Element Hidden    alertdialog
+
+    # 5. Plan the route
+    Verify Role Element Visible    heading    Plan the route    within=${next_region}
+    Click Role Element    link    Plan the route    within=${next_region}
+    Wait For Url Pattern    /protected/route-planner\\?.*mission\=
+    Click Role Element    button    /^Use this route for /    timeout=30
+    Wait For Url Pattern    /protected/missions/
+    Click Role Element    tab    /^Cargo & route/    within=main
+    Verify Role Element Visible    group    Planned route    within=main
+    Verify Element Contains Text    main    →
+
+    # 6. Dispatch the loads out
+    ${next_region}=    Wait For Role Element    region    Next action    within=main
+    Verify Role Element Visible    heading    Dispatch the loads out    within=${next_region}
+    Click Role Element    link    Open the dispatch board    within=${next_region}
+    Wait For Url Pattern    /protected/dispatch\\?mission\=
+
+Legacy Dispatch Bookmark Opens Expected Page
+    [Arguments]    ${old}    ${new}    ${title}
+    Open E2E Desktop Browser
+    Verify Forward Route And Heading    ${old}    ${new}    ${title}

@@ -74,7 +74,7 @@ Build App URL
     RETURN    ${app_base}/${path}
 
 Open E2E Desktop Browser
-    [Documentation]    Opens a fresh desktop (1440x900) Chrome browser configured with Playwright fixtures.ts defaults.
+    [Documentation]    Opens a fresh Chrome browser with the Playwright fixture defaults. The viewport defaults to 1440x900.
     ...                In live mode, signs into GLADM first so protected routes are authenticated.
     [Arguments]        ${whats_new_seen}=${ALL_SEEN}
     ...                ${gunny_tour_seen}=${True}
@@ -92,9 +92,16 @@ Open E2E Desktop Browser
     ...                ${runtime_monitors}=${False}
     ...                ${suppress_ambient_dialogs}=${True}
     ...                ${navigate_to}=${NONE}
+    ...                ${width}=${E2E_DESKTOP_WIDTH}
+    ...                ${height}=${E2E_DESKTOP_HEIGHT}
+    ...                ${touch}=${False}
     ${is_mock}=        Is Mock Mode
-    Open Test Browser    about:blank    window_size=${E2E_DESKTOP_WIDTH},${E2E_DESKTOP_HEIGHT}
-    Set Viewport Size    ${E2E_DESKTOP_WIDTH}    ${E2E_DESKTOP_HEIGHT}
+    Open Test Browser    about:blank    window_size=${width},${height}
+    IF    ${touch}
+        Set Touch Viewport    ${width}    ${height}
+    ELSE
+        Set Viewport Size    ${width}    ${height}
+    END
 
     IF    $timezone_id is not None
         Set Browser Timezone    ${timezone_id}

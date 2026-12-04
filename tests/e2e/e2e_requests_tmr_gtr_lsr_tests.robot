@@ -280,8 +280,180 @@ New TMR Autofill Submits Standard TMR Typing Only Places And Catalog Search
     ...                Step 2 uses Same as you POCs after picking pickup/delivery places, Step 3 fills Cargo Type & Unit
     ...                from catalog search, and Review submits cleanly to the new TMR detail page.
     [Tags]             mock_only    spec:tmr-autofill
+    Check New TMR Autofill Submits Standard TMR Typing Only Places And Catalog Search    1440    900    light
+
+New TMR Autofill Submits Standard TMR Typing Only Places And Catalog Search At 1440x900 In Dark
+    [Tags]             spec:tmr-autofill    mock_only
+    Check New TMR Autofill Submits Standard TMR Typing Only Places And Catalog Search    1440    900    dark
+
+New TMR Autofill Submits Standard TMR Typing Only Places And Catalog Search At 390x844 In Dark
+    [Tags]             spec:tmr-autofill    mock_only
+    Check New TMR Autofill Submits Standard TMR Typing Only Places And Catalog Search    390    844    dark
+
+New TMR Autofill Submits Standard TMR Typing Only Places And Catalog Search At 390x844 In Light
+    [Tags]             spec:tmr-autofill    mock_only
+    Check New TMR Autofill Submits Standard TMR Typing Only Places And Catalog Search    390    844    light
+
+New TMR Autofill Submits Standard TMR Typing Only Places And Catalog Search At 768x1024 In Dark
+    [Tags]             spec:tmr-autofill    mock_only
+    Check New TMR Autofill Submits Standard TMR Typing Only Places And Catalog Search    768    1024    dark
+
+New TMR Autofill Submits Standard TMR Typing Only Places And Catalog Search At 768x1024 In Light
+    [Tags]             spec:tmr-autofill    mock_only
+    Check New TMR Autofill Submits Standard TMR Typing Only Places And Catalog Search    768    1024    light
+
+Forwarded And Declined Steps Fit The Viewport At 390x844
+    [Tags]    mock_only    spec:tmr-chain
     Require Mock Mode
-    Open E2E Desktop Browser    theme=light    navigate_to=protected/requests/new?type=TMR
+    Forwarded And Declined Steps Fit The Viewport    390    844
+
+Forwarded And Declined Steps Fit The Viewport At 844x390
+    [Tags]    mock_only    spec:tmr-chain
+    Require Mock Mode
+    Forwarded And Declined Steps Fit The Viewport    844    390
+
+Forwarded And Declined Steps Fit The Viewport At 768x1024
+    [Tags]    mock_only    spec:tmr-chain
+    Require Mock Mode
+    Forwarded And Declined Steps Fit The Viewport    768    1024
+
+Submitting A Draft Shows The Next Approval Step
+    [Tags]    mock_only    spec:tmr-chain
+    Require Mock Mode
+    Open E2E Desktop Browser    navigate_to=protected/requests/6013/edit?step=review
+    Click Role Element    button    Change what
+    Click Role Element    combobox    /Supporting unit/
+    ${list}=    Wait For Role Element    listbox    Supporting unit suggestions
+    Click Role Element    option    within=${list}
+    FOR    ${i}    IN RANGE    6
+        ${step}=    Get Text    css:[data-testid="wizard-heading"]
+        IF    $step == 'Check and save'    BREAK
+        Click Role Element    button    Next    exact=${True}
+    END
+    Element Text Should Be    css:[data-testid="wizard-heading"]    Check and save
+    Click Role Element    button    /^(Save and submit|Submit)$/
+    ${dialog}=    Wait For Role Element    alertdialog    /^Submit T[0-9]{6}-0013[?]$/
+    Verify Element Contains Text    [data-testid="submit-goes-to"]    ^Goes to: .+    is_regex=${True}
+    Verify Role Element Hidden    combobox    /Supporting unit/    within=${dialog}
+    Click Role Element    button    Submit    within=${dialog}
+    Wait For Url Pattern    /protected/requests/6013$
+    Verify Element Contains Text    body    T[0-9]{6}-0013 submitted[.] Waiting on .+[.]    is_regex=${True}
+    Click Role Element    tab    /^Status & steps/
+    Verify Element Contains Text    [data-testid="approval-chain"] li[aria-current="step"]    Supporting unit acknowledges
+    Wait Until Page Contains Element    xpath://*[@data-testid="approval-chain"]//li[@data-state="done" and contains(.,"Submitted")]
+
+Decline Reason Dialog Passes Dark Theme Accessibility Audit
+    [Tags]    mock_only    spec:tmr-workflow
+    Require Mock Mode
+    Open E2E Desktop Browser    theme=dark    navigate_to=protected/requests/6005
+    Verify Role Element Visible    heading    /^T\\d{6}-0005$/    level=1    within=main    timeout=30
+
+    # Acknowledge
+    Click Role Element    button    /^Acknowledge/    within=main
+    Verify Role Element Visible    alertdialog
+    Fill Role Element    textbox    ${NONE}    Received, planning now    within=[role="alertdialog"]
+    Click Role Element    button    Acknowledge    within=[role="alertdialog"]
+    Verify Role Element Hidden    alertdialog
+
+    # Mark reviewed
+    Take TMR Step    /^Mark reviewed/
+    Verify Role Element Visible    alertdialog
+    Click Role Element    button    /^Mark reviewed/    within=[role="alertdialog"]
+    Verify Role Element Hidden    alertdialog
+    Verify Element Contains Text    main header [data-slot="status-pill"]    Reviewed
+
+    # Decline requires reason code & passes WCAG check
+    Take TMR Step    /^Decline/
+    Verify Role Element Visible    alertdialog    /^Decline .*-0005\\?$/
+    Run Accessibility Audit
+
+Inbox TMR Numbers And Count Match The Server
+    [Tags]    mock_only    spec:requests-j01
+    Require Mock Mode
+    Open E2E Desktop Browser    runtime_monitors=${True}    navigate_to=protected/requests?type=TMR
+    Click Role Element    radio    /^Inbox/    within=main
+    ${table}=    Wait For Role Element    table    /^Inbox, .*TMRs$/    within=main
+    Clear Runtime Monitors
+    Click Role Element    button    Refresh    within=main
+    Wait Until Keyword Succeeds    15s    200ms    Compare Inbox To Its Response    ${table}
+
+Commander Review Offers Only Reject
+    [Tags]    mock_only    spec:requests-j05
+    Require Mock Mode
+    Open E2E Desktop Browser    navigate_to=protected/requests/review
+    Click Role Element    link    /-0001$/    within=main
+    ${workflow}=    Wait For Role Element    region    Workflow
+    ${steps}=    Wait For Role Element    group    Next steps    within=${workflow}
+    Verify Role Element Visible    button    /^Reject/    within=${steps}
+    ${names}=    Execute Javascript    return Array.from(arguments[0].querySelectorAll('button:enabled'), e=>e.textContent.trim().replace(/…$/, ''));
+    ...    ARGUMENTS    ${steps}
+    ${expected}=    Create List    Reject
+    Should Be Equal    ${names}    ${expected}
+
+Supporting Unit Review Offers Only Reject
+    [Tags]    mock_only    spec:requests-j05
+    Require Mock Mode
+    Open E2E Desktop Browser    navigate_to=protected/requests/review
+    Click Role Element    link    /-0002$/    within=main
+    ${workflow}=    Wait For Role Element    region    Workflow
+    ${steps}=    Wait For Role Element    group    Next steps    within=${workflow}
+    Verify Role Element Visible    button    /^Reject/    within=${steps}
+    ${names}=    Execute Javascript    return Array.from(arguments[0].querySelectorAll('button:enabled'), e=>e.textContent.trim().replace(/…$/, ''));
+    ...    ARGUMENTS    ${steps}
+    ${expected}=    Create List    Reject
+    Should Be Equal    ${names}    ${expected}
+
+LSR Line Items Show The Expected Item Quantity And NSN
+    [Tags]    mock_only    spec:requests-j16
+    Require Mock Mode
+    Open E2E Desktop Browser    navigate_to=protected/requests/7101
+    ${region}=    Wait For Role Element    region    Line items    exact=${True}
+    Verify Role Element Visible    cell    /Meal Ready-to-Eat/    within=${region}
+    ${items}=    Execute Javascript
+    ...    const table=arguments[0], headers=Array.from(table.querySelectorAll('thead th'), e=>e.textContent.trim());
+    ...    return Array.from(table.querySelectorAll('tbody tr'), tr=>{
+    ...      const cells=tr.querySelectorAll('td'), item=cells[headers.indexOf('Item')], qty=cells[headers.indexOf('Qty')];
+    ...      return [item.querySelector('span').innerText.trim(), item.innerText.match(/NSN ([^ ]+)/)?.[1].trim(), qty.innerText.trim().replace(/\\s+/g,' ')]; });
+    ...    ARGUMENTS    ${region}
+    Length Should Be    ${items}    1
+    ${expected}=    Create List    MRE, Meal Ready-to-Eat, 12/case    8970-00-149-1094    40 CS
+    Should Be Equal    ${items}[0]    ${expected}
+
+Assigned LSR References The Newly Created TMR
+    [Tags]    mock_only    spec:requests-j16
+    Require Mock Mode
+    Open E2E Desktop Browser    navigate_to=protected/requests/7101
+    Click Role Element    button    Approve    within=main
+    Fill Role Element    textbox    /^Why are you approving/    Fixture approved for assignment    within=[role="alertdialog"]
+    Click Role Element    button    Approve    within=[role="alertdialog"]
+    Verify Role Element Hidden    alertdialog
+    Click Role Element    button    Assign to TMR    within=main
+    Select From List By Label    xpath://*[@role="alertdialog"]//select    A new TMR
+    Click Role Element    button    Assign to TMR    within=[role="alertdialog"]
+    Wait For Url Pattern    /protected/requests/[0-9]+/edit[?]step=cargo$
+    ${records}=    Execute Javascript
+    ...    const base='/sgen-tcp-api/transportation-requests/', id=location.pathname.split('/').at(-2);
+    ...    return Promise.all([id, '7101'].map(n=>fetch(base+n).then(r=>r.json()))).then(([tmr,lsr])=>[tmr.requestNumber,lsr.status.id,lsr.assignedTmr?.requestNumber]);
+    Should Match Regexp    ${records}[0]    ^T[0-9]{6}-[0-9]{4}$
+    Should Be Equal As Integers    ${records}[1]    1002
+    Should Be Equal    ${records}[2]    ${records}[0]
+
+*** Keywords ***
+Take TMR Step
+    [Documentation]    Clicks a workflow step button from Next steps or falls back to More actions menu.
+    [Arguments]        ${step_regex}
+    ${btn_count}=    Count Role Elements    button    ${step_regex}    within=main
+    IF    ${btn_count} > 0
+        Click Role Element    button    ${step_regex}    within=main
+    ELSE
+        Click Role Element    button    /^More actions for /    within=main
+        Click Role Element    menuitem    ${step_regex}    within=[role="menu"]
+    END
+
+Check New TMR Autofill Submits Standard TMR Typing Only Places And Catalog Search
+    [Arguments]    ${width}    ${height}    ${theme}
+    Require Mock Mode
+    Open E2E Desktop Browser    width=${width}    height=${height}    theme=${theme}    navigate_to=protected/requests/new?type=TMR
     Verify Element Contains Text    [data-testid="wizard-heading"]    What
     ${usual}=    Get Role Element Attribute    combobox    /Supporting unit/    value
     Should Not Be Empty    ${usual}
@@ -329,14 +501,34 @@ New TMR Autofill Submits Standard TMR Typing Only Places And Catalog Search
     Wait For Url Pattern    /protected/requests/\\d+$
     Verify Element Contains Text    body    submitted. Waiting on ${usual}.
 
-*** Keywords ***
-Take TMR Step
-    [Documentation]    Clicks a workflow step button from Next steps or falls back to More actions menu.
-    [Arguments]        ${step_regex}
-    ${btn_count}=    Count Role Elements    button    ${step_regex}    within=main
-    IF    ${btn_count} > 0
-        Click Role Element    button    ${step_regex}    within=main
-    ELSE
-        Click Role Element    button    /^More actions for /    within=main
-        Click Role Element    menuitem    ${step_regex}    within=[role="menu"]
-    END
+Forwarded And Declined Steps Fit The Viewport
+    [Arguments]    ${width}    ${height}
+    Open E2E Desktop Browser    width=${width}    height=${height}    navigate_to=protected/requests/6012?tab=steps
+    ${chain}=    Set Variable    [data-testid="approval-chain"]
+    Verify Role Element Visible    heading    Approval chain    within=${chain}
+    Verify Element Contains Text    ${chain}    Forwarded by 1st Distribution Support Battalion
+    Verify Element Contains Text    ${chain}    Our trucks are tasked that week; GSMT Co has lift.
+    Verify Element Contains Text    ${chain} li[data-state="declined"]    Declined
+    Verify Element Contains Text    ${chain} li[data-state="declined"]    personal property moves go through the installation TMO
+    Verify Element Contains Text    ${chain} li[data-state="declined"]    Waiting .+ on    is_regex=${True}
+    Verify Element Contains Text    [data-testid="request-overview"]    Declined: that unit can change the TMR and submit it again.
+    Verify Element Does Not Contain Text    [data-testid="request-overview"]    No one
+    ${across}=    Execute Javascript
+    ...    const [first,second] = Array.from(document.querySelectorAll('[data-testid="approval-chain"] li'), e => e.getBoundingClientRect());
+    ...    return Math.abs(first.top-second.top) < 4 && second.left > first.left;
+    Should Be Equal    ${across}    ${{int($width) >= 768}}
+    Run Accessibility Audit
+
+Compare Inbox To Its Response
+    [Arguments]    ${table}
+    ${calls}=    Get Captured Fetch Requests    /transportation-requests?    GET
+    ${urls}=    Evaluate    [c['url'] for c in $calls if c['status'] == 200 and 'type=TMR' in c['url'] and 'bin=' in c['url']]
+    Should Not Be Empty    ${urls}
+    ${expected}=    Execute Javascript    return fetch(arguments[0]).then(r=>r.json()).then(body=>body.results.map(row=>row.requestNumber).sort());    ARGUMENTS    ${urls}[-1]
+    Should Not Be Empty    ${expected}
+    ${shown}=    Get Role Elements Text    link    /^T[0-9]{6}-[0-9]{4}$/    within=${table}
+    Sort List    ${shown}
+    Should Be Equal    ${shown}    ${expected}
+    ${radio}=    Wait For Role Element    radio    /^Inbox/    within=main
+    ${label}=    Evaluate    $radio.accessible_name
+    Should Contain    ${label}    (${{len($shown)}})
