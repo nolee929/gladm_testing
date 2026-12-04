@@ -6,10 +6,13 @@ and took a failure screenshot. Here every check runs inside the page: no Seleniu
 fails, so nothing waits on the implicit wait and no screenshot is taken.
 """
 
+import time
+
 from robot.api import logger
 from robot.api.deco import keyword, library
 from robot.libraries.BuiltIn import BuiltIn
 from robot.utils import timestr_to_secs
+from selenium.common.exceptions import WebDriverException
 
 _VISIBLE = (
     "const visible = el => !!el && el.isConnected && el.getClientRects().length > 0"
@@ -90,12 +93,35 @@ class Popups:
     def any_element_is_visible(self, locator: str) -> bool:
         """Returns at once whether any element matching ``locator`` is visible.
 
-        ``locator`` is ``css:...``, ``xpath:...`` or a bare CSS selector. Unlike Get Element Count
+        ``locator`` is ``css:...``, ``xpath:...``, ``id:...`` or a bare CSS selector. Unlike Get Element Count
         or Element Should Be Visible, it never waits on the implicit wait.
         """
         if locator.startswith(("xpath:", "xpath=")) or locator.startswith(("/", "(")):
             return bool(self._driver.execute_script(_ANY_VISIBLE, "xpath", _xpath(locator)))
+        for prefix in ("id:", "id="):
+            if locator.startswith(prefix):
+                element_id = locator[len(prefix):].strip().replace("\\", "\\\\").replace('"', '\\"')
+                locator = f'[id="{element_id}"]'
         for prefix in ("css:", "css="):
             if locator.startswith(prefix):
                 locator = locator[len(prefix):].strip()
         return bool(self._driver.execute_script(_ANY_VISIBLE, "css", locator))
+
+    @keyword("Wait For First Visible Element")
+    def wait_for_first_visible_element(self, *locators: str, timeout: str = "15s"):
+        """Waits up to ``timeout`` for any of ``locators`` to be visible, checking inside the page.
+
+        Returns the first locator that is visible, or ``None`` when none showed in time. It never
+        fails, so a page that does not appear leaves no failure row or screenshot in the log.
+        """
+        deadline = time.monotonic() + timestr_to_secs(timeout)
+        while True:
+            for locator in locators:
+                try:
+                    if self.any_element_is_visible(locator):
+                        return locator
+                except WebDriverException:
+                    pass  # the page is still navigating; check again
+            if time.monotonic() >= deadline:
+                return None
+            time.sleep(0.2)
