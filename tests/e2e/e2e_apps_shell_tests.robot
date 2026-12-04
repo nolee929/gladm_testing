@@ -806,7 +806,7 @@ Phone Supervisor Home Separates TCPT And LogC2 Areas
     Goto E2E App    protected/apps/logc2
     Verify Element Contains Text    [data-slot="app-home-title"]    LogC2
     Verify Role Element Hidden    tablist    Home view
-    Check Area Titles    Command and control    Orders    Task organization    Battle management    LogC2 Factory TEEP    Operation planning
+    Check Area Titles    Command and control    Orders    Unit alerts    Task organization    Battle management    LogC2 Factory TEEP    Operation planning
     Element Attribute Value Should Be    css:[data-tile="orders"]    data-status    live
     Element Attribute Value Should Be    css:[data-tile="task-org"]    data-status    live
     Element Attribute Value Should Be    css:[data-tile="battle"]    data-status    coming
@@ -947,7 +947,7 @@ App Subtitles Describe Supply And Fit The Screen
     Verify Element Contains Text    [data-app="supply"] [data-slot="app-blurb"]    LOGSTAT
     Verify Role Element Visible    link    /Supply.*LOGSTAT/
     ${lines}=    Execute Javascript    return Array.from(document.querySelectorAll('[data-slot="app-tile"] [data-slot="app-blurb"]'), e => Math.round(e.getBoundingClientRect().height / parseFloat(getComputedStyle(e).lineHeight)));
-    Should Be True    len($lines) >= 9
+    Should Be True    len($lines) >= 8
     IF    int($width) < 768
         Should Be True    set($lines) == {1}
     END
@@ -1015,7 +1015,7 @@ Supervisor Switches Between MEU And TCPT
     Open E2E Desktop Browser    roles=["GENERALUSER","UNITSUPERVISOR"]    width=${width}    height=${height}    navigate_to=${EMPTY}
     Verify Apps Landing
     ${titles}=    Execute Javascript    return Array.from(document.querySelectorAll('[data-slot="app-tile"] [data-slot="app-title"]'), el => el.textContent.trim());
-    ${expected}=    Create List    TCPT    MEU/ARG    LogC2    Future ops    War Reserve    Supply    ItemEyes    Utilities    Watch floor
+    ${expected}=    Create List    TCPT    MEU/ARG    LogC2    Future ops    War Reserve    Supply    Utilities    Watch floor
     Should Be Equal    ${titles}    ${expected}
     Wait Until Element Is Visible    css:[data-slot="apps-summary"]
     Verify Element Contains Text    [data-app="tcpt"] [data-slot="app-waiting"]    things? waiting on you|Nothing waiting    is_regex=${True}
@@ -1027,7 +1027,7 @@ Supervisor Switches Between MEU And TCPT
     Should Be True    not any(path in link for link in $links for path in ('/protected/requests','/protected/missions','/protected/dispatch'))
     Click Element    css:[data-slot="app-switcher"]
     ${items}=    Get Element Count    css:[data-slot="app-switcher-item"]
-    Should Be Equal As Integers    ${items}    9
+    Should Be Equal As Integers    ${items}    8
     Verify Element Contains Text    [data-slot="app-switcher-item"][aria-current="true"]    MEU/ARG
     Click Role Element    menuitem    /TCPT/
     Wait For Url Pattern    /protected/today

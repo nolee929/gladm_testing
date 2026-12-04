@@ -1,6 +1,6 @@
 *** Settings ***
 Documentation     J01: TMR Lifecycle — From Request to Mission (Submit, Recall, Acknowledge, Review, Cancel).
-...               Covers R392, R394, R397, R399, R400, R403, R410, R414, R418, R421, R429, R430, R431, R433, R434.
+...               Covers R394, R397, R399, R400, R403, R410, R414, R418, R421, R429, R430, R431, R433, R434.
 Resource          ../../resources/common.resource
 Resource          ../../resources/pages/login_page.resource
 Resource          ../../resources/pages/navigation_page.resource
@@ -20,9 +20,9 @@ Open Authenticated TMR Lifecycle Session
 
 *** Test Cases ***
 Step 1 To 2d: Create And Save A Complete Draft TMR
-    [Documentation]    J01 Steps 1-2d (R421, R392, R418, R429, R397): Create a new TMR through all 5 wizard steps,
+    [Documentation]    J01 Steps 1-2d (R421, R418, R429, R397): Create a new TMR through all 5 wizard steps,
     ...                save it as a draft, and open its full request page.
-    [Tags]    J01    R421    R392    R418    R397    tmr_lifecycle    requires_login
+    [Tags]    J01    R421    R418    R397    tmr_lifecycle    requires_login
     Navigate To Requests List
     Start New TMR Wizard
     Fill Wizard Step 1 What          poc_name=Sgt Test Requester    phone=555-0199

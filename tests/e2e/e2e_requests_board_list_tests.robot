@@ -277,6 +277,10 @@ Check Right Click Opens The Same Row Menu And Suppresses The Browser Menu
     ...    ARGUMENTS    ${link}
     Open Context Menu    ${link}
     ${actual}=    Read Row Menu Labels
+    # At 1440 the list is a table, and right-click adds its four copy items after the ⋯ menu's (CLC2S C083).
+    IF    int($width) == 1440
+        ${expected}=    Evaluate    $expected + ['Copy cell', 'Copy row', 'Copy row with headings', 'Copy table']
+    END
     Should Be Equal    ${actual}    ${expected}
     ${sl}=    Get Library Instance    SeleniumLibrary
     ${actions}=    Evaluate    selenium.webdriver.common.actions.action_builder.ActionBuilder($sl.driver)    modules=selenium.webdriver.common.actions.action_builder

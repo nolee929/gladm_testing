@@ -39,4 +39,4 @@ Open Phone Navigation
 Walk Phone Menu Area
     [Arguments]    ${area}
     ${base}=    Open Phone Navigation
-    Walk Phone Nav Area    ${area}    ${base}    expected_total=112
+    Walk Phone Nav Area    ${area}    ${base}    expected_total=117

@@ -175,7 +175,7 @@ Classification Banners Are Centered On Landscape Phone
 # ==============================================================================
 Notification Settings Shows Own-Time Default Inline Saved Today Hidden Kind And Reset Undo
     [Documentation]    Port of notification-settings.spec.ts (desktop 1440, America/Los_Angeles):
-    ...                verifies 06:00 Los Angeles default time, inline Saved beside toggled switch,
+    ...                verifies the Zulu default time (1300Z or 1400Z, 0600 on this device), inline Saved beside toggled switch,
     ...                Today naming the hidden notification kind, and Reset to defaults + Undo.
     [Tags]             mock_only    spec:notification-settings
     Check Notification Settings Shows Own-Time Default Inline Saved Today Hidden Kind And Reset Undo    1440    900
@@ -283,7 +283,11 @@ Check Notification Settings Shows Own-Time Default Inline Saved Today Hidden Kin
     ...    const s = document.querySelector('select[aria-label="Send at"], select');
     ...    const opt = s ? s.querySelector('option:checked') : null;
     ...    return opt ? opt.textContent.trim() : '';
-    Should Match Regexp    ${send_at_text}    ^1[34]:00Z \\(06:00 Los Angeles\\)$
+    Should Match Regexp    ${send_at_text}    ^1[34]00Z$
+    ${zulu_note}=    Execute Javascript
+    ...    const re = /^Times are Zulu\\. The default, 1[34]00Z, is 0600 on this device\\./;
+    ...    return Array.from(document.querySelectorAll('body *')).some(e => e.getClientRects().length > 0 && re.test(e.textContent.replace(/\\s+/g, ' ').trim()));
+    Should Be True    ${zulu_note}    msg=The "Times are Zulu. The default, 1300Z/1400Z, is 0600 on this device." note is not shown.
 
     Click Role Element    switch    Finish and submit
     Verify Role Element Visible    switch    Finish and submit    checked=${False}
@@ -311,7 +315,7 @@ Check Notification Settings Shows Own-Time Default Inline Saved Today Hidden Kin
     Click Role Element    switch    E-mail me a daily summary
     Click Role Element    button    Reset to defaults
     Verify Role Element Visible    alertdialog    Reset notification settings?
-    Verify Element Contains Text    [role="alertdialog"]    06:00 Los Angeles
+    Verify Element Contains Text    [role="alertdialog"]    its time back at 1[34]00Z    is_regex=${True}
     Click Role Element    button    Reset    within=[role="alertdialog"]
     Verify Role Element Visible    switch    Finish and submit    checked=${True}
     Verify Role Element Visible    switch    E-mail me a daily summary    checked=${False}

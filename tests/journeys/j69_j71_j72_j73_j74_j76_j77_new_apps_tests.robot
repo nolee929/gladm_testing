@@ -35,8 +35,9 @@ J71: Verify Future Ops Planner App Loads
     Open Future Ops App And Verify View Or Site Availability
 
 J72: Verify ItemEyes CMR App And Role Gate
-    [Documentation]    J72 Steps 1-5: Navigate to ItemEyes (/protected/itemeyes) and verify either the
-    ...                Consolidated Memorandum Receipt (CMR) view or the expected role gate renders.
+    [Documentation]    J72 Steps 1-5: Navigate to ItemEyes (/protected/itemeyes) and report whether the account gets the
+    ...                Consolidated Memorandum Receipt (CMR) view, "ItemEyes needs its own role" (step 5) or "not available".
+    ...                Pass -v ITEMEYES_EXPECTED:cmr_view (or needs_role, not_available) to require one.
     [Tags]    J72    itemeyes    cmr    requires_login
     Open ItemEyes App And Verify CMR Or Role Gate
 

@@ -26,7 +26,7 @@ Step 1: Land On Today And Verify Shell Layout
 
 Step 4 To 5: Sidebar Toggle And Group Expansion
     [Documentation]    J10 Steps 4-5 (R163, R167): Verify TCPT section tabs in simplified UI mode and verify
-    ...                expanding rail groups and opening the persistent sidebar panel.
+    ...                opening the persistent sidebar panel (the rail opens sections as tabs, not flyout groups).
     [Tags]    J10    R163    R167    navigation    requires_login
     Wait Until Element Is Visible    xpath://*[@data-slot="section-tabs" or @data-slot="rail-sidebar"]
     Go To                            ${BASE_URL}/sgen-tcp/protected/admin/users

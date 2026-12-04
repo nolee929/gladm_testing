@@ -12,7 +12,7 @@ Test Teardown     Close E2E Browser
 Test Tags         e2e    e2e_critical    e2e_navlinks
 
 *** Variables ***
-${EXPECTED_MOCK_DESKTOP_LINKS}    116
+${EXPECTED_MOCK_DESKTOP_LINKS}    121
 ${ADMIN_EXTRA_ROLES}              ["SystemSupportPersonnel"]
 
 *** Test Cases ***
