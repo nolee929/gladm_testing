@@ -1,6 +1,6 @@
 *** Settings ***
 Documentation     J09: Reports & Exports — Report library, transportation, equipment, driver, and data summary reports.
-...               Covers R147, R176, R231, R232, R234, R264, R266, R287, R288, R289, R349, R350, R359, R367, R371, R372, R373, R374, R443.
+...               Covers R147, R176, R231, R232, R234, R264, R266, R287, R288, R289, R349, R350, R359, R367, R371, R372, R374, R443.
 Resource          ../../resources/common.resource
 Resource          ../../resources/pages/login_page.resource
 Resource          ../../resources/pages/navigation_page.resource
@@ -62,9 +62,9 @@ Step 19 To 21: Individual Operator Rollup And Driver Log Reports Render
     Page Should Contain    Driver log
 
 Step 22 To 24: Run Roster Master Log Dispatch And Data Summary Render
-    [Documentation]    J09 Steps 22-24 (R147, R373, R374, R443): Open Run roster, Master Log dispatch report,
+    [Documentation]    J09 Steps 22-24 (R147, R374, R443): Open Run roster, Master Log dispatch report,
     ...                and Unit Data summary pages.
-    [Tags]    J09    R147    R373    R374    R443    reports    run_roster    data_summary    requires_login
+    [Tags]    J09    R147    R374    R443    reports    run_roster    data_summary    requires_login
     Open Run Roster Report Page
     Page Should Contain    Run roster
     Open Master Log Dispatch Report Page

@@ -15,6 +15,8 @@ Open Authenticated Supply Session
     [Documentation]    Opens the browser, logs in once, and dismisses post-login popups.
     Open Test Browser
     Sign In To GLADM With Env Credentials
+    # Local stack only (no-op elsewhere): a LOGSTAT for 1st DSB GDC, so LOGSTAT and Bulk fuel have stock to show.
+    Prepare Local Test Data    logstat=${True}
     Dismiss Post Login Popups If Present
 
 *** Test Cases ***

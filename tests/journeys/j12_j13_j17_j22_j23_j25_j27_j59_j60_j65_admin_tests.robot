@@ -15,6 +15,8 @@ Open Authenticated Admin Session
     [Documentation]    Opens the browser, logs in once, and dismisses post-login popups.
     Open Test Browser
     Sign In To GLADM With Env Credentials
+    # Local stack only (no-op elsewhere): the test data these tests read.
+    Prepare Local Test Data    practice_unit=${True}
     Dismiss Post Login Popups If Present
 
 *** Test Cases ***

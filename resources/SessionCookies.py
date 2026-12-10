@@ -85,3 +85,16 @@ class SessionCookies:
                 logger.debug(f"Skipped cookie {entry.get('name')}: {error}")
         logger.info(f"Restored {added} of {len(usable)} saved session cookie(s).")
         return added
+
+    @keyword("Clear All Browser Cookies")
+    def clear_all_browser_cookies(self):
+        """Deletes every cookie in the browser, whatever its path or domain (Chrome DevTools).
+
+        Delete All Cookies only removes the cookies visible at the current URL, so Keycloak's sign-in cookies
+        (path /vitl-keycloak/realms/...) survive it and sign the old account straight back in.
+        """
+        driver = self._driver
+        if hasattr(driver, "execute_cdp_cmd"):
+            driver.execute_cdp_cmd("Network.clearBrowserCookies", {})
+        else:
+            driver.delete_all_cookies()

@@ -161,6 +161,34 @@
 
 
 # ----------------------------------------------------------------------------------------
+[tests_local]
+"label" = "all_tests_local"
+"info" = "Run all tests against the local GLADM developer stack (gladm/seed dev/gladm-dev.sh up, https://localhost:8443). Signs in with the demo accounts imported into .env (python3 resources/EnvCredentials.py import-local-accounts); tests may write and reset the local database. Excludes dev_only, config check, mock_only and disable tests."
+"default_values_test_set" = "taf_gladm_test_sets.defaults"
+"testpaths" = [
+    "$TAF_GLADM_HOME\\tests"
+]
+
+[tests_local.robot_params]
+"--exclude" = "dev_onlyORconfig_checkORmock_onlyOR*disable*"
+"--variable" = ["TARGET:local"]
+
+
+# ----------------------------------------------------------------------------------------
+
+[wp01_tests]
+"label" = "wp01_requests_forms_tests"
+"info" = "Run only the 78 WP-01 Requests and request forms tests (tests/e2e/e2e_requests_forms_tests.robot). Pick the site with --variable TARGET:local|live|mock (default live). Excludes dev_only, config check and disable tests."
+"default_values_test_set" = "taf_gladm_test_sets.defaults"
+"testpaths" = [
+    "$TAF_GLADM_HOME\\tests\\e2e\\e2e_requests_forms_tests.robot"
+]
+
+[wp01_tests.robot_params]
+"--exclude" = "dev_onlyORconfig_checkOR*disable*"
+
+
+# ----------------------------------------------------------------------------------------
 # Run all V&V tests
 [functional_tests]
 "label" = "all_functional_tests"
@@ -215,3 +243,122 @@
 "--exclude" = "dev_onlyORkppOR*disable*"
 "--include" = "vv"
 
+
+[wp02_tests]
+"label" = "wp02_tmr_gtr_lsr_tests"
+"info" = "Run only the 88 WP-02 TMR, GTR, LSR and split request tests (tests/e2e/e2e_requests_tmr_gtr_lsr_tests.robot; on local, the write tests make and remove their own records). Pick the site with --variable TARGET:local|live|mock (default live). Excludes dev_only, config check and disable tests."
+"default_values_test_set" = "taf_gladm_test_sets.defaults"
+"testpaths" = [
+    "$TAF_GLADM_HOME\\tests\\e2e\\e2e_requests_tmr_gtr_lsr_tests.robot"
+]
+
+[wp02_tests.robot_params]
+"--exclude" = "dev_onlyORconfig_checkOR*disable*"
+
+[wp03_tests]
+"label" = "wp03_missions_dispatch_map_tests"
+"info" = "Run only the 136 WP-03 mission, dispatch, route and tracking tests (tag wp-03 in tests/e2e/e2e_missions_dispatch_map_tests.robot). Pick the site with --variable TARGET:local|live|mock (default live). Excludes dev_only, config check and disable tests."
+"default_values_test_set" = "taf_gladm_test_sets.defaults"
+"testpaths" = [
+    "$TAF_GLADM_HOME\\tests\\e2e\\e2e_missions_dispatch_map_tests.robot"
+]
+
+[wp03_tests.robot_params]
+"--include" = "wp-03"
+"--exclude" = "dev_onlyORconfig_checkOR*disable*"
+
+[wp04_tests]
+"label" = "wp04_map_tests"
+"info" = "Run only the 108 WP-04 Operations map tests (tests/e2e/e2e_map_tests.robot). Pick the site with --variable TARGET:local|live|mock (default live). Excludes dev_only, config check and disable tests."
+"default_values_test_set" = "taf_gladm_test_sets.defaults"
+"testpaths" = [
+    "$TAF_GLADM_HOME\\tests\\e2e\\e2e_map_tests.robot"
+]
+
+[wp04_tests.robot_params]
+"--include" = "wp-04"
+"--exclude" = "dev_onlyORconfig_checkOR*disable*"
+
+[wp05_tests]
+"label" = "wp05_future_ops_tests"
+"info" = "Run only the 39 WP-05 Future ops tests (tag wp-05 in tests/e2e/e2e_future_ops_tests.robot). Pick the site with --variable TARGET:local|live|mock (default live). Excludes dev_only, config check and disable tests."
+"default_values_test_set" = "taf_gladm_test_sets.defaults"
+"testpaths" = [
+    "$TAF_GLADM_HOME\\tests\\e2e\\e2e_future_ops_tests.robot"
+]
+
+[wp05_tests.robot_params]
+"--include" = "wp-05"
+"--exclude" = "dev_onlyORconfig_checkOR*disable*"
+
+[wp06_tests]
+"label" = "wp06_future_ops_tests"
+"info" = "Run only the 92 WP-06 Future ops tests (tag wp-06 in tests/e2e/e2e_future_ops_tests.robot). Pick the site with --variable TARGET:local|live|mock (default live). Excludes dev_only, config check and disable tests."
+"default_values_test_set" = "taf_gladm_test_sets.defaults"
+"testpaths" = [
+    "$TAF_GLADM_HOME\\tests\\e2e\\e2e_future_ops_tests.robot"
+]
+
+[wp06_tests.robot_params]
+"--include" = "wp-06"
+"--exclude" = "dev_onlyORconfig_checkOR*disable*"
+
+[wp07_tests]
+"label" = "wp07_fleet_tests"
+"info" = "Run only the 133 WP-07 fleet and war reserve tests (tests/e2e/e2e_fleet_war_reserve_tests.robot). Pick the site with --variable TARGET:local|live|mock (default live). Excludes dev_only, config check and disable tests."
+"default_values_test_set" = "taf_gladm_test_sets.defaults"
+"testpaths" = [
+    "$TAF_GLADM_HOME\\tests\\e2e\\e2e_fleet_war_reserve_tests.robot"
+]
+
+[wp07_tests.robot_params]
+"--include" = "wp-07"
+"--exclude" = "dev_onlyORconfig_checkOR*disable*"
+
+[wp08_tests]
+"label" = "wp08_records_tests"
+"info" = "Run only the 222 WP-08 records tests (tests/e2e/e2e_records_tests.robot). Pick the site with --variable TARGET:local|live|mock (default live). Excludes dev_only, config check and disable tests."
+"default_values_test_set" = "taf_gladm_test_sets.defaults"
+"testpaths" = [
+    "$TAF_GLADM_HOME\\tests\\e2e\\e2e_records_tests.robot"
+]
+
+[wp08_tests.robot_params]
+"--include" = "wp-08"
+"--exclude" = "dev_onlyORconfig_checkOR*disable*"
+
+[wp09_tests]
+"label" = "wp09_reports_tests"
+"info" = "Run only the 177 WP-09 reports tests (tests/e2e/e2e_reports_tests.robot). Pick the site with --variable TARGET:local|live|mock (default live). Excludes dev_only, config check and disable tests."
+"default_values_test_set" = "taf_gladm_test_sets.defaults"
+"testpaths" = [
+    "$TAF_GLADM_HOME\\tests\\e2e\\e2e_reports_tests.robot"
+]
+
+[wp09_tests.robot_params]
+"--include" = "wp-09"
+"--exclude" = "dev_onlyORconfig_checkOR*disable*"
+
+[wp10_tests]
+"label" = "wp10_supply_tests"
+"info" = "Run only the 167 WP-10 supply tests (tests/e2e/e2e_supply_tests.robot). Pick the site with --variable TARGET:local|live|mock (default live). Excludes dev_only, config check and disable tests."
+"default_values_test_set" = "taf_gladm_test_sets.defaults"
+"testpaths" = [
+    "$TAF_GLADM_HOME\\tests\\e2e\\e2e_supply_tests.robot"
+]
+
+[wp10_tests.robot_params]
+"--include" = "wp-10"
+"--exclude" = "dev_onlyORconfig_checkOR*disable*"
+
+[wp11_tests]
+"label" = "wp11_utilities_tests"
+"info" = "Run only the 175 WP-11 utilities tests (tests/e2e/e2e_utilities_tests.robot). Pick the site with --variable TARGET:local|live|mock (default live). Excludes dev_only, config check and disable tests."
+"default_values_test_set" = "taf_gladm_test_sets.defaults"
+"testpaths" = [
+    "$TAF_GLADM_HOME\\tests\\e2e\\e2e_utilities_tests.robot"
+]
+
+[wp11_tests.robot_params]
+"--include" = "wp-11"
+"--exclude" = "dev_onlyORconfig_checkOR*disable*"

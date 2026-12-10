@@ -3,12 +3,13 @@ Documentation     J20: New to GLADM — Asking for Transport with Requests.
 ...               Covers Requests list navigation, bins, search, More filters, quick look,
 ...               and the 5-step New TMR wizard (What, Where and when, Cargo, Funding, Review).
 Resource          ../../resources/common.resource
+Resource          ../../resources/local_stack.resource
 Resource          ../../resources/pages/login_page.resource
 Resource          ../../resources/pages/navigation_page.resource
 Resource          ../../resources/pages/requests_page.resource
 
 Suite Setup       Open Authenticated Requests Session
-Suite Teardown    Close Test Browser
+Suite Teardown    Run Keywords    Delete Created Records    AND    Close Test Browser
 Test Setup        Close Site Announcement If Open
 
 *** Keywords ***
@@ -90,6 +91,8 @@ Step 24: Review Readiness And Save TMR Draft
     [Documentation]    J20 Step 24: Verify Review step reports 'Nothing left to fix. It is ready to submit.'
     ...                and saving as draft assigns a TMR number.
     [Tags]    J20    tmr    draft    requires_login
+    Require Writable Target
     Wait Until Element Is Visible    ${REVIEW_READY_BANNER}
     Page Should Contain              Nothing left to fix. It is ready to submit.
     Save TMR As Draft On Review Step
+    Remember Created Record From Link    request    ${WIZARD_VIEW_REQUEST_LINK}

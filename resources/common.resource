@@ -19,6 +19,9 @@ Open Test Browser
     END
     Call Method    ${options}    add_argument    --no-sandbox
     Call Method    ${options}    add_argument    --disable-dev-shm-usage
+    # WebGL (the MapLibre maps) by software when there is no usable GPU (WSL, CI, headless): Chrome 159 stopped
+    # falling back to SwiftShader on its own, so the map canvas never appeared.
+    Call Method    ${options}    add_argument    --enable-unsafe-swiftshader
     IF    ${IGNORE_CERT_ERRORS}
         Call Method    ${options}    add_argument    --ignore-certificate-errors
     END
@@ -35,7 +38,12 @@ Open Test Browser
     END
 
 Suppress Onboarding Prompts
-    [Documentation]    Sets per-user browser preferences when .env supplies a USERNAME.
+    [Documentation]    Sets per-user browser preferences for the target's default account: the .env USERNAME on the
+    ...                live site, ${LOCAL_USER} on the local stack.
+    IF    $TARGET == 'local'
+        Suppress Onboarding Prompts For User    ${LOCAL_USER}
+        RETURN
+    END
     ${env_path}=    Evaluate    pathlib.Path($ENV_FILE)    modules=pathlib
     IF    not $env_path.is_file()    RETURN
     ${usernames}=    Evaluate
@@ -44,6 +52,11 @@ Suppress Onboarding Prompts
     IF    not $usernames    RETURN
     ${username}=    Evaluate    $usernames[-1].strip()
     IF    not $username    RETURN
+    Suppress Onboarding Prompts For User    ${username}
+
+Suppress Onboarding Prompts For User
+    [Documentation]    Switches off the tour, What's new and feedback prompts for ${username} in this browser.
+    [Arguments]    ${username}
     Execute Javascript
     ...    try {
     ...        const username = arguments[0];
