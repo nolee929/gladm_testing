@@ -35,6 +35,8 @@ Documentation     WP-05 Future ops, part 1 (E2E Test Port Tracker, tag wp-05). P
 Resource          ../../resources/e2e_fixtures.resource
 Resource          ../../resources/e2e_shared_steps.resource
 Resource          ../../resources/e2e_future_ops_steps.resource
+# Future ops plans 1st DSB's IRON TIDE operation (test scenario fops-1dsb-test).
+Suite Setup       Load Local Test Scenarios For The Suite    fops-1dsb-test
 Test Teardown     Run Keywords    Delete Created Records As Their Maker    AND    Close E2E Browser
 Test Tags         e2e    e2e_future_ops    wp-05
 
@@ -2076,6 +2078,14 @@ The Side Panel Widens By Drag And Keys Expands Restores And Is Remembered At 144
     [Tags]    wp-06    -wp-05    spec:fops-wide-panel
     Check Wider Side Panel
 
+The Side Panel Switch Keeps Each Step Name And Its Icon Inside Also At The Narrowest Width At 1440
+    [Documentation]    fops-wide-panel.spec.ts (dev fb #50, Dec 2026): on a long step name (Task organization) the
+    ...                switch's icon was squeezed out and the name could run past the switch's border. Each segment keeps
+    ...                its 16 px icon and its whole name at 416 px and at the narrowest, 352 px (Right on the edge until
+    ...                the width stops falling). Live: the width is kept in the browser only.
+    [Tags]    wp-17    spec:fops-wide-panel
+    Check Side Panel Switch Fits
+
 The Side Panel Expands Full Screen And Close Brings It Back At 768
     [Tags]    wp-06    -wp-05    spec:fops-wide-panel
     Check Side Panel Full Screen    768    1024
@@ -3382,6 +3392,53 @@ Check War Game Trips And Failing Item
 # ==============================================================================
 # WP-06 · fops-wide-panel
 # ==============================================================================
+Check Side Panel Switch Fits
+    Open Future Ops    1440    900
+    Open Fops Step    org
+    Fops Attribute Should Be    ${PANEL}    data-step    org
+    ${items}=    Set Variable    ${PANEL} [role=radiogroup][aria-label="Side panel shows"] [data-slot="segmented-control-item"]
+    Wait Until Keyword Succeeds    15s    250ms    Css Count Should Be    ${items}    2
+    Fops Width Should Be    ${PANEL}    416
+    ${at416}=    Measure Side Panel Switch    ${items}
+    ${edge}=    Wait For Role Element    separator    Side panel width
+    Focus Element By Script    ${edge}
+    ${now}=    Get Element Attribute    ${edge}    aria-valuenow
+    FOR    ${i}    IN RANGE    10
+        Press Key Combo    ArrowRight
+        Sleep    0.1s
+        ${next}=    Get Element Attribute    ${edge}    aria-valuenow
+        IF    int($next) >= int($now)    BREAK
+        ${now}=    Set Variable    ${next}
+    END
+    Fops Attribute Should Be    ${edge}    aria-valuenow    352
+    Fops Width Should Be    ${PANEL}    352
+    ${at352}=    Measure Side Panel Switch    ${items}
+    # Measured at both widths first, then checked: a failure at 416 still shows the numbers at 352.
+    Log    Side panel switch at 416: ${at416}; at 352: ${at352}
+    Side Panel Switch Should Fit    416    ${at416}
+    Side Panel Switch Should Fit    352    ${at352}
+    Fops No Sideways Scroll    0
+    Live Fops Writes Should Not Have Been Tried
+
+Measure Side Panel Switch
+    [Arguments]    ${items}
+    ${measured}=    Execute Javascript
+    ...    return [...document.querySelectorAll(arguments[0])].map((el) => { const item = el.getBoundingClientRect(); const svg = el.querySelector('svg'); const icon = svg ? svg.getBoundingClientRect() : null;
+    ...      return {label: (el.textContent || '').trim(), over: el.scrollWidth - el.clientWidth, itemX: Math.round(item.x), itemRight: Math.round(item.x + item.width),
+    ...              iconX: icon ? Math.round(icon.x) : null, iconWidth: icon ? Math.round(icon.width) : 0, iconRight: icon ? Math.round(icon.x + icon.width) : null}; });
+    ...    ARGUMENTS    ${items}
+    RETURN    ${measured}
+
+Side Panel Switch Should Fit
+    [Arguments]    ${at}    ${measured}
+    FOR    ${m}    IN    @{measured}
+        Should Not Be Equal    ${m}[iconX]    ${None}    ${at}: "${m}[label]" has no icon
+        Should Be Equal As Integers    ${m}[iconWidth]    16    ${at}: "${m}[label]" icon width
+        Should Be True    ${m}[iconX] >= ${m}[itemX]    ${at}: "${m}[label]" icon left outside its segment (${m})
+        Should Be True    ${m}[iconRight] <= ${m}[itemRight]    ${at}: "${m}[label]" icon right outside its segment (${m})
+        Should Be Equal As Integers    ${m}[over]    0    ${at}: "${m}[label]" overflows its segment
+    END
+
 Check Wider Side Panel
     [Documentation]    From 1024 px: drag the side panel's left edge, or focus it and use the arrow keys; Expand gives it
     ...                most of the width and Restore goes back; the width is remembered.

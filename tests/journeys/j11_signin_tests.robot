@@ -1,5 +1,5 @@
 *** Settings ***
-Documentation     J11: Sign-in, DoD Notice and Consent, and Session Tests.
+Documentation     J11: Sign-in, DoW (before 12 Dec 2026: DoD) Notice and Consent, and Session Tests.
 ...               NOTE: By default, only non-credential or single-attempt tests run to prevent account lockouts.
 Resource          ../../resources/common.resource
 Resource          ../../resources/pages/login_page.resource
@@ -12,14 +12,14 @@ Test Teardown     Close Test Browser
 ${LOGIN_URL}      ${BASE_URL}/login
 
 *** Test Cases ***
-Step 1: DoD Notice And Consent Should Appear Before Sign In
-    [Documentation]    J11 Step 1 (R315): Verify the DoD Notice and Consent page, classification banners,
+Step 1: DoW Notice And Consent Should Appear Before Sign In
+    [Documentation]    J11 Step 1 (R315): Verify the DoW Notice and Consent page, classification banners,
     ...                and 'I agree' button appear before any sign-in fields. (Does not attempt login).
     [Tags]    smoke    J11    R315    safe
     [Setup]    Open Test Browser    ${LOGIN_URL}
     Verify DoD Notice And Consent Page
 
-Step 1 To 2: Accepting DoD Notice Should Redirect To Keycloak Sign In
+Step 1 To 2: Accepting DoW Notice Should Redirect To Keycloak Sign In
     [Documentation]    J11 Step 1-2 (R315, R458): Verify clicking 'I agree' redirects to 'Sign in to GLADM'
     ...                with Username, Password, Forgot password, and Request access links. (Does not submit credentials).
     [Tags]    smoke    J11    R315    R458    safe
@@ -47,3 +47,20 @@ Step 2 To 3: Sign In With Credentials And One Time Code
     [Tags]    J11    R458    requires_login
     Sign In To GLADM With Env Credentials
     Dismiss Post Login Popups If Present
+
+Step 9: Sign Out Says You Have Successfully Logged Out With A Return To GLADM Link
+    [Documentation]    J11 Step 9 (12 Dec 2026, What's new 2026-12-12-559, GLADM Change Requests v1.1 change 2; ASD STIG
+    ...                V-222392): after Sign out the page starts with "You have successfully logged out of GLADM." and a
+    ...                Return to GLADM link, above the DoW Notice and Consent; the link opens the notice on its own. Local:
+    ...                ${LOCAL_USER}. Live: the .env account (asks for the one-time code); a sign-out changes no record.
+    [Tags]    J11    wp-17    requires_login
+    Sign In To GLADM With Env Credentials
+    Dismiss Post Login Popups If Present
+    Sign Out Of GLADM
+    Wait Until Element Is Visible    ${SIGNED_OUT_LINE}    timeout=30s
+    Element Should Be Visible        ${RETURN_TO_GLADM_LINK}
+    Verify DoD Notice And Consent Page
+    Click Element                    ${RETURN_TO_GLADM_LINK}
+    Verify DoD Notice And Consent Page
+    Page Should Not Contain Element    ${SIGNED_OUT_LINE}
+

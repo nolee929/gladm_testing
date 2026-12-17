@@ -47,6 +47,8 @@ Test Teardown     Run Keywords    Delete Local Ut Requests Of This Test    AND  
 Test Tags         e2e    e2e_utilities    wp-11
 
 *** Variables ***
+${OPEN_LIST}                [data-testid="combobox-popup"]:not([hidden]) [role="listbox"]
+${GP_TENT_OPTION}           /^(Tent, General Purpose|TENT,GENERAL PURPOSE)/
 ${MANUALS_PROBE_JS}         (function () { const real = window.fetch.bind(window); window.fetch = function (input, init) {
 ...                         const url = typeof input === 'string' ? input : (input instanceof URL ? input.href : input.url);
 ...                         if (/\\/zz-server-error-probe$/.test(url)) { return Promise.resolve(new Response(JSON.stringify({ error: 'Internal server error. Give the correlation id to your system administrator.', correlationId: '5be1-0c9d-77aa' }), { status: 500, headers: { 'Content-Type': 'application/json' } })); }
@@ -2955,8 +2957,9 @@ Search Items
     [Documentation]    Clears the item box, clicks it and types ${text} a key at a time.
     [Arguments]    ${loc}    ${text}
     ${box}=    Item Box Of    ${loc}
-    Clear Element Text    ${box}
     Click Element    ${box}
+    # Emptied by keys, as a person does (Selenium's clear sends React no change, so the old words stayed).
+    Press Keys    ${box}    CTRL+a    BACKSPACE
     Type Slowly Into    ${box}    ${text}
     RETURN    ${box}
 
@@ -3335,10 +3338,11 @@ Check Consumers Go Under A Tent
     ${popup}=    Node Element    [data-testid="combobox-popup"]:not([hidden])    ${loc}
     Node Should Contain    [data-testid="combobox-note"]    go under a tent or shelter    ${popup}
     IF    not ${is_mock}
-        ${any}=    Role Shown Within    option    ${NONE}    timeout=15    within=[role="listbox"]
+        ${any}=    Role Shown Within    option    ${NONE}    timeout=15    within=${OPEN_LIST}
         Skip If    not ${any}    This site's item lists offer nothing for "laptop".
     END
-    Wait For Role Element    option    within=[role="listbox"]
+    # The open list (a hidden location-name list comes first on the page).
+    Wait For Role Element    option    within=${OPEN_LIST}
     # axe with the list open: the note is beside the listbox, not in it.
     Ut Checks    light
     # Closed, the line stays under the box.
@@ -3383,15 +3387,19 @@ Check Catalog Tent Takes A Laptop
     Open Ask Form    ${width}    ${height}
     ${loc}=    Go To What They Need
     Consumer Hint Should Be Shown    ${loc}
-    # The tent is picked from the Supply catalog (NSN): its FSC (8340, tents) marks it "Tent or shelter".
+    # Local: the tent comes from the suite's catalogue edition, loaded when the catalogue lacks it.
+    Have Federal Catalogue Test Items On Local    8340-01-185-4498
+    # The tent is picked from the Supply catalog (NSN): its FSC (8340, tents) marks it "Tent or shelter". The mock's
+    # name is "Tent, General Purpose, Medium"; PUB LOG's is "TENT,GENERAL PURPOSE".
     ${box}=    Search Items    ${loc}    general purpose
-    ${found}=    Role Shown Within    option    /^Tent, General Purpose, Medium/    timeout=20
+    ${found}=    Role Shown Within    option    ${GP_TENT_OPTION}    timeout=20
     IF    not ${found}
         Should Not Be True    ${is_mock}    The mock's catalog has no general purpose tent.
         Utilities Writes Should Not Have Been Tried
-        Skip    The live supply catalog has no Tent, General Purpose, Medium.
+        Skip    This site's supply catalog has no general purpose tent.
     END
-    ${option}=    Wait For Role Element    option    /^Tent, General Purpose, Medium/
+    ${option}=    Wait For Role Element    option    ${GP_TENT_OPTION}
+    ${tent_name}=    Execute Javascript    return arguments[0].querySelector('span').textContent.trim();    ARGUMENTS    ${option}
     IF    ${is_mock}
         Element Text Should Contain Now    ${option}    Tent or shelter · NSN 8340-01-185-4498
     ELSE
@@ -3405,11 +3413,11 @@ Check Catalog Tent Takes A Laptop
     Node Count Should Be    [data-testid="ut-consumer-hint"]    0    ${loc}
     Click Role Element    button    Laptop    exact=${True}    within=${tent}
     Node Text Should Be Shown    ${tent}    Laptop (each)    exact=${True}
-    Node Text Should Be Shown    ${tent}    /^In each Tent, General Purpose, Medium/
+    Node Text Should Be Shown    ${tent}    In each ${tent_name}
     Ut Checks    light
     # The item search now points at that tent.
     Search Items    ${loc}    laptop
-    Node Should Contain    [data-testid="ut-consumer-search-hint"]    under Tent, General Purpose, Medium above    ${loc}
+    Node Should Contain    [data-testid="ut-consumer-search-hint"]    under ${tent_name} above    ${loc}
     Clear Element Text    ${box}
     Press Escape
     # A water can from the same list takes nothing: no + buttons under it, the power question instead.
@@ -3428,10 +3436,11 @@ Check Catalog Tent Takes A Laptop
     Add Showers    ${loc}
     Click Node    [data-testid="ut-next-check"]
     Node Should Be Shown    [data-testid="ut-checklist"]
-    Live Stops Here    Send (POST /utilities-support-requests)
+    # Local sends it too (the test's teardown takes it back and deletes it).
+    IF    $TARGET != 'local'    Live Stops Here    Send (POST /utilities-support-requests)
     # Saved with the request: the request page lists the laptop under the tent.
     Click Node    [data-testid="ut-send"]
-    Node Should Contain    [data-testid="ut-request-page"]    Tent, General Purpose, Medium
+    Node Should Contain    [data-testid="ut-request-page"]    ${tent_name}
     Node Should Contain    [data-testid="ut-request-page"]    Laptop
 
 Check Saved Draft Continues

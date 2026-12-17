@@ -6,6 +6,8 @@ Documentation     Records the WP e2e suites make for themselves on the local sta
 ...               The seeded local site mirrors the mock's names: demo.all's unit is "Group Distribution Company, 1st
 ...               DSB" (the mock user's unit), and "Littoral Distribution Company, 1st DSB" is there too.
 Resource          ./local_stack.resource
+Library           Collections
+Library           OperatingSystem
 
 *** Variables ***
 # Seeded requests copied as the starting point of a test's own (their type, places, units and cargo).
@@ -149,10 +151,12 @@ Take Request Steps
 Create Local Mission For TMR
     [Documentation]    Makes a New tracking mission of the TMR's supporting unit (demo.all's) with the TMR on it, as the
     ...                app's New mission does: the server's prefill from the TMR, then POST /missions. Remembered for the
-    ...                teardown's cleanup (deleted before the TMR). Returns the mission's id.
-    [Arguments]    ${tmr_id}
+    ...                teardown's cleanup (deleted before the TMR). Returns the mission's id. ${departure}: an ISO
+    ...                instant to leave at instead of the prefill's (the TMR's pickup).
+    [Arguments]    ${tmr_id}    ${departure}=${NONE}
     ${pre}=    Api Call    GET    /missions/prefill?tmrIds=${tmr_id}
     Should Be Equal As Integers    ${pre}[status]    200    Mission prefill for TMR ${tmr_id}: ${pre}[body]
+    IF    $departure is not None    Set To Dictionary    ${pre}[body]    departureTime=${departure}
     ${body}=    Evaluate    (lambda p, tid: {'status': {'id': 0}, 'bin': {'id': 2}, 'assignmentStatus': 'Draft', 'trackingType': {'id': 1}, 'organization': {'id': p['organizationId']}, 'priority': {'id': p['priorityId']} if p.get('priorityId') else None, 'departureTime': p.get('departureTime'), 'missionDuration': p.get('missionDuration'), 'commander': p.get('commander'), 'requestedBy': p.get('requestedBy'), 'reportTo': p.get('reportTo'), 'destination': p.get('destination'), 'purpose': 'E2E test mission', 'fieldMissionFlag': False, 'automaticClosure': False, 'aDriverRequired': False, 'tmrIds': [tid]})($pre['body'], int($tmr_id))
     ${made}=    Api Call    POST    /missions    ${body}
     Should Be Equal As Integers    ${made}[status]    201    Mission for TMR ${tmr_id} was refused: ${made}[body]
@@ -160,6 +164,100 @@ Create Local Mission For TMR
     ${loc}=    Get Location
     Remember Created Record    mission    ${{ re.sub(r'/protected/.*$', '/protected/missions/' + str($id), $loc) }}
     RETURN    ${id}
+
+Have A Mission Leaving Today On Local
+    [Documentation]    Local: a mission of demo.all's unit that leaves today (Zulu) with a TMR of the test's own (its 1st
+    ...                Platoon's, submitted and acknowledged) and one load on a truck of the unit, so the Run roster lists
+    ...                a mission with its TMRs and loads. The mission is then overridden to En route (System Support), as
+    ...                the roster lists only missions that have started. Made in a browser of its own (the test's page may block
+    ...                writes), closed after; the teardown's Delete Created Records deletes the mission, then the TMR.
+    ...                Live and mock: nothing (they have their own missions). Returns the mission's id, or None.
+    ${is_local}=    Is Local Mode
+    IF    not ${is_local}    RETURN    ${NONE}
+    Open E2E Desktop Browser
+    TRY
+        ${platoon}=    Set Variable    {"id": ${LOCAL_MY_PLATOON_ID}}
+        ${tmr}=    Create Local Request    ${LOCAL_TMR_TEMPLATE_ID}    requestingUnit=${platoon}    originatingUnit=${platoon}
+        ...    createdByUnit=${platoon}    supportingUnit={"id": ${LOCAL_MY_UNIT_ID}}
+        Take Request Steps    ${tmr}    SUBMIT    ACKNOWLEDGE
+        # Planned to leave now; En route below sets its start time (what the roster goes by) to now, in today's Zulu day.
+        ${leaves}=    Evaluate    datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:00Z')    modules=datetime
+        ${mission}=    Create Local Mission For TMR    ${tmr}    departure=${leaves}
+        ${trucks}=    Api Call    GET    /missions/${mission}/candidates/equipment?unitId=${LOCAL_MY_UNIT_ID}&size=5
+        ${rows}=    Evaluate    (lambda b: b if isinstance(b, list) else next((b[k] for k in ('results', 'content', 'items', 'rows', 'data') if isinstance((b or {}).get(k), list)), []))($trucks['body'])
+        Should Not Be Empty    ${rows}    No truck of unit ${LOCAL_MY_UNIT_ID} to put on mission ${mission}: ${trucks}[body]
+        ${truck}=    Evaluate    $rows[0].get('id') or $rows[0].get('equipmentId')
+        ${load}=    Evaluate    {'organizationId': ${LOCAL_MY_UNIT_ID}, 'missionId': int($mission), 'primeMoverId': $truck, 'driverId': None, 'aDriverId': None, 'vmcId': None, 'trailerId': None, 'tandemId': None, 'statusId': None, 'dispatchStatusId': None, 'dispatchStatusDate': None, 'destination': None, 'reportTo': None, 'requestedBy': None, 'comments': 'E2E test load'}
+        ${made}=    Api Call    POST    /missions/${mission}/loads    ${load}
+        Should Be True    ${made}[status] in (200, 201)    Adding a load to mission ${mission} was refused: ${made}[body]
+        # The roster keeps the missions that have started (start time set on Mission Pending -> En Route); demo.all is
+        # System Support, so it overrides the status there instead of walking the plan, crew, approve and dispatch steps.
+        FOR    ${status}    IN    240    250
+            ${moved}=    Api Call    POST    /missions/${mission}/status-override    ${{ {'statusId': int($status), 'reason': 'E2E test data: a mission under way for the run roster'} }}
+            Should Be Equal As Integers    ${moved}[status]    200    Overriding mission ${mission} to status ${status} was refused: ${moved}[body]
+        END
+        Log    Mission ${mission} left (en route) ${leaves} with TMR ${tmr} and one load, for this test.
+    FINALLY
+        Close E2E Browser
+    END
+    RETURN    ${mission}
+
+Have Federal Catalogue Test Items On Local
+    [Documentation]    Local: the federal catalogue (PUB LOG) holds every NSN of @{nsns}. A missing one (a fresh or reset
+    ...                database) loads the suite's one-file edition, resources/testdata/publog-catalogue-e2e.jsonl, as
+    ...                System Support does in Admin > Data feeds: upload, then "Load this edition" (the whole file: every
+    ...                e2e item, so a load never takes another one out). Needs the catalogue
+    ...                feed on (dev.env CATALOGUE_PUBLOG_ENABLED and FEEDS_PIPELINE_ENABLED); with it off, nothing is
+    ...                loaded and the test skips as before. Loaded data stays (reference data, as the seed's).
+    ...                Live and mock: nothing. Needs a signed-in page.
+    [Arguments]    @{nsns}
+    ${is_local}=    Is Local Mode
+    IF    not ${is_local}    RETURN
+    ${missing}=    Create List
+    FOR    ${nsn}    IN    @{nsns}
+        ${hit}=    Api Call    GET    /catalogue/items/suggest?q=${nsn}
+        ${has}=    Evaluate    (lambda b, n: isinstance(b, list) and any(i.get('nsn') == n and (i.get('source') == 'catalogue' or i.get('catalogueUnitOfIssue') or i.get('catalogueId')) for i in b))($hit['body'], $nsn)
+        IF    not ${has}    Append To List    ${missing}    ${nsn}
+    END
+    IF    not $missing    RETURN
+    ${feed}=    Api Call    GET    /feeds/pipeline/catalogue/loads?limit=1
+    IF    ${feed}[status] != 200
+        Log    The catalogue feed is not on here (${feed}[status]): ${missing} not loaded.    WARN
+        RETURN
+    END
+    # The test page's own write block (records pages) must not stop the set-up: lifted for the load, then put back.
+    ${was}=    Execute Javascript    const b = window.__gladmE2EBlockWrites; window.__gladmE2EBlockWrites = null; return b || null;
+    TRY
+        ${text}=    Get File    ${CURDIR}${/}testdata${/}publog-catalogue-e2e.jsonl
+        ${bytes}=    Evaluate    $text.encode('utf-8')
+        ${start}=    Evaluate    {'name': 'publog-catalogue-e2e.jsonl', 'contentType': 'application/x-ndjson', 'size': len($bytes), 'sha256': hashlib.sha256($bytes).hexdigest()}    modules=hashlib
+        ${up}=    Api Call    POST    /feeds/pipeline/sources/publog_catalogue/uploads    ${start}
+        Should Be Equal As Integers    ${up}[status]    200    Starting the catalogue upload was refused: ${up}[body]
+        ${sent}=    Execute Async Javascript
+        ...    const done = arguments[arguments.length - 1];
+        ...    const base = ((window.GLADM_CONFIG || {}).apiBase || '/sgen-tcp-api').replace(/\\/+$/, '');
+        ...    const headers = {'Content-Type': 'application/octet-stream'};
+        ...    const token = (window.GLADM_CONFIG || {}).csrfToken; if (token) headers['X-GLADM-CSRF'] = token;
+        ...    fetch(base + '/feeds/pipeline/uploads/' + arguments[0] + '?offset=0', {method: 'PUT', credentials: 'include', headers, body: new TextEncoder().encode(arguments[1])})
+        ...      .then(async (r) => done({status: r.status, body: await r.text()})).catch((e) => done({status: -1, body: String(e)}));
+        ...    ARGUMENTS    ${up}[body][id]    ${text}
+        Should Be Equal As Integers    ${sent}[status]    200    Sending the catalogue file was refused: ${sent}[body]
+        ${landed}=    Api Call    POST    /feeds/pipeline/uploads/${up}[body][id]/complete
+        Should Be Equal As Integers    ${landed}[status]    200    Landing the catalogue file was refused: ${landed}[body]
+        ${load}=    Api Call    POST    /feeds/pipeline/catalogue/loads    ${{ {'fileId': $landed['body']['file']['id'], 'edition': '2026-12-16'} }}
+        Should Be Equal As Integers    ${load}[status]    200    Starting the catalogue load was refused: ${load}[body]
+        FOR    ${i}    IN RANGE    60
+            ${now}=    Api Call    GET    /feeds/pipeline/catalogue/loads/${load}[body][id]
+            IF    $now['body'].get('state') in ('done', 'failed')    BREAK
+            Sleep    1s
+        END
+        Should Be Equal    ${now}[body][state]    done    The catalogue test load did not finish: ${now}[body]
+    FINALLY
+        IF    $was is not None
+            Execute Javascript    window.__gladmE2EBlockWrites = arguments[0];    ARGUMENTS    ${was}
+        END
+    END
+    Log    Loaded the federal catalogue test edition (${now}[body][added] added) for ${missing}.
 
 Open Draft TMR For This Test
     [Documentation]    Mock: fixture draft TMR 6013. Local (writes allowed): a new draft TMR of the test's own, requested by

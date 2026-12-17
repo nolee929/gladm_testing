@@ -943,18 +943,18 @@ A Pipeline List's Versions And Publish After A Confirm At 390
 # ==============================================================================
 # supply-calculators.spec.ts (#784, J70)
 # ==============================================================================
-Supply Calculators From Utilities Home Food And Water And Class VI Packs At 1440
+Supply Calculators From Utilities Home Food And Water Class VI Packs And Class II And VIII At 1440
     [Documentation]    Live: the account's unit's head count (any number); the sums are checked for their words, the
     ...                mock's figures (412 people, 55,620 gal, 42 packs) in mock mode only. The calculators' POSTs
     ...                (/supply/cos/class3, /supply/cos/class5) are sums and save nothing. J70's pictures are not ported.
     [Tags]    spec:supply-calculators
     Check Calculators Food Water And Packs    1440    900
 
-Supply Calculators From Utilities Home Food And Water And Class VI Packs At 768
+Supply Calculators From Utilities Home Food And Water Class VI Packs And Class II And VIII At 768
     [Tags]    spec:supply-calculators
     Check Calculators Food Water And Packs    768    1024
 
-Supply Calculators From Utilities Home Food And Water And Class VI Packs At 390
+Supply Calculators From Utilities Home Food And Water Class VI Packs And Class II And VIII At 390
     [Tags]    spec:supply-calculators
     Check Calculators Food Water And Packs    390    844
 
@@ -4218,7 +4218,7 @@ Check Logstat Runs Out First
     [Arguments]    ${width}    ${height}
     ${is_mock}=    Is Mock Mode
     # The S-4's account (a unit supervisor), as in apps.spec: Supply is one of its apps.
-    Open Supply Page    protected/apps    ${width}    ${height}    roles=["GENERALUSER","UNITSUPERVISOR"]    what=Apps
+    Open Supply Page    protected/apps    ${width}    ${height}    roles=["GENERALUSER","UNITSUPERVISOR"]    what=Apps    logstat_data=${True}
     ${tile}=    Run Keyword And Return Status    Wait Until Keyword Succeeds    30s    500ms    Item With Text Now    main
     ...    [data-slot=app-tile]    Supply
     Skip Live If    not ${tile}    The live account's Apps page has no Supply app.
@@ -4882,7 +4882,35 @@ Check Calculators Food Water And Packs
     END
     Audit    main
     Document Should Not Scroll Sideways
+    Check Calculators Clothing And Medical    ${is_mock}
     Supply Writes Should Not Have Been Tried
+
+Check Calculators Clothing And Medical
+    [Documentation]    CLC2S C283, C286 (Dec 2026): Class II clothing and Class VIII medical for the same people and 60
+    ...                days at the site's practice rates (mock: 1 and 0.5 lb a person a day for 412 people: 24,720 lb,
+    ...                12.36 short tons; 12,360 lb). Then the unit's own medical rate typed over the site's (0.75 lb):
+    ...                people x 0.75 x 60, marked as the user's own. Local and live: the account's unit's head count,
+    ...                read from the working line, and the site's own rates.
+    [Arguments]    ${is_mock}
+    ${per}=    Set Variable    [data-testid="calc-per-person"]
+    IF    ${is_mock}
+        Node Should Contain    [data-testid="calc-clothing"]    24,720 lb    ${per}
+        Node Should Contain    [data-testid="calc-clothing"]    12.36 short tons    ${per}
+        Node Should Contain    [data-testid="calc-medical"]    12,360 lb    ${per}
+        Node Should Contain    [data-testid="calc-per-person-working"]    412 people × 0.5 lb a person a day × 60 days = 12,360 lb    ${per}
+    ELSE
+        Node Should Match    [data-testid="calc-clothing"]    [0-9][0-9,.]* lb    ${per}
+        Node Should Match    [data-testid="calc-medical"]    [0-9][0-9,.]* lb    ${per}
+        Node Should Match    [data-testid="calc-per-person-working"]    people × [0-9.]+ lb a person a day × 60 days =    ${per}
+    END
+    ${working}=    Node Text    ${per} [data-testid="calc-per-person-working"]
+    ${people}=    Evaluate    int(re.search(r'([0-9,]+) people ×', $working).group(1).replace(',', ''))    modules=re
+    ${own}=    Evaluate    '{:,} lb'.format(round($people * 0.75 * 60))
+    Fill Role Element    textbox    Medical a person a day (lb)    0.75    exact=${True}    within=${per}
+    Node Should Contain    [data-testid="calc-medical"]    ${own}    ${per}
+    Node Should Contain    ${per}    Your own number (typed over the site's planning factor).
+    Audit    main
+    Document Should Not Scroll Sideways
 
 Open Calculators Fifteen Hot Days
     [Documentation]    openCalculators: by their own address, nothing remembered, 15 hot dry days.

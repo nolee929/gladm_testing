@@ -446,6 +446,49 @@ Element Should Be In Viewport
     ...    ARGUMENTS    ${element}    ${full}
     Should Be True    ${in}    ${what} is not in view.
 
+Answer LSR Needs Transport
+    [Documentation]    LSR Approve (8 Dec 2026) asks "Does it need transport?" with no default, and Approve stays off until
+    ...                it is answered. ${answer}: No (supply only, the LSR stays Approved) or Yes (build the TMR now). An
+    ...                older build (live may run one) has no question: nothing to do then.
+    [Arguments]    ${within}=[role="alertdialog"]    ${answer}=No
+    ${dialog}=    Get WebElement    css:${within}
+    ${asked}=    Execute Javascript    return !!arguments[0].querySelector('[data-testid="lsr-needs-transport"]');
+    ...    ARGUMENTS    ${dialog}
+    IF    not ${asked}    RETURN
+    ${label}=    Set Variable If    $answer == 'Yes'    /^Yes: build the TMR now/    /^No: supply only/
+    ${radio}=    Wait For Role Element    radio    ${label}    within=${dialog}
+    Click Element    ${radio}
+    Radio Should Be Checked By Element    ${radio}
+
+Radio Should Be Checked By Element
+    [Arguments]    ${radio}
+    ${on}=    Execute Javascript    return arguments[0].checked === true;    ARGUMENTS    ${radio}
+    Should Be True    ${on}    The transport answer was not picked.
+
+Open Vehicle View
+    [Documentation]    A vehicle page's view (Overview, Availability, Pairing, History...). Since 4 Dec 2026 (#1182) the
+    ...                six tabs show only where they fit on one row; a narrower page picks the view from the "Vehicle
+    ...                record" select instead (as e2e/fixtures.ts openVehicleView). An older build (live) has only tabs.
+    [Arguments]    ${name}
+    ${picker}=    Execute Javascript
+    ...    const s = [...document.querySelectorAll('[data-slot="vehicle-tabs"] select')].find((e) => e.getClientRects().length > 0);
+    ...    return s || null;
+    IF    $picker is not None
+        Select From List By Label    ${picker}    ${name}
+    ELSE
+        Click Role Element    tab    ${name}    exact=${True}
+    END
+
+App Off Heading Should Show
+    [Documentation]    The shell's page for an app this site leaves out: "<App> isn't on this site" (Choose apps, 11 Dec
+    ...                2026). Live may run an older build, which says "not available": either is taken there.
+    [Arguments]    ${label}
+    IF    $TARGET == 'live'
+        Verify Role Element Visible    heading    /^${label} isn['’]t on this site$|not available/    level=1    timeout=45
+    ELSE
+        Verify Role Element Visible    heading    /^${label} isn['’]t on this site$/    level=1    timeout=45
+    END
+
 Live Should Not Write
     [Documentation]    Live safety net: from now on any non-GET fetch whose URL matches ${url_regex} is recorded and never sent.
     [Arguments]    ${url_regex}
@@ -533,3 +576,20 @@ Close App Switched Notice
         Wait Until Element Is Not Visible    css:[data-slot="app-switched"]    timeout=10s
     END
 
+Fill Empty Mission Contact Fields
+    [Documentation]    New mission's "When and who": the point of contact, their phone, Requested by and Drivers report to
+    ...                come from what the site remembers (phones used before, the unit's last commanders); on a fresh
+    ...                database they can be empty, and Next stays on the step. Fills only the empty ones.
+    @{fields}=    Create List    poc|SSgt Test, Ada    pocPhone|(760) 555-0100    requestedBy|SSgt Test, Ada
+    ...    reportTo|SSgt Test, Ada (760) 555-0100
+    FOR    ${field}    IN    @{fields}
+        ${id}    ${text}=    Evaluate    $field.split('|')
+        ${n}=    Get Element Count    css:main #new-mission-${id}
+        IF    ${n} == 0    CONTINUE
+        ${value}=    Get Element Attribute    css:main #new-mission-${id}    value
+        IF    $value
+            CONTINUE
+        END
+        Input Text    css:main #new-mission-${id}    ${text}
+        IF    $id == 'poc'    Press Keys    ${NONE}    ESCAPE
+    END

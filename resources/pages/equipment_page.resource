@@ -52,6 +52,14 @@ ${MODEL_CAPABILITIES_HEADING}       xpath://h1[normalize-space()='Model capabili
 ${ONLY_UNIT_DIFFERS_CHECKBOX}       xpath://label[contains(., 'Only where your unit differs from the system')]
 ${VMC_HEADING}                      xpath://h1[normalize-space()='Valid model combinations']
 ${VMC_READ_ONLY_NOTE}               css:[data-testid="vmc-read-only"]
+# 4 Dec 2026 (feedback #1290, #1182): Compare models from the Equipment list, the where-to-tick line on Models,
+# and the vehicle tab row (one row, pinned) with Overview's Jump to bar under it.
+${COMPARE_MODELS_LINK}              xpath://main//a[normalize-space()='Compare models']
+${COMPARE_HINT}                     css:[data-testid="compare-hint"]
+${COMPARE_HINT_BUTTON}              xpath://*[@data-testid='compare-hint']//button[normalize-space()='Compare']
+${VEHICLE_TAB_ROW}                  css:[data-slot="vehicle-tabs"]
+# The first model's Compare box in the Compare column (a role=checkbox button; its label is screen-reader only).
+${MODELS_FIRST_COMPARE_BOX}         xpath:(//main//table//*[@role='checkbox'][not(@disabled)])[1]
 
 *** Keywords ***
 Navigate To Equipment List
@@ -111,3 +119,33 @@ Verify Models Columns Picker And Compare View
     Press Keys                       NONE    ESCAPE
     Go To                            ${BASE_URL}/sgen-tcp/protected/records/catalog/models/compare
     Wait Until Element Is Visible    xpath://h1 | //main    timeout=15s
+
+Verify Vehicle Tabs On One Row
+    [Documentation]    J03 Step 4 (4 Dec, feedback #1182): every vehicle tab sits on the first tab's row, none scrolls
+    ...                out of the row, and the phone's Vehicle record picker is hidden at this width.
+    Wait Until Element Is Visible    ${VEHICLE_TAB_HISTORY}    timeout=15s
+    ${rows}=    Execute Javascript
+    ...    const tabs = [...document.querySelectorAll('[data-slot="vehicle-tabs"] [role=tab]')];
+    ...    return [tabs.length, new Set(tabs.map((t) => Math.round(t.getBoundingClientRect().y))).size];
+    Should Be True    ${rows}[0] >= 6    Only ${rows}[0] vehicle tabs were found.
+    Should Be Equal As Integers    ${rows}[1]    1    The vehicle tabs take ${rows}[1] rows.
+    ${picker}=    Execute Javascript
+    ...    return [...document.querySelectorAll('[data-slot="vehicle-tabs"] select')].some((e) => e.getClientRects().length > 0);
+    Should Not Be True    ${picker}    The Vehicle record picker shows beside the tabs.
+
+Verify Vehicle Tabs Stay Pinned With Jump To Under Them
+    [Documentation]    J03 Step 4 (4 Dec, feedback #1182): scrolled to the bottom, the tab row is at the top of the
+    ...                scrolling area and Overview's Jump to bar sits right under it.
+    Wait Until Element Is Visible    xpath://*[@role='group' and @aria-label="The vehicle's overview"]    timeout=20s
+    Execute Javascript    const m = document.querySelector('main'); m.scrollTop = m.scrollHeight;
+    Wait Until Keyword Succeeds    10s    250ms    Vehicle Tabs Should Be Pinned At The Top
+
+Vehicle Tabs Should Be Pinned At The Top
+    ${gap}=    Execute Javascript
+    ...    const main = document.querySelector('main').getBoundingClientRect(); const bar = document.querySelector('[data-slot="vehicle-tabs"]').getBoundingClientRect();
+    ...    const jump = document.querySelector('[role=group][aria-label="The vehicle\\'s overview"]').getBoundingClientRect();
+    ...    return [Math.round(bar.top - main.top), Math.round(jump.top) - Math.round(bar.top + bar.height), document.querySelector('main').scrollTop];
+    Should Be True    ${gap}[2] > 0    The vehicle page did not scroll, so pinning cannot be seen.
+    Should Be True    ${gap}[0] == 0    The vehicle tabs are not pinned at the top of the scrolling area (${gap}[0] px below it).
+    Should Be True    abs(${gap}[1]) <= 1    Jump to is not directly under the tabs (${gap}[1] px).
+

@@ -36,6 +36,11 @@ ${GLADM_SEED_DIR}       %{GLADM_SEED_DIR=%{HOME=.}/gladm/seed}
 ${LOCAL_USER}           demo.all
 ${LOCAL_ACCOUNTS_FILE}  ${GLADM_SEED_DIR}/demo/.secrets/accounts.txt
 ${LOCAL_PASSWORD_SOURCE}    env
+# Parallel runs (scripts/run_parallel.sh) give each slot its own copies of the demo accounts on the local stack:
+# slot 1 signs in as demo.all.w1, demo.tester.w1..., so Test as, notices and other per-user state in one run never
+# reach another. Every local sign-in adds this suffix (scripts/add_local_worker_accounts.py makes the copies).
+# Empty: the demo accounts themselves.
+${LOCAL_ACCOUNT_SUFFIX}    ${EMPTY}
 ${E2E_DESKTOP_WIDTH}    1440
 ${E2E_DESKTOP_HEIGHT}   900
 ${E2E_MOCK_USER}        mock.user

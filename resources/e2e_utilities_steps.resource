@@ -295,13 +295,19 @@ Local Ut Request Ids
     RETURN    ${ids}
 
 Delete Local Ut Requests Of This Test
-    [Documentation]    Local: deletes the Utilities requests (drafts) this test added (DELETE /utilities-support-requests/{id}).
+    [Documentation]    Local: deletes the Utilities requests this test added (DELETE /utilities-support-requests/{id}).
+    ...                Only a Draft can be deleted: a sent one is taken back to Draft first (POST .../actions/take-back).
     ${before}=    Get Variable Value    ${E2E_UT_REQUESTS_BEFORE}    ${NONE}
     IF    $before is None    RETURN
     ${now}=    Local Ut Request Ids
     FOR    ${id}    IN    @{now}
         IF    $id in $before    CONTINUE
         ${d}=    Api Call    DELETE    /utilities-support-requests/${id}
+        IF    ${d}[status] == 409
+            ${back}=    Create Dictionary    reason=E2E test cleanup: the test's request is deleted
+            Api Call    POST    /utilities-support-requests/${id}/actions/take-back    ${back}
+            ${d}=    Api Call    DELETE    /utilities-support-requests/${id}
+        END
         IF    200 <= ${d}[status] < 300
             Log    Deleted Utilities request ${id} made by this test.
         ELSE

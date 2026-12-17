@@ -92,7 +92,9 @@ Prepare Local Test Data
     ...                On any other target it prepares nothing: live has its own real data, and the tests' own checks
     ...                report anything missing. (Test scenarios and practice units are developer-stack tools, so this
     ...                never creates them on live, whatever ALLOW_WRITES says.) Needs a signed-in GLADM page.
-    [Arguments]    @{scenarios}    ${practice_unit}=${False}    ${logstat}=${False}
+    ...                logstat_history=${True}: 1st DSB GDC also gets a few days of LOGSTATs and a water target (Ensure
+    ...                Local Logstat History), for Supply's run-out estimates and red lines.
+    [Arguments]    @{scenarios}    ${practice_unit}=${False}    ${logstat}=${False}    ${logstat_history}=${False}
     ${is_local}=    Is Local Mode
     IF    not ${is_local}
         Log    Test data: using the site's own data on TARGET:${TARGET}; nothing prepared.
@@ -106,4 +108,7 @@ Prepare Local Test Data
     END
     IF    ${logstat}
         Ensure Local Logstat    ${LOCAL_LOGSTAT_UNIT_ID}    ${LOCAL_LOGSTAT_ITEM}
+    END
+    IF    ${logstat_history}
+        Ensure Local Logstat History    ${LOCAL_LOGSTAT_UNIT_ID}
     END

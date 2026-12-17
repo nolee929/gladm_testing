@@ -208,6 +208,36 @@ Plan Moves Select All Shown Discards With Maker Info Reuses Ready Plan Adds Move
     ${fix_href}=    Get Role Element Attribute    link    /^Add a licensed driver for /    href    within=${unplanned}
     Should Match Regexp    ${fix_href}    /protected/records/licences$
 
+Plan Moves Recent Plans Says No Trips Planned For A Plan That Made No Trips
+    [Documentation]    plan-moves.spec.ts (dev fb #23, Dec 2026): a plan that made no trips says No trips planned on
+    ...                Recent plans, not Ready to accept. Mock 6004 is the move no driver may carry; a re-plan with -0003
+    ...                makes a plan with one trip (and reads the list again: the mocks send no live "plan is done").
+    [Tags]             mock_only    spec:plan-moves    wp-17
+    Require Mock Mode    Runs the planner (the MIP solver, which the local stack lacks) and saves plans (writes) for the mock's TMR 6004.
+    Open E2E Desktop Browser    reduced_motion=${True}    navigate_to=protected/plans/new?requests=6004
+    Click Role Element    button    Plan    exact=${True}
+    Verify Role Element Visible    heading    Your plan    level=1    timeout=25
+    Verify Element Contains Text    main    (?m)^No trips could be planned\.    is_regex=${True}
+    ${id}=    Execute Javascript    return location.pathname.split('/').pop();
+
+    Click Role Element    link    Change and re-plan
+    Verify Role Element Visible    heading    Plan moves    level=1
+    Fill Role Element    combobox    Add a move    -0003
+    Click Role Element    option    /-0003/
+    Click Role Element    button    Plan    exact=${True}
+    Verify Role Element Visible    heading    Your plan    level=1    timeout=25
+    Wait Until Keyword Succeeds    25s    500ms    Css Count Should Be    [data-slot="plan-trip"]    1
+
+    Click Role Element    link    Recent plans    index=0
+    ${recent}=    Wait For Role Element    list    Recent plans
+    ${row}=    Execute Javascript
+    ...    return [...arguments[0].querySelectorAll('li')].find((li) => [...li.querySelectorAll('a')].some((a) => a.textContent.trim() === arguments[1])) || null;
+    ...    ARGUMENTS    ${recent}    Plan ${id}
+    Should Not Be Equal    ${row}    ${None}    Recent plans has no row for Plan ${id}.
+    Element Should Contain    ${row}    No trips planned
+    Element Should Not Contain    ${row}    Ready to accept
+    Run Accessibility Audit
+
 # ==============================================================================
 # mission-flow.spec.ts (Mock-only: end-to-end 1-truck mission from TMR 6003)
 # ==============================================================================
@@ -538,6 +568,27 @@ Distance Pick On Map Does Not Move Or Remake The Map
     [Documentation]    #779.
     [Tags]    wp-03    -e2e_critical    spec:distance-threat-tabs
     Check Pick On Map Keeps The Map
+
+Distance New Route Clears From And To And Keeps The Map View At 1440
+    [Documentation]    distance-threat-tabs.spec.ts (#1446, Dec 2026): after a trip, New route empties From, To and the
+    ...                answer and leaves the map where the user put it; Run and New route are wholly in view. Read-only (the
+    ...                trip is only answered). Live and local: skip when the route planner gives the linked trip no answer.
+    [Tags]    wp-17    spec:distance-threat-tabs
+    Check Distance New Route Keeps The Map    1440    900
+
+Distance New Route Clears From And To And Keeps The Map View At 768
+    [Documentation]    distance-threat-tabs.spec.ts (#1446, Dec 2026): after a trip, New route empties From, To and the
+    ...                answer and leaves the map where the user put it; Run and New route are wholly in view. Read-only (the
+    ...                trip is only answered). Live and local: skip when the route planner gives the linked trip no answer.
+    [Tags]    wp-17    spec:distance-threat-tabs
+    Check Distance New Route Keeps The Map    768    1024
+
+Distance New Route Clears From And To And Keeps The Map View At 390
+    [Documentation]    distance-threat-tabs.spec.ts (#1446, Dec 2026): after a trip, New route empties From, To and the
+    ...                answer and leaves the map where the user put it; Run and New route are wholly in view. Read-only (the
+    ...                trip is only answered). Live and local: skip when the route planner gives the linked trip no answer.
+    [Tags]    wp-17    spec:distance-threat-tabs
+    Check Distance New Route Keeps The Map    390    844
 
 Distance Places Reorder By Dragging Their Letter Or With The Arrow Keys And Rows Ring Their Pins
     [Documentation]    #782 #792.
@@ -1699,6 +1750,50 @@ Map View
     ...    return {maps: maps.length, lng: map ? map.getCenter().lng : 0, lat: map ? map.getCenter().lat : 0, zoom: map ? map.getZoom() : 0};
     RETURN    ${view}
 
+Check Distance New Route Keeps The Map
+    [Arguments]    ${width}    ${height}
+    ${phone}=    Evaluate    int($width) < 768
+    Open E2E Desktop Browser    width=${width}    height=${height}    touch=${phone}
+    Add CDP Init Script    window.__gladmMaps = [];
+    Goto E2E App    ${LINKED_TRIP}
+    Skip If Live Page Denied    the route planner
+    Linked Trip Should Be Answered    attached=${True}
+    Sleep    0.8s
+    ${new_route}=    Wait For Role Element    button    New route    exact=${True}
+    Element Should Be Wholly In View    ${new_route}
+    ${run}=    Wait For Role Element    button    Run    exact=${True}
+    Element Should Be Wholly In View    ${run}
+    ${before}=    Map View
+    Should Be True    ${before}[maps] > 0    The page made no map it could follow (window.__gladmMaps stayed empty).
+    Click Element    ${new_route}
+    FOR    ${box}    IN    From    To
+        ${field}=    Wait For Role Element    combobox    ${box}    exact=${True}
+        Field Value Should Be    ${field}    ${EMPTY}    timeout=10s
+    END
+    Wait Until Keyword Succeeds    10s    250ms    No Role Element    radio    /Ground/
+    Wait Until Keyword Succeeds    10s    250ms    No Role Element    button    New route
+    ${url}=    Get Location
+    Should Not Match Regexp    ${url}    [?&](from|to)=    New route left From or To in the address: ${url}
+    Sleep    0.8s
+    ${after}=    Map View
+    Should Be True    abs(${after}[zoom] - ${before}[zoom]) < 0.0005    The zoom moved from ${before}[zoom] to ${after}[zoom].
+    Should Be True    abs(${after}[lng] - ${before}[lng]) < 0.000005    The map moved (longitude).
+    Should Be True    abs(${after}[lat] - ${before}[lat]) < 0.000005    The map moved (latitude).
+
+No Role Element
+    [Arguments]    ${role}    ${name}
+    ${n}=    Count Role Elements    ${role}    ${name}    exact=${{ not $name.startswith('/') }}
+    Should Be Equal As Integers    ${n}    0    ${n} ${role} "${name}" still shown.
+
+Element Should Be Wholly In View
+    [Documentation]    toBeInViewport({ratio: 1}): the element's box is inside the window.
+    [Arguments]    ${element}
+    ${inside}=    Execute Javascript
+    ...    const b = arguments[0].getBoundingClientRect();
+    ...    return b.width > 0 && b.height > 0 && b.left >= 0 && b.top >= 0 && b.right <= window.innerWidth && b.bottom <= window.innerHeight;
+    ...    ARGUMENTS    ${element}
+    Should Be True    ${inside}    "${element.text}" is not wholly in view.
+
 Check Pick On Map Keeps The Map
     Open E2E Desktop Browser
     Add CDP Init Script    window.__gladmMaps = [];
@@ -2001,9 +2096,9 @@ Check Flight Schedule App Off
     Wait Until Element Is Visible    css:[data-slot=apps-page]    timeout=45s
     Wait Until Element Is Visible    css:[data-slot=app-tile][data-app=fops]    timeout=15s
     Page Should Not Contain Element    css:[data-slot=app-tile][data-app=flightforge]
-    # The page itself: the shell's "not available" page, nothing of the flight schedule.
+    # The page itself: the shell's "isn't on this site" page (Choose apps, 11 Dec 2026), nothing of the flight schedule.
     Goto E2E App    protected/flight-schedule
-    Verify Role Element Visible    heading    /not available/    level=1    timeout=45
+    App Off Heading Should Show    Flight schedule
     Page Should Not Contain Element    css:[data-slot=ff-frame]
 
 # ------------------------------------------------------------------------------
@@ -2034,6 +2129,7 @@ Create Mock Mission From TMR 6003
     FOR    ${i}    IN RANGE    4
         ${create}=    Count Role Elements    button    Create mission    within=main
         IF    ${create} > 0    BREAK
+        Fill Empty Mission Contact Fields
         ${hours}=    Count Role Elements    spinbutton    /Takes \\(hours\\)/    within=main
         IF    ${hours} > 0
             ${value}=    Get Role Element Attribute    spinbutton    /Takes \\(hours\\)/    value    within=main

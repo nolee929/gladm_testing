@@ -39,6 +39,46 @@ Command Palette Opens With Advertised Shortcut Focuses Combobox And Closes On Es
     Verify Role Element Hidden    dialog    Search
     Verify Role Element Focused    button    Search and create    within=header, [role="banner"]
 
+Command Palette A New Search Highlights Its First Row Even One That Arrives Later
+    [Documentation]    palette.spec.ts (Dec 2026): a new search highlights its first row and keeps following it: the
+    ...                unit row that arrives later and ranks first ("1st DSB", above the glossary's DSB) takes the highlight.
+    ...                Read-only on every target (the unit is a search result; local and live have a 1st DSB unit).
+    [Tags]             spec:palette    wp-17
+    Open E2E Desktop Browser    navigate_to=protected/today
+    Open Command Palette With Shortcut
+    Press Keys    None    tmr
+    Wait Until Keyword Succeeds    15s    250ms    First Palette Option Should Start With    Start a TMR
+    Press Keys    None    END
+    Press Keys    None    CTRL+a
+    Press Keys    None    BACKSPACE
+    # Local: the palette's unit search covers demo.all's own unit tree (1st DSB GDC and its platoons; the battalion,
+    # short-named "1-DSB", is above it), so local types its own company's name, which also ranks above the glossary.
+    ${query}    ${first}=    Set Variable If    $TARGET == 'local'
+    ...    ${{ ['1st dsb gdc', '1st DSB GDC'] }}    ${{ ['1st dsb', '1st DSB'] }}
+    Press Keys    None    ${query}
+    Verify Role Element Visible    group    Units    exact=${True}    within=[role="dialog"]    timeout=20
+    Wait Until Keyword Succeeds    20s    250ms    First Palette Option Should Start With    ${first}
+    Wait Until Keyword Succeeds    5s    250ms    First Palette Option Should Be Highlighted
+
+Command Palette A New Search Starts At The Top Of The List
+    [Documentation]    palette.spec.ts (Dec 2026): the list scrolled down goes back to the top when the search changes,
+    ...                even when the first row stays the same ("req" and "requ" both start with Request chow and water).
+    [Tags]             spec:palette    wp-17
+    Open E2E Desktop Browser    navigate_to=protected/today
+    Open Command Palette With Shortcut
+    Press Keys    None    req
+    Wait Until Keyword Succeeds    15s    250ms    First Palette Option Should Start With    Request chow and water
+    Execute Javascript    const l = document.querySelector('[role=dialog] [role=listbox]'); l.scrollTop = l.scrollHeight;
+    ${top}=    Execute Javascript    return document.querySelector('[role=dialog] [role=listbox]').scrollTop;
+    Should Be True    ${top} > 0    The palette's list did not scroll (too short for this test).
+    Press Keys    None    u
+    Wait Until Keyword Succeeds    5s    250ms    Element Attribute Value Should Be    css:[role=dialog] [role=combobox]    value    requ
+    Wait Until Keyword Succeeds    15s    250ms    First Palette Option Should Start With    Request chow and water
+    ${long}=    Execute Javascript    const l = document.querySelector('[role=dialog] [role=listbox]'); return l.scrollHeight > l.clientHeight;
+    Should Be True    ${long}    The list for "requ" is too short to scroll, so a list left scrolled down would not show.
+    Wait Until Keyword Succeeds    5s    250ms    First Palette Option Should Be Highlighted
+    Wait Until Keyword Succeeds    5s    250ms    Palette List Should Be At The Top
+
 Command Palette Ranks Trip Tickets Availability Rollup Start TMR And Records Recent Picks
     [Documentation]    Port of palette.spec.ts (desktop): checks ranking for 'trip', 'availability rollup',
     ...                'tmr', and verifies Recent picks group appears after selecting Trip tickets.
@@ -157,6 +197,35 @@ Whats New Popup Shows Highlights Once Filters Full Page And Opens After App Upda
 Whats New Popup Shows Highlights Once Filters Full Page And Opens After App Update At 390x844
     [Tags]             spec:whats-new
     Check Whats New Popup Shows Highlights Once Filters Full Page And Opens After App Update    390    844
+
+Whats New Waits While The User Is Working And Opens Once They Pause
+    [Documentation]    whats-new.spec.ts (HSI sweep, 11 Dec 2026): the pop-up used to open about 2 s into the first page,
+    ...                take focus and catch the user's next click. Now it waits until the user pauses (4 s without a key,
+    ...                press, scroll or touch): a key every 700 ms for over 8 s keeps it shut, then it opens with Got it
+    ...                focused. Mock: the mock user has seen nothing. Local and live: this browser's What's new memory for
+    ...                the signed-in user (the runs switch the pop-up off) is cleared and the page loaded again. Got it is
+    ...                remembered in this browser only.
+    [Tags]             spec:whats-new    wp-17
+    ${is_mock}=    Is Mock Mode
+    IF    ${is_mock}
+        Open E2E Desktop Browser    whats_new_seen=${NONE}    navigate_to=protected/today
+    ELSE
+        Open E2E Desktop Browser    navigate_to=protected/today
+        Execute Javascript
+        ...    Object.keys(localStorage).filter((k) => k.startsWith('gladm.whatsNew.')).forEach((k) => localStorage.removeItem(k));
+        Reload Page
+        Wait For App Shell
+    END
+    FOR    ${i}    IN RANGE    12
+        Press Keys    None    SHIFT
+        Sleep    0.7s
+        ${open}=    Count Role Elements    dialog    What's new in GLADM
+        Should Be Equal As Integers    ${open}    0    What's new opened while keys were still being pressed (${i}).
+    END
+    Verify Role Element Visible    dialog    What's new in GLADM    timeout=15
+    Verify Role Element Focused    button    Got it    within=[role="dialog"]
+    Click Role Element    button    Got it    within=[role="dialog"]
+    Verify Role Element Hidden    dialog    What's new in GLADM
 
 # ==============================================================================
 # banner-center.spec.ts (Dual-mode)
@@ -547,3 +616,18 @@ Check Live Teaching Empty States
         Close E2E Browser
     END
     Skip If    ${checked} == 0    Neither Equipment notices nor the watch log is empty (or open) for the live account, so there is no teaching empty state to check.
+
+First Palette Option Should Start With
+    [Documentation]    The palette's first option's accessible name (its aria-label, else its text) starts with ${text}.
+    [Arguments]    ${text}
+    ${name}=    Execute Javascript
+    ...    const o = document.querySelector('[role=dialog] [role=option]');
+    ...    return o ? (o.getAttribute('aria-label') || o.innerText || '').replace(/\\s+/g, ' ').trim() : '';
+    Should Start With    ${name}    ${text}
+
+First Palette Option Should Be Highlighted
+    Element Attribute Value Should Be    css:[role=dialog] [role=option]    aria-selected    true
+
+Palette List Should Be At The Top
+    ${top}=    Execute Javascript    return document.querySelector('[role=dialog] [role=listbox]').scrollTop;
+    Should Be Equal As Numbers    ${top}    0    The list stayed scrolled down (${top}px) after the search changed.

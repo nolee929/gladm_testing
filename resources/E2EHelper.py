@@ -610,9 +610,30 @@ class E2EHelper:
     # CDP init scripts & emulation
     # ------------------------------------------------------------------
 
+    @property
+    def _chromium(self) -> bool:
+        """Chrome or Edge (CDP); False for Firefox, which gets the WebDriver BiDi equivalents (WP-18 step 10)."""
+        name = str((self._driver.capabilities or {}).get("browserName", "")).lower()
+        return name in ("chrome", "chromium", "msedge", "microsoftedge", "edge", "headless chrome")
+
+    def _not_in_this_browser(self, what: str) -> None:
+        name = (self._driver.capabilities or {}).get("browserName", "this browser")
+        logger.warn(f"{what} needs Chrome DevTools: not done in {name}.")
+
+    def _need_cdp(self, what: str) -> None:
+        if not self._chromium:
+            name = (self._driver.capabilities or {}).get("browserName", "this browser")
+            raise AssertionError(f"{what} needs Chrome DevTools (Chrome or Edge); {name} cannot do it.")
+
     @keyword("Add CDP Init Script")
     def add_cdp_init_script(self, script: str) -> str:
-        """Registers a JS snippet to run before every new document load (like Playwright addInitScript)."""
+        """Registers a JS snippet to run before every new document load (like Playwright addInitScript). In Firefox
+        a WebDriver BiDi preload script (the browser must be opened with BiDi on); it fails rather than skip, since
+        some of these scripts are safety nets (Block App Writes)."""
+        if not self._chromium:
+            script_id = self._driver.script._add_preload_script(f"() => {{\n{script}\n}}")
+            self._init_script_ids.append(f"bidi:{script_id}")
+            return str(script_id)
         result = self._driver.execute_cdp_cmd(
             "Page.addScriptToEvaluateOnNewDocument", {"source": script}
         )
@@ -626,6 +647,9 @@ class E2EHelper:
         """Removes all previously registered CDP init scripts on the active browser."""
         for script_id in list(self._init_script_ids):
             try:
+                if script_id.startswith("bidi:"):
+                    self._driver.script._remove_preload_script(script_id[5:])
+                    continue
                 self._driver.execute_cdp_cmd(
                     "Page.removeScriptToEvaluateOnNewDocument", {"identifier": script_id}
                 )
@@ -657,10 +681,12 @@ class E2EHelper:
     @keyword("Execute CDP Command")
     def execute_cdp_command(self, method: str, params: dict | None = None) -> Any:
         """Sends one Chrome DevTools command (e.g. Emulation.setCPUThrottlingRate) and returns its result."""
+        self._need_cdp(f"Execute CDP Command {method}")
         return self._driver.execute_cdp_cmd(method, dict(params or {}))
 
     def _mouse_event(self, kind: str, x: float, y: float, pressed: bool) -> None:
         params: dict[str, Any] = {"type": kind, "x": float(x), "y": float(y), "buttons": 1 if pressed else 0}
+        self._need_cdp("A mouse event at a point")
         if kind in ("mousePressed", "mouseReleased"):
             params.update(button="left", clickCount=1)
         elif pressed:
@@ -698,6 +724,7 @@ class E2EHelper:
     @keyword("Navigate With Referrer")
     def navigate_with_referrer(self, url: str, referrer: str) -> None:
         """Opens url as if from a link on referrer's page (CDP Page.navigate), so document.referrer is that page."""
+        self._need_cdp("Navigate With Referrer")
         self._driver.execute_cdp_cmd("Page.navigate", {"url": url, "referrer": referrer})
         self.wait_for_loader_dismissed(timeout=40.0)
 
@@ -769,6 +796,15 @@ class E2EHelper:
         """Sets exact CSS viewport dimensions via Chrome CDP Emulation.setDeviceMetricsOverride."""
         w = int(width)
         h = int(height)
+        if not self._chromium:
+            # Firefox: the BiDi viewport (exact CSS size), else the window.
+            try:
+                self._driver.browsing_context.set_viewport(
+                    context=self._driver.current_window_handle, viewport={"width": w, "height": h})
+            except Exception as error:  # noqa: BLE001
+                logger.info(f"BiDi viewport not set ({error}); sizing the window instead.")
+                self._driver.set_window_size(w, h)
+            return
         try:
             self._driver.execute_cdp_cmd(
                 "Emulation.setDeviceMetricsOverride",
@@ -779,6 +815,10 @@ class E2EHelper:
 
     @keyword("Set Touch Viewport")
     def set_touch_viewport(self, width: int, height: int, mobile: bool = True) -> None:
+        if not self._chromium:
+            self._not_in_this_browser("Touch emulation")
+            self.set_viewport_size(width, height)
+            return
         self._driver.execute_cdp_cmd("Emulation.setDeviceMetricsOverride", {
             "width": width, "height": height, "deviceScaleFactor": 1, "mobile": mobile
         })
@@ -786,7 +826,11 @@ class E2EHelper:
 
     @keyword("Set Browser Timezone")
     def set_browser_timezone(self, timezone_id: str) -> None:
-        """Overrides the browser's IANA timezone via Chrome CDP (e.g. America/Los_Angeles)."""
+        """Overrides the browser's IANA timezone via Chrome CDP (e.g. America/Los_Angeles); BiDi in Firefox."""
+        if not self._chromium:
+            self._driver.emulation.set_timezone_override(
+                timezone=timezone_id, contexts=[self._driver.current_window_handle])
+            return
         self._driver.execute_cdp_cmd(
             "Emulation.setTimezoneOverride", {"timezoneId": timezone_id}
         )
@@ -795,6 +839,9 @@ class E2EHelper:
     def set_reduced_motion(self, reduce: bool = True) -> None:
         """Emulates prefers-reduced-motion media feature via Chrome CDP."""
         val = "reduce" if reduce else "no-preference"
+        if not self._chromium:
+            self._not_in_this_browser("prefers-reduced-motion emulation")
+            return
         self._driver.execute_cdp_cmd(
             "Emulation.setEmulatedMedia",
             {"features": [{"name": "prefers-reduced-motion", "value": val}]},
@@ -803,6 +850,9 @@ class E2EHelper:
     @keyword("Set Browser Geolocation")
     def set_browser_geolocation(self, latitude: float, longitude: float, accuracy: float = 50.0) -> None:
         """Grants geolocation permission and overrides browser coordinates via Chrome CDP."""
+        if not self._chromium:
+            self._not_in_this_browser("Geolocation override")
+            return
         try:
             self._driver.execute_cdp_cmd(
                 "Browser.grantPermissions",

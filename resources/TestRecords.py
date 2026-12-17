@@ -105,7 +105,8 @@ class TestRecords:
             step = {"action": "RECALL", "toStatusId": 0, "toStatusName": "Draft"}
         if step is None:
             return {"status": 200, "json": workflow}
-        reply = self._take_step(rid, step)
+        # Recall asks for a reason (the request flow keeps it in the history); without one it is a 400.
+        reply = self._take_step(rid, step, {"reason": _REASON})
         logger.info(f"Test cleanup: took request {rid} back to Draft ({step.get('action')}: {reply['status']}).")
         return self._call("GET", f"/transportation-requests/{rid}/workflow")
 
@@ -145,8 +146,23 @@ class TestRecords:
         if rules["status"] == 200 and isinstance(rules["json"], dict) and rules["json"].get("canDelete") is False:
             if self._cancel(rid, rules["json"]):
                 return "canceled"
+            if self._override_to_canceled(rid):
+                return "canceled"
             raise AssertionError(f"the server will not delete it now ({rules['json'].get('deleteRefusal') or 'not a Draft'}) and offers no Cancel")
         return self._call("DELETE", f"/transportation-requests/{rid}?reason={quote(_REASON)}")
+
+    def _override_to_canceled(self, rid: int) -> bool:
+        """A closed request nobody deletes (a published GTO: owner decision 10 Nov 2026): System Support's Override
+        status (the Admin > Override Status page's PUT, statusOverride with a reason) marks it Canceled. False when
+        the login may not, or the request is already Canceled."""
+        now = self._call("GET", f"/transportation-requests/{rid}")
+        if now["status"] != 200 or not isinstance(now["json"], dict):
+            return False
+        if (now["json"].get("status") or {}).get("id") == 90:
+            return True
+        body = {**now["json"], "status": {"id": 90, "name": "Canceled"}, "statusOverride": True, "reason": _REASON}
+        reply = self._call("PUT", f"/transportation-requests/{rid}", body)
+        return 200 <= reply["status"] < 300
 
     @keyword("Delete Created Records")
     def delete_created_records(self):
@@ -155,11 +171,16 @@ class TestRecords:
         if not records:
             return
         try:
-            self._driver()
+            driver = self._driver()
         except Exception as error:  # no browser: nothing can be deleted
             for kind, ref, address in records:
                 logger.warn(f"Test cleanup: {kind} {ref} was not deleted (no browser: {error}). Remove it by hand: {address}")
             return
+        # The test is over: its page's own write block (Block App Writes) must not stop the cleanup of its records.
+        try:
+            driver.execute_script("window.__gladmE2EBlockWrites = null;")
+        except Exception:
+            pass
         for kind, ref, address in records:
             try:
                 rid = self._numeric_id(kind, ref, address)
@@ -173,6 +194,12 @@ class TestRecords:
                     reply = outcome
                 else:
                     reply = self._call("DELETE", f"/missions/{rid}?reason={quote(_REASON)}")
+                    if reply["status"] in (400, 409):
+                        # Past approval only a Canceled mission deletes: System Support overrides it to Canceled first.
+                        moved = self._call("POST", f"/missions/{rid}/status-override",
+                                           {"statusId": 90, "reason": _REASON})
+                        if moved["status"] == 200:
+                            reply = self._call("DELETE", f"/missions/{rid}?reason={quote(_REASON)}")
                 if reply["status"] in (404, 410):
                     logger.info(f"Test cleanup: {kind} {ref} was already deleted.")
                     continue

@@ -176,6 +176,9 @@ def _new_password() -> str:
              secrets.choice("23456789"), secrets.choice(special)]
     chars += [secrets.choice(alphabet + special) for _ in range(20)]
     secrets.SystemRandom().shuffle(chars)
+    # A leading "-" makes kcadm read the password as an option ("Expected parameter for option '--new-password'").
+    while chars[0] == "-":
+        secrets.SystemRandom().shuffle(chars)
     return "".join(chars)
 
 

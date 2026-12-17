@@ -75,3 +75,42 @@ Step 52 To 53: Compare Models Side By Side And Choose Columns On Models
     ...                and the side-by-side Compare models page (/protected/records/catalog/models/compare).
     [Tags]    J03    J87    catalog    models    compare    columns    requires_login
     Verify Models Columns Picker And Compare View
+
+Step 2: The Equipment List Links To Compare Models
+    [Documentation]    J03 Step 2 and J87 (4 Dec, feedback #1290): the Equipment list has a Compare models link beside
+    ...                Removed equipment and Add vehicle; it opens Equipment › Catalog › Models. Read only.
+    [Tags]    J03    J87    wp-17    equipment    compare    requires_login
+    Navigate To Equipment List
+    Wait Until Element Is Visible    ${COMPARE_MODELS_LINK}    timeout=15s
+    Click Element                    ${COMPARE_MODELS_LINK}
+    Wait Until Element Is Visible    ${MODELS_HEADING}    timeout=20s
+    Location Should Contain          /protected/records/catalog/models
+
+Step 4: The Six Vehicle Tabs Sit On One Row And Stay Pinned While Scrolling
+    [Documentation]    J03 Step 4 and J87 (4 Dec, feedback #1182): at 1440 wide the six vehicle tabs sit on one row with no
+    ...                Vehicle record picker; scrolled to the bottom, the row stays at the top with Overview's Jump to
+    ...                bar right under it, and History opens from the pinned row. Read only.
+    [Tags]    J03    J87    wp-17    equipment    profile    requires_login
+    Set Window Size                  1440    900
+    Navigate To Equipment List
+    Open First Vehicle From Equipment List
+    Verify Vehicle Tabs On One Row
+    Verify Vehicle Tabs Stay Pinned With Jump To Under Them
+    Click Element                    ${VEHICLE_TAB_HISTORY}
+    Location Should Contain          tab=history
+
+Step 52: Models Says Where To Tick Before Anything Is Ticked
+    [Documentation]    J03 Step 52 (4 Dec, feedback #1290): before anything is ticked, a line above Models says "tick two
+    ...                to four in the Compare column (the first column), then press Compare.", with a Compare button
+    ...                that stays off until two are ticked; the first tick replaces the line with the bar of ticked
+    ...                models. Ticks are kept only in the page, so nothing is saved.
+    [Tags]    J03    wp-17    catalog    models    compare    requires_login
+    Set Window Size                  1440    900
+    Navigate To Models Catalog
+    Wait Until Element Is Visible    ${COMPARE_HINT}    timeout=20s
+    Element Should Contain           ${COMPARE_HINT}    the Compare column (the first column)
+    Element Should Be Disabled       ${COMPARE_HINT_BUTTON}
+    Wait Until Element Is Visible    ${MODELS_FIRST_COMPARE_BOX}    timeout=20s
+    Click Element                    ${MODELS_FIRST_COMPARE_BOX}
+    Wait Until Page Does Not Contain Element    ${COMPARE_HINT}    timeout=10s
+    Wait Until Page Contains         Tick one more model to compare.

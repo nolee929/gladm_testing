@@ -96,3 +96,20 @@ Step 24: Review Readiness And Save TMR Draft
     Page Should Contain              Nothing left to fix. It is ready to submit.
     Save TMR As Draft On Review Step
     Remember Created Record From Link    request    ${WIZARD_VIEW_REQUEST_LINK}
+
+Step 7: Past Due Lists Only Your Unit And The Units Below It
+    [Documentation]    J20 Step 7 and J79 (2 Dec, feedback #1450): Past due lists the requests of your unit and the units
+    ...                below it that still wait for a decision, the same units the bins show (no longer every unit's
+    ...                Reviewed TMRs). Live may still run the older wording ("requests you can see"). Read only.
+    [Tags]    J20    J79    wp-17    requests    past_due    requires_login
+    Set Window Size                  1440    900
+    Navigate To Requests List
+    Wait Until Element Is Visible    xpath://main//button[normalize-space()='Past due']    timeout=20s
+    Click Element                    xpath://main//button[normalize-space()='Past due']
+    IF    $TARGET == 'live'
+        Wait Until Page Contains Element
+        ...    xpath://main//*[starts-with(normalize-space(), 'Past due: requests of your unit') or starts-with(normalize-space(), 'Past due: requests you can see')]    timeout=20s
+    ELSE
+        Wait Until Page Contains    Past due: requests of your unit and the units below it    timeout=20s
+    END
+    Navigate To Requests List

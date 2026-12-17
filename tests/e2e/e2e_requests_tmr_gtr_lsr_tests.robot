@@ -219,6 +219,8 @@ Requests J16 Submitted LSR Approves With Reason And Assigns To New TMR
         Click Role Element    button    Approve    within=main
         Verify Role Element Visible    alertdialog    /^Approve L/
         Fill Role Element    textbox    /^Why are you approving/    Parity J16: supplies on hand, team free    within=[role="alertdialog"]
+        # J16 walks the separate Assign to TMR step, so the approver answers "supply only" here.
+        Answer LSR Needs Transport
         Click Role Element    button    Approve    within=[role="alertdialog"]
         Verify Role Element Hidden    alertdialog
 
@@ -262,12 +264,8 @@ TMR Workflow Transitions Submitted Acknowledged Reviewed Declined And Back To Dr
     Click Role Element    button    Acknowledge    within=[role="alertdialog"]
     Verify Role Element Hidden    alertdialog
 
-    # Mark reviewed
-    Take TMR Step    /^Mark reviewed/
-    Verify Role Element Visible    alertdialog
-    Click Role Element    button    /^Mark reviewed/    within=[role="alertdialog"]
-    Verify Role Element Hidden    alertdialog
-    Verify Element Contains Text    main header [data-slot="status-pill"]    Reviewed
+    # Reviewed for Approval (the step was Mark reviewed until the 5 Dec 2026 request-flow labels)
+    Mark TMR Reviewed
 
     # Decline requires reason code & passes WCAG check
     Take TMR Step    /^Decline/
@@ -426,12 +424,8 @@ Decline Reason Dialog Passes Dark Theme Accessibility Audit
     Click Role Element    button    Acknowledge    within=[role="alertdialog"]
     Verify Role Element Hidden    alertdialog
 
-    # Mark reviewed
-    Take TMR Step    /^Mark reviewed/
-    Verify Role Element Visible    alertdialog
-    Click Role Element    button    /^Mark reviewed/    within=[role="alertdialog"]
-    Verify Role Element Hidden    alertdialog
-    Verify Element Contains Text    main header [data-slot="status-pill"]    Reviewed
+    # Reviewed for Approval (the step was Mark reviewed until the 5 Dec 2026 request-flow labels)
+    Mark TMR Reviewed
 
     # Decline requires reason code & passes WCAG check
     Take TMR Step    /^Decline/
@@ -531,6 +525,7 @@ Assigned LSR References The Newly Created TMR
     ${lsr}=    Open Submitted LSR For This Test
     Click Role Element    button    Approve    within=main
     Fill Role Element    textbox    /^Why are you approving/    Fixture approved for assignment    within=[role="alertdialog"]
+    Answer LSR Needs Transport
     Click Role Element    button    Approve    within=[role="alertdialog"]
     Verify Role Element Hidden    alertdialog
     Click Role Element    button    Assign to TMR    within=main
@@ -989,6 +984,18 @@ Open Submitted TMR For This Test
     END
     Verify Role Element Visible    heading    /^${REQUEST_NUMBER_RE}$/    level=1    within=main    timeout=30
     RETURN    ${id}
+
+Mark TMR Reviewed
+    [Documentation]    The supporting unit's review step: Reviewed for Approval (formerly Mark reviewed). It has no
+    ...                confirm of its own today; one is answered if it shows.
+    Take TMR Step    /^(Reviewed for Approval|Mark reviewed)/
+    ${asked}=    Run Keyword And Return Status    Verify Role Element Visible    alertdialog    timeout=3
+    IF    ${asked}
+        Click Role Element    button    /^(Reviewed for Approval|Mark reviewed|Review)/    within=[role="alertdialog"]
+        Verify Role Element Hidden    alertdialog
+    END
+    Wait Until Keyword Succeeds    10s    250ms
+    ...    Verify Element Contains Text    main header [data-slot="status-pill"]    Reviewed
 
 Take TMR Step
     [Documentation]    Clicks a workflow step button from Next steps or falls back to More actions menu.
@@ -2023,6 +2030,8 @@ Check Approved LSR To New TMR
     Click Role Element    button    Approve    exact=${True}    within=${next}
     ${approve}=    Wait For Role Element    alertdialog    Approve ${number}?    exact=${True}
     Fill Role Element    textbox    /^Why are you approving/    Stock on hand.    within=${approve}
+    # Supply only here: this walk puts it on a TMR later, from the TMR Inbox.
+    Answer LSR Needs Transport    [role="alertdialog"]
     Click Role Element    button    Approve    exact=${True}    within=${approve}
     Verify Role Element Hidden    alertdialog
     Verify Role Element Visible    button    Assign to TMR    exact=${True}    within=${next}

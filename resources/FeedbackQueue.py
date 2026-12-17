@@ -30,7 +30,10 @@ from robot.api.deco import keyword, library
 from robot.libraries.BuiltIn import BuiltIn
 
 _API = "/sgen-tcp-api"
-_KINDS = {"bug": "bug", "usability": "other"}
+_KINDS = {"bug": "bug", "usability": "other", "question": "question"}
+# The description's headings: a question asks what GLADM should do, so it reads as a question, not a defect.
+_HEADINGS = {"question": ("The question", "What the tests saw, and how to see it", "Possible answers")}
+_DEFECT = ("What went wrong", "How to recreate it", "Possible remedies")
 _MARK = "Found by the taf-gladm e2e tests"
 
 _FETCH = r"""
@@ -123,7 +126,9 @@ class FeedbackQueue:
                                   kind: str = "bug", screenshot: str | None = None, test: str | None = None):
         """Files one feedback draft on the local stack for a CONFIRMED app finding, with a screenshot of the open page.
 
-        ``kind`` is ``bug`` (GLADM does the wrong thing) or ``usability`` (it works as built but is hard to use).
+        ``kind`` is ``bug`` (GLADM does the wrong thing), ``usability`` (it works as built but is hard to use) or
+        ``question`` (the tests found GLADM's rules, docs or data disagreeing and need its owners to say which is
+        meant; ``perceived`` is then the question, ``steps`` what was seen, ``remedies`` the possible answers).
         Never use it for a failure caused by the test, its setup, timing or a local-stack gap. ``steps`` and
         ``remedies`` may hold several lines. Returns the draft's id; filing the same title again returns the first.
         """
@@ -148,10 +153,11 @@ class FeedbackQueue:
         parsed = urlparse(url)
         page = parsed.path + (f"?{parsed.query}" if parsed.query else "")
         width, height = self._driver().execute_script("return [innerWidth, innerHeight]")
+        said, seen, fixes = _HEADINGS.get(kind, _DEFECT)
         description = "\n\n".join([
-            f"**What went wrong**\n{perceived.strip()}",
-            f"**How to recreate it**\n{steps.strip()}",
-            f"**Possible remedies**\n{remedies.strip()}",
+            f"**{said}**\n{perceived.strip()}",
+            f"**{seen}**\n{steps.strip()}",
+            f"**{fixes}**\n{remedies.strip()}",
             f"_{_MARK}{f' (test: {test})' if test else ''}, at {width}x{height}._",
         ])[:10000]
         body = {

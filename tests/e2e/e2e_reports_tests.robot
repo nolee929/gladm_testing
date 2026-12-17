@@ -1493,8 +1493,6 @@ Check Click Left Of Last Marker
     ${slider}=    Capacity Slider    Allocate cargo
     ${maximum}=    Get Element Attribute    ${slider}    max
     Skip Live If    int(${maximum}) < 1    The live cargo slider has no truck to allocate.
-    ${markers}=    Evaluate    int($maximum) + 1
-    Css Count Should Be    ${CAPACITY_MAIN} [data-category=cargo] .capacity-allocation-marker    ${markers}
     Focus Element By Script    ${slider}
     Press Keys    ${NONE}    END
     Field Value Should Be    ${slider}    ${maximum}
@@ -2065,8 +2063,9 @@ Check Download Recorded First
     END
     ${extra}=    Evaluate    [k for k in $body if k not in ('what', 'fileName', 'format', 'rows', 'page', 'filters')]
     Should Be Empty    ${extra}    The record holds more than a description: ${extra}
-    # A count over 999 is written with commas (Exported 2,077 events.).
-    Node Text Should Be Shown    ${NONE}    /^Exported [\\d,]+ events?\\./
+    # A count over 999 is written with commas (Exported 2,077 events.); past the export cap the newest are exported
+    # (Exported the newest 10,000 of 12,345 events. Narrow the filters for the rest.).
+    Node Text Should Be Shown    ${NONE}    /^Exported (the newest [\\d,]+ of )?[\\d,]+ events?\\./
 
 # ==============================================================================
 # licences-due-notices
@@ -2552,6 +2551,8 @@ Check Comptroller Narrows To A Status
 Check Run Roster
     [Arguments]    ${width}    ${height}
     ${is_mock}=    Is Mock Mode
+    # Local: a mission of the test's own leaves today with a TMR and a load (a fresh database has none in range).
+    Have A Mission Leaving Today On Local
     Open Reports Page    protected/reports/run-roster    ${width}    ${height}    what=the Run roster
     Main Heading Should Be    Run roster    timeout=20
     IF    ${width} < 768

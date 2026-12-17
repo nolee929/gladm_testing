@@ -43,10 +43,12 @@ Open Supply Page
     ...                page.clock.install) and goes to ${path} (none: stays on about:blank). Mock roles, seeds and the
     ...                clock are left out on live. ${scripts} run before every page in both modes (client-side stubs
     ...                only). Live: skips when GLADM refuses the page. as_role_login: on the local stack, sign in as the
-    ...                demo login of ${roles} (Local Login For Roles), as the mock's role seed does.
+    ...                demo login of ${roles} (Local Login For Roles), as the mock's role seed does. logstat_data: on
+    ...                the local stack, prepare the unit's LOGSTAT history first (default: when ${path} is a LOGSTAT page).
     [Arguments]    ${path}    ${width}=1440    ${height}=900    ${extra_roles}=${NONE}    ${roles}=${NONE}
     ...    ${seeds}=${NONE}    ${what}=this page    ${touch}=${NONE}    ${theme}=${NONE}    ${timezone}=${NONE}
     ...    ${scripts}=${NONE}    ${clock}=${NONE}    ${clock_runs}=${False}    ${as_role_login}=${False}
+    ...    ${logstat_data}=${NONE}
     ${is_mock}=    Is Mock Mode
     ${local_user}=    Set Variable    ${NONE}
     IF    ${as_role_login} and $TARGET == 'local'
@@ -62,6 +64,15 @@ Open Supply Page
     Open E2E Desktop Browser    width=${width}    height=${height}    touch=${touch}    roles=${roles}
     ...    extra_roles=${extra_roles}    theme=${theme}    timezone_id=${timezone}    runtime_monitors=${True}
     ...    local_user=${local_user}
+    # Local: a LOGSTAT page (or logstat_data=${True}) gets 1st DSB GDC's LOGSTAT history and water target first, before
+    # the write blocker below is on (a fresh database has no LOGSTAT at all, so the pages would show nothing).
+    IF    $logstat_data is None
+        ${logstat_data}=    Evaluate    $path is not None and 'logstat' in $path
+    END
+    IF    ${logstat_data} and $TARGET == 'local'
+        Goto E2E App    protected/apps
+        Prepare Local Test Data    logstat_history=${True}
+    END
     Live Should Not Write    ${SUPPLY_WRITES}
     IF    ${is_mock} and $seeds is not None    Add CDP Init Script    ${seeds}
     IF    ${is_mock} and $clock is not None
@@ -230,7 +241,7 @@ Open Naval Page
         ${away}=    Evaluate    '/protected/naval' not in $url
         Skip If    ${away}    The live account is sent away from ${path} (no MEU/ARG naval role).
     END
-=======
+
 Logstat Has No Usage
     [Documentation]    True on live or local when LOGSTAT's window note says no item has two counts in the window (so no daily
     ...                use, days of supply, run-out estimate or burn-down can be drawn); always False on the mock.

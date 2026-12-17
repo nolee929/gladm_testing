@@ -202,6 +202,33 @@ Every Vehicle Tab Shows Without Scrolling The Tab Row At 1440
     [Tags]    spec:records-equipment-graduate
     Check Vehicle Tabs Fit
 
+A Phone Picks The Vehicle View From The Vehicle Record Select At 390
+    [Documentation]    records-equipment-graduate.spec.ts (#1182, 4 Dec): a phone picks the view from a "Vehicle record"
+    ...                select with the same six views instead of the tab row; History from it opens tab=history.
+    [Tags]    spec:records-equipment-graduate    wp-17
+    Check Vehicle View Picker On A Phone
+
+The Vehicle Tabs Stay Pinned Above Jump To While Scrolling At 1440
+    [Documentation]    records-equipment-graduate.spec.ts (feedback #1182, 3 Dec): the tabs (or the picker) stay pinned at
+    ...                the top of the scrolling area with Overview's Jump to bar directly beneath; Jump to › Profile lands
+    ...                the section's title under both bars; another view opens at its start. Nothing scrolls sideways.
+    [Tags]    spec:records-equipment-graduate    wp-17
+    Check Vehicle Tabs Pinned    1440
+
+The Vehicle Tabs Stay Pinned Above Jump To While Scrolling At 768
+    [Documentation]    records-equipment-graduate.spec.ts (feedback #1182, 3 Dec): the tabs (or the picker) stay pinned at
+    ...                the top of the scrolling area with Overview's Jump to bar directly beneath; Jump to › Profile lands
+    ...                the section's title under both bars; another view opens at its start. Nothing scrolls sideways.
+    [Tags]    spec:records-equipment-graduate    wp-17
+    Check Vehicle Tabs Pinned    768
+
+The Vehicle Tabs Stay Pinned Above Jump To While Scrolling At 390
+    [Documentation]    records-equipment-graduate.spec.ts (feedback #1182, 3 Dec): the tabs (or the picker) stay pinned at
+    ...                the top of the scrolling area with Overview's Jump to bar directly beneath; Jump to › Profile lands
+    ...                the section's title under both bars; another view opens at its start. Nothing scrolls sideways.
+    [Tags]    spec:records-equipment-graduate    wp-17
+    Check Vehicle Tabs Pinned    390
+
 Overview Holds Profile And Capabilities At 1440
     [Tags]    spec:records-equipment-graduate
     Check Vehicle Overview
@@ -559,6 +586,14 @@ A Just Added Valid Model Combination Is Marked On The List At 1440
     [Tags]    spec:records-catalog-graduate    mock_only
     Require Mock Mode    ${VMC_REASON}
     Check Valid Model Combination Added
+
+A Prime Mover Typed With Its TAMCN Keeps Its Rows At Every Step At 1440
+    [Documentation]    records-catalog-graduate.spec.ts (feedback #1213, 3 Dec reply): every step of typing "MK23 (D1059)",
+    ...                or MK23 with its TAMCN after a space, dash or slash, keeps the MK23 rows; before, they vanished from
+    ...                the "(" or the first letter of the TAMCN. Mock: MK23, the prime mover of two combinations. Local and
+    ...                live: the first prime mover listed with its TAMCN, and its own count. Read-only.
+    [Tags]    spec:records-catalog-graduate    wp-17
+    Check Prime Mover Typed With TAMCN
 
 Valid Model Combinations Are A Table With Remove As A Row Action At 1440
     [Documentation]    Live: the Remove check is filled in and cancelled (nothing removed).
@@ -1557,6 +1592,73 @@ First Vehicle Or Fixture
     ${id}=    First Listed Record Id    protected/records/equipment    protected/records/equipment    Equipment
     RETURN    ${id}
 
+Open First Vehicle At
+    [Arguments]    ${width}    ${height}
+    ${phone}=    Evaluate    int($width) < 768
+    Open Records Page    ${NONE}    ${width}    ${height}    touch=${phone}
+    ${id}=    First Vehicle Or Fixture
+    Goto E2E App    protected/records/equipment/${id}
+
+Check Vehicle View Picker On A Phone
+    Open First Vehicle At    390    844
+    ${picker}=    Wait For Role Element    combobox    Vehicle record    exact=${True}    timeout=20
+    Element Should Be Visible    ${picker}
+    ${tabs}=    Count Role Elements    tablist    Vehicle record    exact=${True}
+    Should Be Equal As Integers    ${tabs}    0    The tab row shows on a phone beside the picker.
+    ${labels}=    Get List Items    ${picker}
+    ${want}=    Create List    Overview    Availability    Service requests (GCSS)    Condition alerts (CBM+)    Pairing    History
+    Lists Should Be Equal    ${labels}    ${want}
+    Select From List By Label    ${picker}    History
+    Location Should Match    tab\=history
+    Records Writes Should Not Have Been Tried
+
+Check Vehicle Tabs Pinned
+    [Arguments]    ${width}
+    Open First Vehicle At    ${width}    800
+    ${jump}=    Wait For Role Element    group    The vehicle's overview    exact=${True}    timeout=20
+    Verify Role Element Visible    button    Top of the vehicle's overview    exact=${True}    within=${jump}
+    Execute Javascript    const m = document.querySelector('main'); m.scrollTop = m.scrollHeight;
+    Wait Until Keyword Succeeds    10s    250ms    Vehicle Tabs Should Be Pinned Over Jump To
+    # Jump to › Profile lands the section's title just under both pinned bars, not behind them.
+    ${nav}=    Wait For Role Element    navigation    Jump to    exact=${True}    within=${jump}
+    Click Role Element    button    Profile    exact=${True}    within=${nav}
+    Wait Until Keyword Succeeds    10s    250ms    Profile Title Should Sit Under The Pinned Bars
+    # Another view from the pinned row (or picker) opens at its start, just under the row.
+    Execute Javascript    const m = document.querySelector('main'); m.scrollTop = m.scrollHeight;
+    Open Vehicle View    History
+    Location Should Match    tab\=history
+    ${trips}=    Wait For Role Element    heading    Trips in the last 30 days    exact=${True}    timeout=20
+    Wait Until Keyword Succeeds    10s    250ms    Element Should Be In The Window    ${trips}
+    ${sideways}=    Execute Javascript
+    ...    const m = document.querySelector('main'); return [document.documentElement.scrollWidth - document.documentElement.clientWidth, m.scrollWidth - m.clientWidth];
+    Should Be True    ${sideways}[0] <= 0 and ${sideways}[1] <= 0    The page or main scrolls sideways (${sideways}).
+    Records Writes Should Not Have Been Tried
+
+Vehicle Tabs Should Be Pinned Over Jump To
+    ${gap}=    Execute Javascript
+    ...    const main = document.querySelector('main').getBoundingClientRect(); const bar = document.querySelector('[data-slot="vehicle-tabs"]').getBoundingClientRect();
+    ...    const jump = document.querySelector('[role=group][aria-label="The vehicle\\'s overview"]').getBoundingClientRect();
+    ...    return [Math.round(bar.top - main.top), Math.round(jump.top) - Math.round(bar.top + bar.height)];
+    Should Be True    ${gap}[0] == 0    The vehicle tabs are not pinned at the top of the scrolling area (${gap}[0] px below it).
+    Should Be True    abs(${gap}[1]) <= 1    Jump to is not directly under the tabs (${gap}[1] px).
+
+Profile Title Should Sit Under The Pinned Bars
+    ${ok}=    Execute Javascript
+    ...    const jump = document.querySelector('[role=group][aria-label="The vehicle\\'s overview"]').getBoundingClientRect();
+    ...    const p = [...document.querySelectorAll('button[aria-expanded="true"]')].find((b) => b.innerText.trim() === 'Profile');
+    ...    if (!p) return 'no open Profile section';
+    ...    const b = p.getBoundingClientRect();
+    ...    if (b.top < 0 || b.bottom > window.innerHeight) return 'Profile is not wholly in the window';
+    ...    return b.top + 1 >= jump.top + jump.height ? 'ok' : 'Profile (' + b.top + ') is behind the pinned bars (' + (jump.top + jump.height) + ')';
+    Should Be Equal    ${ok}    ok
+
+Element Should Be In The Window
+    [Arguments]    ${element}
+    ${in}=    Execute Javascript
+    ...    const b = arguments[0].getBoundingClientRect(); return b.bottom > 0 && b.top < window.innerHeight && b.width > 0;
+    ...    ARGUMENTS    ${element}
+    Should Be True    ${in}    It is not in the window.
+
 Check Vehicle Tabs Fit
     Open Records Page    ${NONE}
     ${id}=    First Vehicle Or Fixture
@@ -1571,7 +1673,15 @@ Check Vehicle Tabs Fit
     ...    return [...arguments[0].querySelectorAll('[role=tab]')].filter((t) => { const b = t.getBoundingClientRect(); return b.width === 0 || b.x < row.x - 0.5 || b.x + b.width > row.x + row.width + 0.5; }).map((t) => t.textContent.trim());
     ...    ARGUMENTS    ${list}
     Should Be Empty    ${outside}    These tabs are not wholly inside the tab row: ${outside}
-    Click Role Element    tab    History    exact=${True}
+    # One row (#1182): every tab on the same line as the first; the narrow-page picker is hidden here.
+    ${rows}=    Execute Javascript
+    ...    return new Set([...arguments[0].querySelectorAll('[role=tab]')].map((t) => Math.round(t.getBoundingClientRect().y))).size;
+    ...    ARGUMENTS    ${list}
+    Should Be Equal As Integers    ${rows}    1    The vehicle tabs take ${rows} rows.
+    ${picker}=    Execute Javascript
+    ...    return [...document.querySelectorAll('[data-slot="vehicle-tabs"] select')].some((e) => e.getClientRects().length > 0);
+    Should Not Be True    ${picker}    The "Vehicle record" picker shows beside the tabs.
+    Open Vehicle View    History
     Location Should Match    tab\=history
     Records Writes Should Not Have Been Tried
 
@@ -1645,7 +1755,11 @@ Check On A Mission And Show Removed
         Main Exact Text Should Be Shown    On a mission
     ELSE
         ${count}=    Main Text Matching    ^(No vehicles|\\d+–\\d+ of \\d+)
-        IF    not $count.startswith('No vehicles')    Main Exact Text Should Be Shown    On a mission
+        # The server's state OUT reads "Out on the road" (format.ts outWords); a record-only flag reads "On a mission";
+        # one only Mission Committed today (feedback #600, also in this filter) keeps its status pill.
+        IF    not $count.startswith('No vehicles')
+            Main Text Matching    ^(On a mission|Out on the road|Mission Committed)
+        END
     END
     Click Role Element    checkbox    Show removed    exact=${True}
     Location Should Match    removed\=1
@@ -1662,7 +1776,7 @@ Check Pairing Tab
         ${id}=    First Listed Record Id    protected/records/equipment    protected/records/equipment    Equipment
         Goto E2E App    protected/records/equipment/${id}
     END
-    Click Role Element    tab    Pairing    exact=${True}
+    Open Vehicle View    Pairing
     IF    ${is_mock}
         List Item Count Should Be    This vehicle's pairings    1
         ${list}=    Wait For Role Element    list    This vehicle's pairings
@@ -2116,8 +2230,18 @@ Check Model List Forward
 Check Compare Two Models
     [Arguments]    ${width}    ${height}
     ${is_mock}=    Is Mock Mode
-    Open Records Page    protected/records/catalog/models    ${width}    ${height}    what=Models
+    # 4 Dec (3 Dec reply): found from the Equipment list too; Models says where to tick before anything is ticked.
+    Open Records Page    protected/records/equipment    ${width}    ${height}    what=Equipment
+    Main Heading Should Be    Equipment    exact=${True}
+    Click Role Element    link    Compare models    exact=${True}    within=main    timeout=20
+    Location Should Match    \\/protected\\/records\\/catalog\\/models$
     Main Heading Should Be    Models    exact=${True}
+    ${phone}=    Evaluate    int($width) < 768
+    ${where}=    Set Variable If    ${phone}    tick Compare on two to four models    the Compare column (the first column)
+    Wait Until Element Contains    css:[data-testid="compare-hint"]    ${where}    timeout=20s
+    ${hint_compare}=    Wait For Role Element    button    Compare    exact=${True}    within=[data-testid="compare-hint"]
+    Element Should Be Disabled    ${hint_compare}
+    Main Should Not Scroll Sideways
     IF    ${is_mock}
         Fill Role Element    searchbox    /Find a model/    MK23
         Node Text Should Be Shown    main    3 models match
@@ -2127,6 +2251,7 @@ Check Compare Two Models
         Skip If    ${n} < 2    The live Models list has fewer than two models to compare.
         Click Role Element    checkbox    /^Compare /    index=0
     END
+    Wait Until Page Does Not Contain Element    css:[data-testid="compare-hint"]    timeout=10s
     ${bar}=    Wait For Role Element    group    Compare models    exact=${True}
     Node Text Should Be Shown    ${bar}    Tick one more model to compare.
     IF    ${is_mock}
@@ -2608,6 +2733,42 @@ Check Valid Model Combination Added
     Node Should Contain    ${marked}    MK36
     Should Be In View    ${marked}    The just-added combination
 
+Check Prime Mover Typed With TAMCN
+    ${is_mock}=    Is Mock Mode
+    Open Records Page    protected/records/catalog/vmc    1440    900    extra_roles=${SSP_EXTRA}    what=Valid model combinations
+    Main Heading Should Be    Valid model combinations    exact=${True}
+    ${table}=    Wait For Role Element    table    Valid model combinations    exact=${True}    timeout=20
+    IF    ${is_mock}
+        ${mover}=    Set Variable    MK23 (D1059)
+    ELSE
+        ${mover}=    Execute Javascript
+        ...    const cell = [...arguments[0].querySelectorAll('td, th')].map((c) => c.innerText.trim()).find((t) => /^\\S+ \\([A-Z]\\d{4}\\)$/.test(t));
+        ...    return cell || null;
+        ...    ARGUMENTS    ${table}
+        Skip If    $mover is None    This site's valid model combinations name no prime mover with a TAMCN.
+    END
+    ${name}    ${tamcn}=    Evaluate    __import__('re').match(r'^(\\S+) \\(([A-Z]\\d{4})\\)$', $mover).groups()
+    ${box}=    Wait For Role Element    searchbox    /^Prime mover/
+    Input Text    ${box}    ${name}    clear=${True}
+    ${count}=    Wait Until Keyword Succeeds    15s    250ms    Combinations Match Count
+    IF    ${is_mock}    Should Be Equal As Integers    ${count}    2
+    @{typed}=    Create List    ${name} (    ${name} (${tamcn}[0]    ${name} (${tamcn}[0:4]    ${mover}
+    ...    ${name} ${tamcn}[0:3]    ${name}-${tamcn}    ${name}/${tamcn}[0:2]
+    FOR    ${text}    IN    @{typed}
+        Input Text    ${box}    ${text}    clear=${True}
+        ${now}=    Wait Until Keyword Succeeds    15s    250ms    Combinations Match Count
+        Should Be Equal As Integers    ${now}    ${count}    Typing "${text}" changed the matches from ${count} to ${now}.
+        Node Text Count Should Be    main    No combinations match    0    exact=${True}
+        Node Text Should Be Shown    main    ${mover}    exact=${True}
+    END
+    Records Writes Should Not Have Been Tried
+
+Combinations Match Count
+    ${text}=    Execute Javascript
+    ...    const m = document.querySelector('main').innerText.match(/(\\d+) combinations? match/); return m ? m[1] : null;
+    Should Not Be Equal    ${text}    ${None}    No "N combinations match" line yet.
+    RETURN    ${text}
+
 Check Valid Model Combinations Remove
     [Arguments]    ${width}    ${height}
     ${is_mock}=    Is Mock Mode
@@ -2857,6 +3018,8 @@ Check LOGSTAT Federal Item
     [Arguments]    ${width}    ${height}
     ${is_mock}=    Is Mock Mode
     Open Records Page    protected/logstat/new    ${width}    ${height}    what=a new LOGSTAT
+    # Local: the item comes from the suite's one-item catalogue edition, loaded when the catalogue lacks it.
+    Have Federal Catalogue Test Items On Local    5660-00-262-9914
     ${line}=    Node Element    [data-slot="logstat-line"]    timeout=30s
     Click Node Text    ${line}    On order and item details
     Click Role Element    button    Count a different item    exact=${True}    within=${line}
@@ -2917,9 +3080,16 @@ New LSR At Line Items
     Skip If    not ${is_mock} and not ${there}    The live new LSR did not reach Line items with the places from the address.
     Should Be True    ${there}
 
+Line Weight Should Be Filled
+    ${line}=    Node Element    [data-testid="line-item"]
+    ${weight}=    Wait For Role Element    spinbutton    /^Weight/    within=${line}    timeout=5
+    Field Value Should Match    ${weight}    ^\\d    timeout=1s
+
 Pick Catalogue Item
     [Arguments]    ${nsn}    ${option}
     ${is_mock}=    Is Mock Mode
+    # Local: the item comes from the suite's catalogue edition, loaded when the catalogue lacks it.
+    Have Federal Catalogue Test Items On Local    ${nsn}
     Fill Role Element    combobox    /^Find an item to add/    ${nsn}
     ${found}=    Run Keyword And Return Status    Verify Role Element Visible    option    ${option}    timeout=20
     Skip If    not ${is_mock} and not ${found}    The live catalogue offers no ${option} for ${nsn}.
@@ -2935,7 +3105,8 @@ Check LSR Catalogue Weight Fill
     [Arguments]    ${width}    ${height}
     ${is_mock}=    Is Mock Mode
     New LSR At Line Items    ${width}    ${height}    theme=dark
-    ${line}=    Pick Catalogue Item    8105-00-142-9345    /BAG,SAND/
+    # Local: the site's planning item of the same NSN, Bag, Sand (sandbag), is listed with the catalogue's figures.
+    ${line}=    Pick Catalogue Item    8105-00-142-9345    /^(BAG,SAND|Bag, Sand)/
     ${weight}=    Wait For Role Element    spinbutton    /^Weight/    within=${line}
     IF    ${is_mock}
         ${uoi}=    Wait For Role Element    combobox    /^Unit of Issue/    within=${line}
@@ -2990,6 +3161,8 @@ Check LSR Other Unit Of Issue
     ELSE
         ${offer}=    Wait For Role Element    button    /^Use [\\d,.]+ lb per /    within=${mre}
     END
+    # Phones: the wizard's bottom bar may cover it at the screen's foot.
+    Execute Javascript    arguments[0].scrollIntoView({block: 'center', behavior: 'instant'});    ARGUMENTS    ${offer}
     Click Element    ${offer}
     IF    ${is_mock}
         ${uoi}=    Wait For Role Element    combobox    /^Unit of Issue/    within=${mre}
@@ -2997,9 +3170,10 @@ Check LSR Other Unit Of Issue
         Field Value Should Be    ${weight}    66
         Scope Text Should Match    ${mre}    22 lb per BX × 3 = 66 lb
     ELSE
-        Field Value Should Match    ${weight}    ^\\d
+        # The line is drawn again with the new unit of issue: its Weight field is found afresh.
+        Wait Until Keyword Succeeds    15s    500ms    Line Weight Should Be Filled
     END
-    Role Count Should Become    button    /^Use [\\d,.]+ lb per /    0    within=${mre}
+    Role Count Should Become    button    /^Use [\\d,.]+ lb per /    0    within=[data-testid="line-item"]
     Records Writes Should Not Have Been Tried
 
 # ==============================================================================
@@ -3675,7 +3849,7 @@ Check Log Equipment By Tag
     Verify Role Element Visible    button    Log another tag    exact=${True}
     Click Role Element    link    Open the record    exact=${True}
     Scope Text Should Match    body    Last seen by tag:
-    Click Role Element    tab    History    exact=${True}
+    Open Vehicle View    History
     Verify Role Element Visible    heading    Seen by tag
     Click Role Element    link    See it on the map    exact=${True}
     ${card}=    Open Full Map Card    MTVR 7-ton (serial 512)    Vehicle: MTVR 7-ton (serial 512)
@@ -3757,7 +3931,7 @@ Check Flag History Entry And Review
     Click Role Element    link    Open the record    exact=${True}
     Wait For App Shell
     ${record}=    Execute Javascript    return location.pathname.replace(/^.*?\\/(protected\\/.*)$/, '$1');
-    Click Role Element    tab    History    exact=${True}
+    Open Vehicle View    History
     ${history}=    Wait For Role Element    region    Seen by tag    exact=${True}
     Click Role Element    button    Flag as doubtful    exact=${True}    within=${history}
     Fill Reason In Dialog And Press    Truck was at the wash rack then.    Flag as doubtful
@@ -3771,7 +3945,7 @@ Check Flag History Entry And Review
     Node Text Should Be Shown    ${review}    Nothing to review.
     Go In App    ${record}
     Location Should Match    ${record}
-    Click Role Element    tab    History    exact=${True}
+    Open Vehicle View    History
     ${history}=    Wait For Role Element    region    Seen by tag    exact=${True}
     Node Should Be Shown    .gl\\:line-through    ${history}
     ${not_valid}=    Node With Text    ${history}    Not valid    exact=${True}
@@ -3795,7 +3969,7 @@ Check Lost Tag Automatic Flag
     ${last}=    Wait For Role Element    region    Last seen by tag    exact=${True}    timeout=20
     Node Text Should Be Shown    ${last}    Flagged    exact=${True}
     Node Text Count Should Be    ${last}    Automatic    0    exact=${True}
-    Click Role Element    tab    History    exact=${True}
+    Open Vehicle View    History
     ${history}=    Wait For Role Element    region    Seen by tag    exact=${True}
     Node Text Should Be Shown    ${history}    Automatic    exact=${True}
     Node Should Contain    ${history}    Automatic flag: this tag was reported lost · by GLADM

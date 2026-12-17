@@ -1,6 +1,7 @@
 *** Settings ***
 Documentation     Shared keywords for browser lifecycle and common UI interactions.
 Library           SeleniumLibrary
+Library           BrowserOptions.py
 Resource          ../variables/config.resource
 
 *** Keywords ***
@@ -11,6 +12,24 @@ Open Test Browser
     ${is_mock}=        Convert To Boolean    ${MOCK_MODE}
     IF    ${is_mock} and $start_url == $BASE_URL
         ${start_url}=    Set Variable    ${MOCK_APP_URL}
+    END
+    # Firefox and Edge (WP-18 step 10): their own options; Chrome's below are unchanged.
+    ${other}=    Is Other Browser    ${BROWSER}
+    IF    ${other}
+        ${proxy}=    Get Variable Value    ${PROXY_SERVER}    ${EMPTY}
+        IF    ${is_mock}
+            ${proxy}=    Set Variable    ${EMPTY}
+        END
+        ${options}=    Browser Options For    ${BROWSER}    ${{ bool($HEADLESS) and str($HEADLESS).lower() != 'false' }}
+        ...    ${IGNORE_CERT_ERRORS}    ${proxy}    ${window_size}
+        ${name}=    Browser Name For Selenium    ${BROWSER}
+        Open Browser    ${start_url}    ${name}    options=${options}
+        Set Selenium Implicit Wait    ${IMPLICIT_WAIT}
+        Set Selenium Timeout          ${SELENIUM_TIMEOUT}
+        IF    not ${is_mock}
+            Suppress Onboarding Prompts
+        END
+        RETURN
     END
     ${options}=        Evaluate              sys.modules['selenium.webdriver'].ChromeOptions()    sys, selenium.webdriver
     ${is_headless}=    Convert To Boolean    ${HEADLESS}
@@ -41,7 +60,7 @@ Suppress Onboarding Prompts
     [Documentation]    Sets per-user browser preferences for the target's default account: the .env USERNAME on the
     ...                live site, ${LOCAL_USER} on the local stack.
     IF    $TARGET == 'local'
-        Suppress Onboarding Prompts For User    ${LOCAL_USER}
+        Suppress Onboarding Prompts For User    ${LOCAL_USER}${LOCAL_ACCOUNT_SUFFIX}
         RETURN
     END
     ${env_path}=    Evaluate    pathlib.Path($ENV_FILE)    modules=pathlib

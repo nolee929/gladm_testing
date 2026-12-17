@@ -71,3 +71,32 @@ Step 40 To 41: Urgency Rules Page And Today Open Requests Brief
     [Tags]    J10    J81    navigation    urgency    today    requires_login
     Open Urgency Rules Page
     Verify Today Open Requests And Urgency Panel
+
+Step 37a: Choose Apps Lists Every App With TCPT And Admin Locked On
+    [Documentation]    J10 Step 37a (11 Dec, What's new 2026-12-11-556): System Support (the System admin role) has Choose
+    ...                apps on All apps. Its panel, "Choose apps for this site", lists every app with a switch; TCPT and
+    ...                Admin are locked on. Read only here: the panel is closed with Escape and nothing is switched
+    ...                (switching MEU/ARG off and on is e2e_choose_apps_tests.robot, local only). Skips when the
+    ...                signed-in account has no Choose apps button (not System Support).
+    [Tags]    J10    wp-17    navigation    apps    requires_login
+    Go To                            ${BASE_URL}/sgen-tcp/protected/apps
+    Wait Until Element Is Visible    xpath://main//h1    timeout=20s
+    ${button}=    Set Variable       xpath://main//button[normalize-space()='Choose apps']
+    ${has}=    Run Keyword And Return Status    Wait Until Element Is Visible    ${button}    timeout=10s
+    IF    not ${has} and $TARGET == 'local'    Fail    demo.all (System admin on local) has no Choose apps button.
+    Skip If    not ${has}    This account is not System Support, so All apps has no Choose apps button.
+    Click Element                    ${button}
+    Wait Until Element Is Visible    xpath://*[@role='dialog']//*[normalize-space()='Choose apps for this site']    timeout=10s
+    Wait Until Element Is Visible    xpath://ul[@aria-label='Apps on this site']/li[@data-app='tcpt']    timeout=20s
+    FOR    ${app}    IN    tcpt    admin
+        ${switch}=    Set Variable    xpath://ul[@aria-label='Apps on this site']/li[@data-app='${app}']//*[@role='switch']
+        Element Attribute Value Should Be    ${switch}    aria-checked    true
+        ${off}=    Execute Javascript
+        ...    const s = document.querySelector('ul[aria-label="Apps on this site"] li[data-app="${app}"] [role=switch]');
+        ...    return s.disabled || s.getAttribute('aria-disabled') === 'true';
+        Should Be True    ${off}    The ${app} switch can be switched off; it must be locked on.
+    END
+    ${count}=    Get Element Count    xpath://ul[@aria-label='Apps on this site']/li[@data-slot='choose-app']
+    Should Be True    ${count} > 2    Choose apps lists only ${count} apps.
+    Press Keys                       NONE    ESCAPE
+    Wait Until Page Does Not Contain Element    xpath://*[@role='dialog']//*[normalize-space()='Choose apps for this site']    timeout=10s

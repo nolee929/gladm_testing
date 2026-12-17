@@ -516,7 +516,8 @@ Removed Personnel Says Why By Whom And When Each Person Was Removed
         Open E2E Desktop Browser
         ${person}=    Add Own Person
         Goto E2E App    protected/records/personnel/${person}
-        ${by}=    Set Variable    ${LOCAL_USER}
+        # The login that signed in: in a parallel run, the slot's own copy (demo.all -> demo.all.w1).
+        ${by}=    Set Variable    ${LOCAL_USER}${LOCAL_ACCOUNT_SUFFIX}
     END
     Dismiss Sonner Notifications
     Click Role Element    button    Remove    exact=${True}    within=main    timeout=30
@@ -1138,14 +1139,31 @@ Check Quick Look Past Due And Search Hint
         Click Role Element    button    /^Filters/    within=main
     END
     ${late}=    Wait For Role Element    button    Past due    exact=${True}
+    Install Runtime Error Monitors
+    Clear Runtime Monitors
     # Click Role Element waits for the Filters sheet to stop sliding (a plain click hit the sheet's edge on a phone).
     Click Role Element    button    Past due    exact=${True}
     Wait Until Keyword Succeeds    10s    250ms    Element Attribute Value Should Be    ${late}    aria-pressed    true
+    # #1450 (Dec 2026): Past due searches the user's unit tree only, never every unit's Reviewed pool. Live may run an
+    # older build that sends no unitTreeOnly: it is checked on mock and local.
+    ${is_live}=    Is Live Mode
+    IF    not ${is_live}
+        Wait Until Keyword Succeeds    10s    250ms    Past Due Search Should Keep To The Unit Tree
+    END
     IF    ${touch}
         Press Key Combo    Escape
     END
-    # "requests you can see" (current) or "requests of your unit" (older build, live).
-    Verify Element Contains Text    main    (?m)^Past due: requests (you can see|of your unit)    is_regex=${True}
+    IF    ${is_live}
+        # Current: "of your unit and the units below it"; older builds: "you can see" or "of your unit".
+        Verify Element Contains Text    main    (?m)^Past due: requests (of your unit|you can see)    is_regex=${True}
+    ELSE
+        Verify Element Contains Text    main    (?m)^Past due: requests of your unit and the units below it    is_regex=${True}
+    END
+
+Past Due Search Should Keep To The Unit Tree
+    ${searches}=    Get Captured Fetch Requests    /transportation-requests/search    POST
+    ${tree}=    Evaluate    [s for s in $searches if s.get('body') and json.loads(s['body']).get('unitTreeOnly') is True]    modules=json
+    Should Not Be Empty    ${tree}    No POST /transportation-requests/search with unitTreeOnly: true after Past due: ${searches}
 
 Check Pickup Passed Pill
     [Documentation]    #828: a request still In Review after its pickup time says Pickup passed. Mock: TMR 6001's pickup is

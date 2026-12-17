@@ -571,8 +571,9 @@ First-Hour Tour Offer Starts General Tour Walks All 7 Stops And Persists Across 
             ${ringed}=    Run Keyword And Return Status    Wait Until Element Is Visible    css:[data-slot="tour-ring"]    timeout=10s
         END
         IF    ${ringed}
-            ${placement}=    Get Element Attribute    css:[data-slot="tour-card"]    data-placement
-            Should Be Equal    ${placement}    beside
+            # The card is placed once its stop's control is on screen (a stop that opens a page draws it a moment later).
+            Wait Until Keyword Succeeds    5s    250ms
+            ...    Element Attribute Value Should Be    css:[data-slot="tour-card"]    data-placement    beside
         END
         Verify No Horizontal Overflow
         IF    ${index} < 6
@@ -924,6 +925,11 @@ Verify Single H1 On Route
     ${h1_count}=    Execute Javascript    return document.querySelectorAll('h1').length;
     Should Be Equal As Integers    ${h1_count}    1    Expected exactly one <h1> on /${path}, found ${h1_count}
 
+Button Should Fit The Width
+    [Arguments]    ${button}
+    ${box}=    Execute Javascript    const r=arguments[0].getBoundingClientRect(); return {left: r.left, right: r.right, width: r.width, inner: innerWidth};    ARGUMENTS    ${button}
+    Should Be True    $box['width'] > 0 and $box['left'] >= 0 and $box['right'] <= $box['inner']    The button is off screen: ${box}
+
 Top Bar Buttons Fit The Phone
     [Arguments]    ${width}    ${route}
     [Documentation]    The top bar's buttons stay on screen at a phone width. Live: the app switcher is checked only when
@@ -944,10 +950,10 @@ Top Bar Buttons Fit The Phone
     ${search}=    Wait For Role Element    button    Search and create    within=${header}
     ${account}=    Wait For Role Element    button    /^Account menu/    within=${header}
     Append To List    ${buttons}    ${search}    ${account}
+    # The browser signs in wide and is then sized down: the top bar is measured once it has laid out at ${width}.
     FOR    ${button}    IN    @{buttons}
         Element Should Be Visible    ${button}
-        ${fits}=    Execute Javascript    const r=arguments[0].getBoundingClientRect(); return r.width > 0 && r.left >= 0 && r.right <= innerWidth;    ARGUMENTS    ${button}
-        Should Be True    ${fits}
+        Wait Until Keyword Succeeds    5s    250ms    Button Should Fit The Width    ${button}
     END
     Verify No Horizontal Overflow
 

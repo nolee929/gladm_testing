@@ -90,6 +90,7 @@ Open E2E Desktop Browser
     ...                local_user: on TARGET:local, sign in as this demo account instead of LOCAL_USER (demo.all), for a
     ...                test that needs a particular kind of user (one app, one role). Ignored on live and mock: live
     ...                keeps the .env account, and the test's own checks still skip when that account does not fit.
+    ...                local_session_file: with local_user, keep that sign-in's session in this file instead of the shared one.
     [Arguments]        ${whats_new_seen}=${ALL_SEEN}
     ...                ${gunny_tour_seen}=${True}
     ...                ${first_hour_tour_offered}=${True}
@@ -110,6 +111,7 @@ Open E2E Desktop Browser
     ...                ${height}=${E2E_DESKTOP_HEIGHT}
     ...                ${touch}=${False}
     ...                ${local_user}=${NONE}
+    ...                ${local_session_file}=${NONE}
     ${is_mock}=        Is Mock Mode
     Open Test Browser    about:blank    window_size=${width},${height}
     IF    ${touch}
@@ -171,7 +173,7 @@ Open E2E Desktop Browser
         ${live_base}=    Get Active Base URL
         Go To    ${live_base}
         IF    $TARGET == 'local' and $local_user is not None
-            Sign In To GLADM As    ${local_user}
+            Sign In To GLADM As    ${local_user}    session_file=${local_session_file}
             # As for the default login: no tour, What's new or feedback prompt over the pages the test opens next. The
             # page loaded by the sign-in may already have decided to show What's new (it reads the switch once per
             # load), so it is loaded again.
@@ -201,6 +203,20 @@ Goto E2E Public Page
     ${url}=            Build App URL    ${path}
     Go To              ${url}
     Wait For Loader Dismissed
+
+Load Local Test Scenarios For The Suite
+    [Documentation]    Suite setup, TARGET:local only: loads each named test scenario (Admin > System > Test data) that is
+    ...                not loaded yet, in a browser of its own that it closes after. A suite whose tests rely on a
+    ...                scenario's data names it here, so a fresh database (reset-db) has it before the first test.
+    [Arguments]    @{scenarios}
+    ${is_local}=    Is Local Mode
+    IF    not ${is_local}    RETURN
+    Open E2E Desktop Browser
+    TRY
+        Prepare Local Test Data    @{scenarios}
+    FINALLY
+        Close E2E Browser
+    END
 
 Close E2E Browser
     [Documentation]    Cleans up CDP init scripts and closes the browser.

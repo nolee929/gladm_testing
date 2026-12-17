@@ -94,7 +94,12 @@ class SessionCookies:
         (path /vitl-keycloak/realms/...) survive it and sign the old account straight back in.
         """
         driver = self._driver
-        if hasattr(driver, "execute_cdp_cmd"):
+        name = str((driver.capabilities or {}).get("browserName", "")).lower()
+        if name in ("chrome", "chromium", "msedge", "microsoftedge", "edge", "headless chrome"):
             driver.execute_cdp_cmd("Network.clearBrowserCookies", {})
-        else:
+            return
+        # Firefox (WP-18 step 10): WebDriver BiDi deletes every cookie, of any domain or path.
+        try:
+            driver.storage.delete_cookies()
+        except Exception:  # noqa: BLE001 - no BiDi: this page's cookies only
             driver.delete_all_cookies()
