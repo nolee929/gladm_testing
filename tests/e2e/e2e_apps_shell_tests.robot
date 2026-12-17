@@ -18,6 +18,12 @@ Test Tags         e2e    e2e_critical    e2e_shell
 *** Variables ***
 ${DISPATCHER_ROLES}       ["GENERALUSER", "DISPATCHER"]
 ${ADMIN_STAFF_ROLES}      ["GENERALUSER", "UNITSUPERVISOR", "SystemSupportPersonnel", "MEFG4MANAGER"]
+${LIVE_ROLES_FIXED}        the live account's roles are fixed (they include System Support, which opens every app).
+${REASON_ONE_APP_DISPATCHER}    Needs the mock's seeded one-app dispatcher roles (gladm.mock.roles) and the refusals they get; ${LIVE_ROLES_FIXED}
+${REASON_DISPATCHER_JOB}    Needs the mock's dispatcher job and roles (gladm.today.job.mock.user, gladm.mock.roles) for its exact Start here tiles; ${LIVE_ROLES_FIXED}
+${REASON_S4_HOME}         Needs the mock's S-4 supervisor roles for All areas as the default Home view, the staff tile set with Coming tiles and the mock's waiting counts; ${LIVE_ROLES_FIXED}
+${REASON_EVENT_MANAGER}    Needs the mock's seeded Event Manager-only roles (gladm.mock.roles) to check which apps they open; ${LIVE_ROLES_FIXED}
+${REASON_WRITES_USR}      Submits a utilities support request (a server write); live runs are read-only.
 ${START_HERE_TIP}         Start here shows your most-used tasks. Change it with Choose what's here.
 
 *** Test Cases ***
@@ -39,10 +45,19 @@ Shell Loads Today With One Banner One Main Landmark And GLADM Brand
 Shell Root Lands On Apps Page For Multi-App User And Old Home Redirects To Notices
     [Documentation]    Port of shell.spec.ts: app root opens /protected/apps for multi-app mock user,
     ...                and /protected/home forwards to /protected/notifications/unit.
-    [Tags]             mock_only    spec:shell
-    Require Mock Mode
+    ...                Live: the root lands on Your apps (two apps or more) or Today (one app), whichever the account has.
+    [Tags]             spec:shell
+    ${is_mock}=    Is Mock Mode
     Open E2E Desktop Browser    navigate_to=${EMPTY}
-    Wait For Url Pattern    /protected/apps$
+    IF    ${is_mock}
+        Wait For Url Pattern    /protected/apps$
+    ELSE
+        ${landed}=    Wait For Url Pattern    /protected/(apps|today)([?#]|$)
+        ${switchers}=    Get Element Count    css:header [data-slot="app-switcher"]
+        IF    ${switchers} > 0
+            Should Match Regexp    ${landed}    /protected/apps([?#]|$)    A multi-app account should land on Your apps
+        END
+    END
     Goto E2E App    protected/home
     Wait For Url Pattern    /protected/notifications/unit$
 
@@ -60,28 +75,16 @@ Shell Skip Link Moves Focus To Main
 Shell Desktop Rail Shows Mock Sections And Admin App Splits Admin Groups
     [Documentation]    Port of shell.spec.ts (feedback #926): desktop rail lists expected TCPT sections,
     ...                and Admin app exposes Home + People with Feedback & Admin home links.
-    [Tags]             mock_only    spec:shell
-    Require Mock Mode
+    ...                Live: the rail is non-empty and led by Home; in the Admin app (skipped when the account can't open it)
+    ...                Home is current, and in the classic menu Home's flyout links Admin home.
+    [Tags]             spec:shell
+    ${is_mock}=    Is Mock Mode
     Open E2E Desktop Browser    navigate_to=protected/today
-    ${rail_labels}=    Execute Javascript
-    ...    return Array.from(document.querySelectorAll('nav[aria-label="Main"] [data-slot="rail"] button[data-section]')).map((b) => b.innerText.trim());
-    Should Be Equal    ${rail_labels}    ${MOCK_USER_SECTIONS_SHORT}
-
-    Goto E2E App    protected/apps/admin
-    ${admin_rail}=    Execute Javascript
-    ...    return Array.from(document.querySelectorAll('nav[aria-label="Main"] [data-slot="rail"] button[data-section]')).map((b) => b.innerText.trim());
-    @{expected_admin}=    Create List    Home    People
-    Should Be Equal    ${admin_rail}    ${expected_admin}
-    ${home_current}=    Get Role Element Attribute    button    Home    aria-current    exact=${True}    within=nav[aria-label="Main"] [data-slot="rail"]
-    Should Be Equal    ${home_current}    true
-
-    Open Desktop Rail Flyout    People
-    Verify Role Element Visible    link    /^Feedback/    within=[data-slot="nav-flyout"]
-    Press Key Combo    Escape
-    Open Desktop Rail Flyout    Home
-    ${admin_href}=    Get Role Element Attribute    link    Admin home    href    within=[data-slot="nav-flyout"]
-    Should Match Regexp    ${admin_href}    /protected/admin$
-    Press Key Combo    Escape
+    IF    ${is_mock}
+        Verify Mock Rail Sections And Admin App
+    ELSE
+        Verify Live Rail Sections And Admin App
+    END
 
 Shell Desktop Rail Flyout Opens Expands Group Navigates And Closes
     [Documentation]    Port of shell.spec.ts: in classic nav, clicking Personnel opens flyout with collapsed groups,
@@ -389,7 +392,7 @@ TCPT-Only Dispatcher Sees Only TCPT Across Menu Search Home And Refuses Other Ap
     ...                with no app switcher, no Supply/Admin rail items, scoped search & notifications,
     ...                and receives Access Denied for MEU/ARG (/protected/naval) + one-line notice on /protected/apps.
     [Tags]             mock_only    spec:apps
-    Require Mock Mode
+    Require Mock Mode    ${REASON_ONE_APP_DISPATCHER}
     Open E2E Desktop Browser    roles=${DISPATCHER_ROLES}    navigate_to=${EMPTY}
     Wait For Url Pattern    /protected/today
     Page Should Not Contain Element    css:[data-slot="app-switcher"]
@@ -434,11 +437,18 @@ TCPT-Only Dispatcher Sees Only TCPT Across Menu Search Home And Refuses Other Ap
 Multi-App User Reaches Your Apps From TCPT Via All Four Ways Back
     [Documentation]    Port of apps-way-back.spec.ts (desktop 1440): multi-app user returns to /protected/apps via
     ...                (1) app switcher -> All apps, (2) rail All apps, (3) Home ← All apps link, and (4) GLADM mark.
-    [Tags]             mock_only    spec:apps-way-back
-    Require Mock Mode
+    ...                Live: skipped when the account has one app or can't open TCPT.
+    [Tags]             spec:apps-way-back
+    ${is_mock}=    Is Mock Mode
     Open E2E Desktop Browser    roles=${ADMIN_STAFF_ROLES}    navigate_to=protected/apps/tcpt
+    IF    not ${is_mock}
+        Skip Unless Multi App
+        Skip If Access Denied    TCPT
+    END
     Wait For Url Pattern    /protected/today
-    Wait Until Element Is Visible    css:[data-slot="sample-data-chip"]    timeout=15s
+    IF    ${is_mock}
+        Wait Until Element Is Visible    css:[data-slot="sample-data-chip"]    timeout=15s
+    END
     Verify No Horizontal Overflow
 
     # 1. App switcher -> All apps
@@ -472,7 +482,7 @@ Start Here Leads Dispatcher Menu And Choose Whats Here Pins Page Across Reload
     [Documentation]    Port of start-here.spec.ts (desktop 1440): verifies dispatcher Start here tiles & Home flyout,
     ...                one-click navigation to Dispatch, dismissing tip, and pinning Motor pool via Choose what's here.
     [Tags]             mock_only    spec:start-here
-    Require Mock Mode
+    Require Mock Mode    ${REASON_DISPATCHER_JOB}
     Open E2E Desktop Browser    today_job=dispatcher    navigate_to=protected/today
     Verify Role Element Visible    link    Dispatch a mission    within=main
     Verify No Horizontal Overflow
@@ -502,7 +512,7 @@ Home Areas S4 Opens All Areas Pins Tile And Inspects LogC2 Coming Tile
     [Documentation]    Port of home-areas.spec.ts (desktop 1440): S-4 lands on All areas with TCPT tiles only,
     ...                pins & unpins Maintenance and motor pool across reload, and views LogC2 Coming tile.
     [Tags]             mock_only    spec:home-areas
-    Require Mock Mode
+    Require Mock Mode    ${REASON_S4_HOME}
     Open E2E Desktop Browser    home_view=${NONE}    navigate_to=protected/today
     Verify Role Element Visible    tab    All areas    selected=${True}
     Verify Element Contains Text    [data-slot="areas-summary"]    waiting on you
@@ -536,19 +546,35 @@ Home Areas S4 Opens All Areas Pins Tile And Inspects LogC2 Coming Tile
 First-Hour Tour Offer Starts General Tour Walks All 7 Stops And Persists Across Reload
     [Documentation]    Port of first-hour-tour.spec.ts (desktop 1440): one-time offer appears on first sign-in,
     ...                walks all 7 general stops with ring & beside placement, and Esc ends resumed tour.
-    [Tags]             mock_only    spec:first-hour-tour
-    Require Mock Mode
-    Open E2E Desktop Browser    first_hour_tour_offered=${False}    navigate_to=protected/today
-    Verify Role Element Visible    dialog    New to GLADM?
-    Click Role Element    button    Take the tour    within=[role="dialog"]
-    Verify Role Element Hidden    dialog    New to GLADM?
+    ...                Live: the account's offer was answered long ago (and is suppressed), so the general tour
+    ...                (?job=requester) starts from the Account menu; tour state is browser-only (localStorage).
+    [Tags]             spec:first-hour-tour
+    ${is_mock}=    Is Mock Mode
+    IF    ${is_mock}
+        Open E2E Desktop Browser    first_hour_tour_offered=${False}    navigate_to=protected/today
+        Verify Role Element Visible    dialog    New to GLADM?
+        Click Role Element    button    Take the tour    within=[role="dialog"]
+        Verify Role Element Hidden    dialog    New to GLADM?
+    ELSE
+        Open E2E Desktop Browser    navigate_to=protected/today?job=requester
+        Start Tour From Account Menu
+    END
 
     @{stops}=    Create List    sign-in    today    menu    requests    new-tmr    search    help
     FOR    ${index}    ${stop_id}    IN ENUMERATE    @{stops}
         Wait Until Element Is Visible    css:[data-slot="tour-card"][data-tour-step="${stop_id}"]    timeout=15s
-        Wait Until Element Is Visible    css:[data-slot="tour-ring"]    timeout=15s
-        ${placement}=    Get Element Attribute    css:[data-slot="tour-card"]    data-placement
-        Should Be Equal    ${placement}    beside
+        IF    ${is_mock}
+            ${ringed}=    Set Variable    ${True}
+            Wait Until Element Is Visible    css:[data-slot="tour-ring"]    timeout=15s
+        ELSE
+            # Live: a stop whose control the account's roles hide shows its card without a ring.
+            ${ringed}=    Run Keyword And Return Status    Wait Until Element Is Visible    css:[data-slot="tour-ring"]    timeout=10s
+        END
+        IF    ${ringed}
+            # The card is placed once its stop's control is on screen (a stop that opens a page draws it a moment later).
+            Wait Until Keyword Succeeds    5s    250ms
+            ...    Element Attribute Value Should Be    css:[data-slot="tour-card"]    data-placement    beside
+        END
         Verify No Horizontal Overflow
         IF    ${index} < 6
             Click Role Element    button    Next    within=[data-slot="tour-card"]
@@ -557,9 +583,13 @@ First-Hour Tour Offer Starts General Tour Walks All 7 Stops And Persists Across 
         END
     END
     Wait Until Element Is Not Visible    css:[data-slot="tour-card"]    timeout=10s
-    ${saved}=    Get LocalStorage Item    ${FIRST_HOUR_TOUR_KEY}
+    ${saved}=    Get First Hour Tour State
     Should Contain    ${saved}    "status":"finished"
 
+    IF    not ${is_mock}
+        # The tour ended on Requests: back on the general (requester) brief before restarting.
+        Goto E2E App    protected/today?job=requester
+    END
     # Restart from Account menu, advance, reload (resumes), then Escape ends it
     Open Account Menu
     Click Role Element    menuitem    Take the 5-minute tour    within=[role="menu"]
@@ -574,211 +604,188 @@ First-Hour Tour Offer Starts General Tour Walks All 7 Stops And Persists Across 
     Wait Until Element Is Not Visible    css:[data-slot="tour-card"]    timeout=10s
 
 Top Bar Buttons Fit At 360 Logc2 Orders
-    [Tags]    mock_only    spec:apps
-    Require Mock Mode
+    [Tags]    spec:apps
     Top Bar Buttons Fit The Phone    360    protected/logc2/orders
 
 Top Bar Buttons Fit At 360 Naval
-    [Tags]    mock_only    spec:apps
-    Require Mock Mode
+    [Tags]    spec:apps
     Top Bar Buttons Fit The Phone    360    protected/naval
 
 Top Bar Buttons Fit At 360 Requests
-    [Tags]    mock_only    spec:apps
-    Require Mock Mode
+    [Tags]    spec:apps
     Top Bar Buttons Fit The Phone    360    protected/requests
 
 Top Bar Buttons Fit At 360 Watchlog View
-    [Tags]    mock_only    spec:apps
-    Require Mock Mode
+    [Tags]    spec:apps
     Top Bar Buttons Fit The Phone    360    protected/watchlog/view
 
 Top Bar Buttons Fit At 390 Logc2 Orders
-    [Tags]    mock_only    spec:apps
-    Require Mock Mode
+    [Tags]    spec:apps
     Top Bar Buttons Fit The Phone    390    protected/logc2/orders
 
 Top Bar Buttons Fit At 390 Naval
-    [Tags]    mock_only    spec:apps
-    Require Mock Mode
+    [Tags]    spec:apps
     Top Bar Buttons Fit The Phone    390    protected/naval
 
 Top Bar Buttons Fit At 390 Requests
-    [Tags]    mock_only    spec:apps
-    Require Mock Mode
+    [Tags]    spec:apps
     Top Bar Buttons Fit The Phone    390    protected/requests
 
 Top Bar Buttons Fit At 390 Watchlog View
-    [Tags]    mock_only    spec:apps
-    Require Mock Mode
+    [Tags]    spec:apps
     Top Bar Buttons Fit The Phone    390    protected/watchlog/view
 
 Single App Brand Returns Home At 1440x900
-    [Tags]    mock_only    spec:apps-way-back
-    Require Mock Mode
+    [Tags]    spec:apps-way-back
     Single App Brand Returns Home    1440    900
 
 Single App Brand Returns Home At 390x844
-    [Tags]    mock_only    spec:apps-way-back
-    Require Mock Mode
+    [Tags]    spec:apps-way-back
     Single App Brand Returns Home    390    844
 
 Single App Brand Returns Home At 768x1024
-    [Tags]    mock_only    spec:apps-way-back
-    Require Mock Mode
+    [Tags]    spec:apps-way-back
     Single App Brand Returns Home    768    1024
 
 All Four Links Return To The App Launcher At 390x844
-    [Tags]    mock_only    spec:apps-way-back
-    Require Mock Mode
+    [Tags]    spec:apps-way-back
     All Four Links Return To The App Launcher    390    844
 
 All Four Links Return To The App Launcher At 768x1024
-    [Tags]    mock_only    spec:apps-way-back
-    Require Mock Mode
+    [Tags]    spec:apps-way-back
     All Four Links Return To The App Launcher    768    1024
 
 Single App Redirect Explains Today And Remembers Dismissal At 390x844
-    [Tags]    mock_only    spec:apps
-    Require Mock Mode
+    [Tags]    spec:apps
     Single App Redirect Explains Today And Remembers Dismissal    390    844
 
 App Subtitles Describe Supply And Fit The Screen At 1440x900
-    [Tags]    mock_only    spec:apps
-    Require Mock Mode
+    [Tags]    spec:apps
     App Subtitles Describe Supply And Fit The Screen    1440    900
 
 App Subtitles Describe Supply And Fit The Screen At 390x844
-    [Tags]    mock_only    spec:apps
-    Require Mock Mode
+    [Tags]    spec:apps
     App Subtitles Describe Supply And Fit The Screen    390    844
 
 Supply Home Summary Fits The Screen At 1440x900
-    [Tags]    mock_only    spec:apps
-    Require Mock Mode
+    [Tags]    spec:apps
     Supply Home Summary Fits The Screen    1440    900
 
 Supply Home Summary Fits The Screen At 390x844
-    [Tags]    mock_only    spec:apps
-    Require Mock Mode
+    [Tags]    spec:apps
     Supply Home Summary Fits The Screen    390    844
 
 Find Orders With App Search At 1440x900
-    [Tags]    mock_only    spec:apps
-    Require Mock Mode
+    [Tags]    spec:apps
     Find Orders With App Search    1440    900
 
 Find Orders With App Search At 390x844
-    [Tags]    mock_only    spec:apps
-    Require Mock Mode
+    [Tags]    spec:apps
     Find Orders With App Search    390    844
 
 Open Orders From The LogC2 Home Tile At 1440x900
-    [Tags]    mock_only    spec:apps
-    Require Mock Mode
+    [Tags]    spec:apps
     Open Orders From The LogC2 Home Tile    1440    900
 
 Open Orders From The LogC2 Home Tile At 390x844
-    [Tags]    mock_only    spec:apps
-    Require Mock Mode
+    [Tags]    spec:apps
     Open Orders From The LogC2 Home Tile    390    844
 
 Event Manager Opens Exercises From LogC2 At 1440x900
     [Tags]    mock_only    spec:apps
-    Require Mock Mode
+    Require Mock Mode    ${REASON_EVENT_MANAGER}
     Event Manager Opens Exercises From LogC2    1440    900
 
 Event Manager Opens Exercises From LogC2 At 390x844
     [Tags]    mock_only    spec:apps
-    Require Mock Mode
+    Require Mock Mode    ${REASON_EVENT_MANAGER}
     Event Manager Opens Exercises From LogC2    390    844
 
 Supervisor Switches Between MEU And TCPT At 1440x900
-    [Tags]    mock_only    spec:apps
-    Require Mock Mode
+    [Tags]    spec:apps
     Supervisor Switches Between MEU And TCPT    1440    900
 
 Supervisor Switches Between MEU And TCPT At 390x844
-    [Tags]    mock_only    spec:apps
-    Require Mock Mode
+    [Tags]    spec:apps
     Supervisor Switches Between MEU And TCPT    390    844
 
 Cross App Deep Link And Search Select The Owning App At 1440x900
-    [Tags]    mock_only    spec:apps
-    Require Mock Mode
+    [Tags]    spec:apps
     Cross App Deep Link And Search Select The Owning App    1440    900
 
 Cross App Deep Link And Search Select The Owning App At 390x844
-    [Tags]    mock_only    spec:apps
-    Require Mock Mode
+    [Tags]    spec:apps
     Cross App Deep Link And Search Select The Owning App    390    844
 
 Requester Creates And Opens A Utilities Request At 1440x900
     [Tags]    mock_only    spec:apps
-    Require Mock Mode
+    Require Mock Mode    ${REASON_WRITES_USR}
     Requester Creates And Opens A Utilities Request    1440    900
 
 Requester Creates And Opens A Utilities Request At 390x844
     [Tags]    mock_only    spec:apps
-    Require Mock Mode
+    Require Mock Mode    ${REASON_WRITES_USR}
     Requester Creates And Opens A Utilities Request    390    844
 
 Dispatcher Can Open Shared TCPT Tasks At 1440x900
     [Tags]    mock_only    spec:apps
-    Require Mock Mode
+    Require Mock Mode    ${REASON_ONE_APP_DISPATCHER}
     Dispatcher Can Open Shared TCPT Tasks    1440    900
 
 Dispatcher Can Open Shared TCPT Tasks At 390x844
     [Tags]    mock_only    spec:apps
-    Require Mock Mode
+    Require Mock Mode    ${REASON_ONE_APP_DISPATCHER}
     Dispatcher Can Open Shared TCPT Tasks    390    844
 
 Single App Dispatcher Sees Only TCPT Destinations At 390x844
     [Tags]    mock_only    spec:apps
-    Require Mock Mode
+    Require Mock Mode    ${REASON_ONE_APP_DISPATCHER}
     Single App Dispatcher Sees Only TCPT Destinations    390    844
 
 Select A Unit From Partial Name Suggestions At 1440x900
-    [Tags]    mock_only    spec:home-areas
-    Require Mock Mode
+    [Tags]    spec:home-areas
     Select A Unit From Partial Name Suggestions    1440    900
 
 Select A Unit From Partial Name Suggestions At 390x844
-    [Tags]    mock_only    spec:home-areas
-    Require Mock Mode
+    [Tags]    spec:home-areas
     Select A Unit From Partial Name Suggestions    390    844
 
 Driver Sees Four Live Areas At 1440x900
-    [Tags]    mock_only    spec:home-areas
-    Require Mock Mode
+    [Tags]    spec:home-areas
     Driver Sees Four Live Areas    1440    900
 
 Driver Sees Four Live Areas At 390x844
-    [Tags]    mock_only    spec:home-areas
-    Require Mock Mode
+    [Tags]    spec:home-areas
     Driver Sees Four Live Areas    390    844
 
 Phone Tile Picker Persists Pin And Unpin
-    [Tags]    mock_only    spec:home-areas
-    Require Mock Mode
+    [Documentation]    On a phone, Choose your tiles pins a tile and unpins it, each kept across a reload (localStorage only).
+    ...                Live: pins the first tile the account can still pin (skipped when none can be) instead of the mock's
+    ...                Maintenance and motor pool, without the mock's "4 of 8" count.
+    [Tags]    spec:home-areas
+    ${is_mock}=    Is Mock Mode
     Open E2E Desktop Browser    width=390    height=844    navigate_to=protected/today?view=areas
-    FOR    ${action}    IN    pin    unpin
-        ${pinned}=    Wait For Role Element    region    Pinned
-        Click Role Element    button    Choose your tiles    within=${pinned}
-        ${dialog}=    Wait For Role Element    dialog    Choose your tiles
-        Click Role Element    checkbox    /^Maintenance and motor pool/    within=${dialog}
-        IF    $action == 'pin'
-            Verify Element Contains Text    [role="dialog"] [role="status"]    4 of 8 pinned.
+    IF    ${is_mock}
+        FOR    ${action}    IN    pin    unpin
+            ${pinned}=    Wait For Role Element    region    Pinned
+            Click Role Element    button    Choose your tiles    within=${pinned}
+            ${dialog}=    Wait For Role Element    dialog    Choose your tiles
+            Click Role Element    checkbox    /^Maintenance and motor pool/    within=${dialog}
+            IF    $action == 'pin'
+                Verify Element Contains Text    [role="dialog"] [role="status"]    4 of 8 pinned.
+            END
+            Click Role Element    button    Done    within=${dialog}
+            Reload Page
+            Wait For App Shell
+            ${pinned}=    Wait For Role Element    region    Pinned
+            IF    $action == 'pin'
+                Verify Role Element Visible    link    /Maintenance and motor pool/    within=${pinned}
+            ELSE
+                Verify Role Element Hidden    link    /Maintenance and motor pool/    within=${pinned}
+            END
         END
-        Click Role Element    button    Done    within=${dialog}
-        Reload Page
-        Wait For App Shell
-        ${pinned}=    Wait For Role Element    region    Pinned
-        IF    $action == 'pin'
-            Verify Role Element Visible    link    /Maintenance and motor pool/    within=${pinned}
-        ELSE
-            Verify Role Element Hidden    link    /Maintenance and motor pool/    within=${pinned}
-        END
+    ELSE
+        Live Tile Picker Pins And Unpins
     END
     Click Role Element    tab    Today
     Wait Until Element Is Visible    css:[data-slot="today-headline"]
@@ -787,7 +794,7 @@ Phone Tile Picker Persists Pin And Unpin
 
 Phone Supervisor Home Separates TCPT And LogC2 Areas
     [Tags]    mock_only    spec:home-areas
-    Require Mock Mode
+    Require Mock Mode    ${REASON_S4_HOME}
     Open E2E Desktop Browser    width=390    height=844    home_view=${NONE}    navigate_to=protected/today
     Verify Role Element Visible    tab    All areas    selected=${True}
     Check Area Titles    Pinned    Requests    Transportation    Readiness
@@ -806,7 +813,7 @@ Phone Supervisor Home Separates TCPT And LogC2 Areas
     Goto E2E App    protected/apps/logc2
     Verify Element Contains Text    [data-slot="app-home-title"]    LogC2
     Verify Role Element Hidden    tablist    Home view
-    Check Area Titles    Command and control    Orders    Task organization    Battle management    LogC2 Factory TEEP    Operation planning
+    Check Area Titles    Command and control    Orders    Unit alerts    Task organization    Battle management    LogC2 Factory TEEP    Operation planning
     Element Attribute Value Should Be    css:[data-tile="orders"]    data-status    live
     Element Attribute Value Should Be    css:[data-tile="task-org"]    data-status    live
     Element Attribute Value Should Be    css:[data-tile="battle"]    data-status    coming
@@ -822,19 +829,24 @@ Phone Supervisor Home Separates TCPT And LogC2 Areas
 
 Dispatcher Starts From Home Tiles And More Menu At 390x844
     [Tags]    mock_only    spec:start-here
-    Require Mock Mode
+    Require Mock Mode    ${REASON_DISPATCHER_JOB}
     Dispatcher Starts From Home Tiles And More Menu    390    844
 
 Dispatcher Starts From Home Tiles And More Menu At 768x1024
     [Tags]    mock_only    spec:start-here
-    Require Mock Mode
+    Require Mock Mode    ${REASON_DISPATCHER_JOB}
     Dispatcher Starts From Home Tiles And More Menu    768    1024
 
 Driver Restarts The Tour From Account Menu
-    [Tags]    mock_only    spec:driver-brief
-    Require Mock Mode
-    Open E2E Desktop Browser    first_hour_tour_offered=${False}    navigate_to=protected/today?job=driver
-    Click Role Element    button    No thanks    within=[role="dialog"]
+    [Documentation]    The Driver brief's tour restarts from the Account menu. Live: no first-sign-in offer to decline.
+    [Tags]    spec:driver-brief
+    ${is_mock}=    Is Mock Mode
+    IF    ${is_mock}
+        Open E2E Desktop Browser    first_hour_tour_offered=${False}    navigate_to=protected/today?job=driver
+        Click Role Element    button    No thanks    within=[role="dialog"]
+    ELSE
+        Open E2E Desktop Browser    navigate_to=protected/today?job=driver
+    END
     Open Account Menu
     Click Role Element    menuitem    Take the 5-minute tour
     Verify Role Element Visible    dialog    You're signed in
@@ -843,26 +855,68 @@ Driver Restarts The Tour From Account Menu
     Verify Role Element Visible    dialog    My next trip
 
 Driver Tour Fits Portrait Phone
-    [Tags]    mock_only    spec:driver-brief
-    Require Mock Mode
+    [Tags]    spec:driver-brief
     Start And Walk Job Tour    driver    driver    []    390    844    ${True}
 
 Driver Tour Fits Landscape Phone
-    [Tags]    mock_only    spec:driver-brief
-    Require Mock Mode
+    [Tags]    spec:driver-brief
     Start And Walk Job Tour    driver    driver    []    844    390    ${True}
 
 Dispatcher Job Tour Covers All Seven Stops
-    [Tags]    mock_only    spec:first-hour-tour
-    Require Mock Mode
+    [Tags]    spec:first-hour-tour
     Start And Walk Job Tour    dispatcher    dispatcher    []    1440    900    ${False}
 
 Watch Job Tour Covers All Seven Stops
-    [Tags]    mock_only    spec:first-hour-tour
-    Require Mock Mode
+    [Tags]    spec:first-hour-tour
     Start And Walk Job Tour    watch    coc    ["WATCHOFFICER"]    1440    900    ${False}
 
 *** Keywords ***
+Verify Mock Rail Sections And Admin App
+    [Documentation]    Mock: the seeded user's exact TCPT rail, then the Admin app's Home + People rail and links.
+    ${rail_labels}=    Execute Javascript
+    ...    return Array.from(document.querySelectorAll('nav[aria-label="Main"] [data-slot="rail"] button[data-section]')).map((b) => b.innerText.trim());
+    Should Be Equal    ${rail_labels}    ${MOCK_USER_SECTIONS_SHORT}
+
+    Goto E2E App    protected/apps/admin
+    ${admin_rail}=    Execute Javascript
+    ...    return Array.from(document.querySelectorAll('nav[aria-label="Main"] [data-slot="rail"] button[data-section]')).map((b) => b.innerText.trim());
+    @{expected_admin}=    Create List    Home    People
+    Should Be Equal    ${admin_rail}    ${expected_admin}
+    ${home_current}=    Get Role Element Attribute    button    Home    aria-current    exact=${True}    within=nav[aria-label="Main"] [data-slot="rail"]
+    Should Be Equal    ${home_current}    true
+
+    Open Desktop Rail Flyout    People
+    Verify Role Element Visible    link    /^Feedback/    within=[data-slot="nav-flyout"]
+    Press Key Combo    Escape
+    Open Desktop Rail Flyout    Home
+    ${admin_href}=    Get Role Element Attribute    link    Admin home    href    within=[data-slot="nav-flyout"]
+    Should Match Regexp    ${admin_href}    /protected/admin$
+    Press Key Combo    Escape
+
+Verify Live Rail Sections And Admin App
+    [Documentation]    Live: the rail is non-empty and led by Home; the Admin app (skipped when refused) has Home current,
+    ...                and in the classic menu Home's flyout links Admin home.
+    ${rail_labels}=    Execute Javascript
+    ...    return Array.from(document.querySelectorAll('nav[aria-label="Main"] [data-slot="rail"] button[data-section]')).map((b) => b.innerText.trim());
+    Should Not Be Empty    ${rail_labels}
+    Should Be Equal    ${rail_labels}[0]    Home
+    Goto E2E App    protected/apps/admin
+    Skip If Access Denied    the Admin app
+    ${admin_rail}=    Execute Javascript
+    ...    return Array.from(document.querySelectorAll('nav[aria-label="Main"] [data-slot="rail"] button[data-section]')).map((b) => b.innerText.trim());
+    Should Not Be Empty    ${admin_rail}
+    Should Be Equal    ${admin_rail}[0]    Home
+    Verify Element Contains Text    header [data-slot="app-switcher"]    Admin
+    ${home_current}=    Get Role Element Attribute    button    Home    aria-current    exact=${True}    within=nav[aria-label="Main"] [data-slot="rail"]
+    Should Be Equal    ${home_current}    true
+    ${simplified}=    Is Simplified Navigation
+    IF    not ${simplified}
+        Open Desktop Rail Flyout    Home
+        ${admin_href}=    Get Role Element Attribute    link    Admin home    href    within=[data-slot="nav-flyout"]
+        Should Match Regexp    ${admin_href}    /protected/admin$
+        Press Key Combo    Escape
+    END
+
 Verify Single H1 On Route
     [Documentation]    Navigates to path and verifies exactly one <h1> exists on the page matching expected title.
     [Arguments]        ${path}    ${expected_title}
@@ -871,24 +925,49 @@ Verify Single H1 On Route
     ${h1_count}=    Execute Javascript    return document.querySelectorAll('h1').length;
     Should Be Equal As Integers    ${h1_count}    1    Expected exactly one <h1> on /${path}, found ${h1_count}
 
+Button Should Fit The Width
+    [Arguments]    ${button}
+    ${box}=    Execute Javascript    const r=arguments[0].getBoundingClientRect(); return {left: r.left, right: r.right, width: r.width, inner: innerWidth};    ARGUMENTS    ${button}
+    Should Be True    $box['width'] > 0 and $box['left'] >= 0 and $box['right'] <= $box['inner']    The button is off screen: ${box}
+
 Top Bar Buttons Fit The Phone
     [Arguments]    ${width}    ${route}
+    [Documentation]    The top bar's buttons stay on screen at a phone width. Live: the app switcher is checked only when
+    ...                the account has two apps or more; a refused route still has the same top bar.
+    ${is_mock}=    Is Mock Mode
     Open E2E Desktop Browser    roles=${ADMIN_STAFF_ROLES}    width=${width}    height=800    navigate_to=${route}
     ${header}=    Wait For Role Element    banner
-    ${switch}=    Get WebElement    css:header [data-slot="app-switcher"]
+    @{buttons}=    Create List
+    IF    ${is_mock}
+        ${switch}=    Get WebElement    css:header [data-slot="app-switcher"]
+        Append To List    ${buttons}    ${switch}
+    ELSE
+        ${switches}=    Get WebElements    css:header [data-slot="app-switcher"]
+        IF    $switches
+            Append To List    ${buttons}    ${switches}[0]
+        END
+    END
     ${search}=    Wait For Role Element    button    Search and create    within=${header}
     ${account}=    Wait For Role Element    button    /^Account menu/    within=${header}
-    FOR    ${button}    IN    ${switch}    ${search}    ${account}
+    Append To List    ${buttons}    ${search}    ${account}
+    # The browser signs in wide and is then sized down: the top bar is measured once it has laid out at ${width}.
+    FOR    ${button}    IN    @{buttons}
         Element Should Be Visible    ${button}
-        ${fits}=    Execute Javascript    const r=arguments[0].getBoundingClientRect(); return r.width > 0 && r.left >= 0 && r.right <= innerWidth;    ARGUMENTS    ${button}
-        Should Be True    ${fits}
+        Wait Until Keyword Succeeds    5s    250ms    Button Should Fit The Width    ${button}
     END
     Verify No Horizontal Overflow
 
 Single App Brand Returns Home
     [Arguments]    ${width}    ${height}
-    Open E2E Desktop Browser    roles=${DISPATCHER_ROLES}    width=${width}    height=${height}    navigate_to=protected/requests
-    Wait Until Element Is Visible    css:[data-slot="sample-data-chip"]
+    [Documentation]    A one-app user's GLADM mark returns to Today, with no way to All apps. Local: signs in as the one-app
+    ...                demo.dispatcher. Live: skipped when the account has two apps or more (the System Support account has every app).
+    ${is_mock}=    Is Mock Mode
+    Open E2E Desktop Browser    roles=${DISPATCHER_ROLES}    width=${width}    height=${height}    local_user=${LOCAL_ONE_APP_USER}    navigate_to=protected/requests
+    IF    ${is_mock}
+        Wait Until Element Is Visible    css:[data-slot="sample-data-chip"]
+    ELSE
+        Skip If Multi App
+    END
     Page Should Not Contain Element    css:[data-slot="app-switcher"], [data-slot="rail-all-apps"]
     Verify Role Element Hidden    link    All apps
     IF    int($width) < 1024
@@ -904,8 +983,15 @@ Single App Brand Returns Home
 
 All Four Links Return To The App Launcher
     [Arguments]    ${width}    ${height}
+    [Documentation]    The four ways back to Your apps from TCPT. Live: skipped when the account has one app or can't open TCPT.
+    ${is_mock}=    Is Mock Mode
     Open E2E Desktop Browser    roles=${ADMIN_STAFF_ROLES}    width=${width}    height=${height}    navigate_to=protected/apps/tcpt
-    Wait Until Element Is Visible    css:[data-slot="sample-data-chip"]
+    IF    ${is_mock}
+        Wait Until Element Is Visible    css:[data-slot="sample-data-chip"]
+    ELSE
+        Skip Unless Multi App
+        Skip If Access Denied    TCPT
+    END
     Wait Until Element Is Visible    css:[data-slot="app-switcher-grid"]
     Verify Role Element Visible    button    /Switch app or go to All apps/
     Element Attribute Value Should Be    css:[data-slot="app-switcher"]    aria-haspopup    menu
@@ -929,7 +1015,13 @@ All Four Links Return To The App Launcher
 
 Single App Redirect Explains Today And Remembers Dismissal
     [Arguments]    ${width}    ${height}
-    Open E2E Desktop Browser    roles=${DISPATCHER_ROLES}    width=${width}    height=${height}    navigate_to=protected/apps
+    [Documentation]    A one-app user sent from /protected/apps to Today is told why until they dismiss it. Local: signs in as
+    ...                the one-app demo.dispatcher. Live: skipped when the account has two apps or more (it stays on Your apps).
+    ${is_mock}=    Is Mock Mode
+    Open E2E Desktop Browser    roles=${DISPATCHER_ROLES}    width=${width}    height=${height}    local_user=${LOCAL_ONE_APP_USER}    navigate_to=protected/apps
+    IF    not ${is_mock}
+        Skip If Multi App
+    END
     Wait For Url Pattern    /protected/today
     Verify Element Contains Text    [data-slot="no-apps-notice"]    Your role uses Today as its home, so Apps isn't shown.
     ${url}=    Get Location
@@ -943,11 +1035,21 @@ Single App Redirect Explains Today And Remembers Dismissal
 
 App Subtitles Describe Supply And Fit The Screen
     [Arguments]    ${width}    ${height}
+    [Documentation]    The Apps page's one-line subtitles: Supply's names LOGSTAT, each is one line on a phone.
+    ...                Live: needs the Apps page with a Supply tile (skipped otherwise); counts the account's own tiles.
+    ${is_mock}=    Is Mock Mode
     Open E2E Desktop Browser    roles=["GENERALUSER","UNITSUPERVISOR"]    width=${width}    height=${height}    navigate_to=protected/apps
+    IF    not ${is_mock}
+        Skip Unless App Tile    supply
+    END
     Verify Element Contains Text    [data-app="supply"] [data-slot="app-blurb"]    LOGSTAT
     Verify Role Element Visible    link    /Supply.*LOGSTAT/
     ${lines}=    Execute Javascript    return Array.from(document.querySelectorAll('[data-slot="app-tile"] [data-slot="app-blurb"]'), e => Math.round(e.getBoundingClientRect().height / parseFloat(getComputedStyle(e).lineHeight)));
-    Should Be True    len($lines) >= 9
+    IF    ${is_mock}
+        Should Be True    len($lines) >= 8
+    ELSE
+        Should Be True    len($lines) >= 2
+    END
     IF    int($width) < 768
         Should Be True    set($lines) == {1}
     END
@@ -956,16 +1058,31 @@ App Subtitles Describe Supply And Fit The Screen
 
 Supply Home Summary Fits The Screen
     [Arguments]    ${width}    ${height}
+    [Documentation]    Supply's Home leads with the stock at a glance. Live: needs a Supply tile and LOGSTAT access (skipped
+    ...                otherwise); the unit's stock table shows only when it has reported, else the glance says so.
+    ${is_mock}=    Is Mock Mode
     Open E2E Desktop Browser    roles=["GENERALUSER","UNITSUPERVISOR"]    width=${width}    height=${height}    navigate_to=protected/apps
+    IF    not ${is_mock}
+        Skip Unless App Tile    supply
+    END
     Open Launcher Tile    supply    Supply
-    Verify Role Element Visible    table    Status by class of supply    within=[data-slot="supply-glance"]
+    IF    ${is_mock}
+        Verify Role Element Visible    table    Status by class of supply    within=[data-slot="supply-glance"]
+    ELSE
+        Verify Live Supply Glance Settled
+    END
     Verify Role Element Visible    link    Open LOGSTAT    within=[data-slot="supply-glance"]
     Verify No Horizontal Overflow
     Run Accessibility Audit
 
 Find Orders With App Search
     [Arguments]    ${width}    ${height}
+    [Documentation]    Search finds LogC2's Orders from inside LogC2. Live: needs a LogC2 tile on Your apps (skipped otherwise).
+    ${is_mock}=    Is Mock Mode
     Open E2E Desktop Browser    roles=${ADMIN_STAFF_ROLES}    width=${width}    height=${height}    navigate_to=protected/apps
+    IF    not ${is_mock}
+        Skip Unless App Tile    logc2
+    END
     Open Launcher Tile    logc2    LogC2
     Goto E2E App    protected/today
     IF    int($width) > 768
@@ -979,15 +1096,25 @@ Find Orders With App Search
 
 Open Orders From The LogC2 Home Tile
     [Arguments]    ${width}    ${height}
+    [Documentation]    LogC2's Home has a live Orders tile and its menu links Orders. Live: needs a LogC2 tile on Your apps
+    ...                (skipped otherwise); checks Orders only, not the other tiles the mock's staff roles show.
+    ${is_mock}=    Is Mock Mode
     Open E2E Desktop Browser    roles=${ADMIN_STAFF_ROLES}    width=${width}    height=${height}    navigate_to=${EMPTY}
+    IF    not ${is_mock}
+        Skip Unless App Tile    logc2
+    END
     Verify Apps Landing
-    Wait Until Element Is Visible    css:[data-app="admin"]
+    IF    ${is_mock}
+        Wait Until Element Is Visible    css:[data-app="admin"]
+    END
     Open Launcher Tile    logc2    LogC2
     Element Attribute Value Should Be    css:[data-tile="orders"]    data-status    live
-    Element Attribute Value Should Be    css:[data-tile="ground-troops"]    data-status    live
+    IF    ${is_mock}
+        Element Attribute Value Should Be    css:[data-tile="ground-troops"]    data-status    live
+    END
     ${links}=    Collect Current App Menu Links    ${width}
     Should Contain    ${links}    /sgen-tcp/protected/logc2/orders
-    IF    int($width) >= 768
+    IF    ${is_mock} and int($width) >= 768
         Element Attribute Value Should Be    css:[data-tile="task-org"]    data-status    live
         Should Contain    ${links}    /sgen-tcp/protected/logc2/task-org
         Should Contain    ${links}    /sgen-tcp/protected/logc2/ground-troops
@@ -1012,13 +1139,27 @@ Event Manager Opens Exercises From LogC2
 
 Supervisor Switches Between MEU And TCPT
     [Arguments]    ${width}    ${height}
+    [Documentation]    From Your apps into MEU/ARG (its own menu, no TCPT pages), then back to TCPT with the switcher.
+    ...                Live: needs TCPT and MEU/ARG tiles (skipped otherwise); the tile list is the account's own, not the mock's 8.
+    ${is_mock}=    Is Mock Mode
     Open E2E Desktop Browser    roles=["GENERALUSER","UNITSUPERVISOR"]    width=${width}    height=${height}    navigate_to=${EMPTY}
+    IF    not ${is_mock}
+        Skip Unless App Tile    tcpt
+        Skip Unless App Tile    meu
+    END
     Verify Apps Landing
     ${titles}=    Execute Javascript    return Array.from(document.querySelectorAll('[data-slot="app-tile"] [data-slot="app-title"]'), el => el.textContent.trim());
-    ${expected}=    Create List    TCPT    MEU/ARG    LogC2    Future ops    War Reserve    Supply    ItemEyes    Utilities    Watch floor
-    Should Be Equal    ${titles}    ${expected}
+    IF    ${is_mock}
+        ${expected}=    Create List    TCPT    MEU/ARG    LogC2    Future ops    War Reserve    Supply    Utilities    Watch floor
+        Should Be Equal    ${titles}    ${expected}
+    ELSE
+        List Should Contain Value    ${titles}    TCPT
+        List Should Contain Value    ${titles}    MEU/ARG
+    END
     Wait Until Element Is Visible    css:[data-slot="apps-summary"]
-    Verify Element Contains Text    [data-app="tcpt"] [data-slot="app-waiting"]    things? waiting on you|Nothing waiting    is_regex=${True}
+    IF    ${is_mock} or int($width) >= 768
+        Verify Element Contains Text    [data-app="tcpt"] [data-slot="app-waiting"]    things? waiting on you|Nothing waiting    is_regex=${True}
+    END
     Open Launcher Tile    meu    MEU/ARG
     Wait Until Element Is Visible    css:[data-tile="naval"]
     Page Should Not Contain Element    css:[data-tile="requests"]
@@ -1027,7 +1168,12 @@ Supervisor Switches Between MEU And TCPT
     Should Be True    not any(path in link for link in $links for path in ('/protected/requests','/protected/missions','/protected/dispatch'))
     Click Element    css:[data-slot="app-switcher"]
     ${items}=    Get Element Count    css:[data-slot="app-switcher-item"]
-    Should Be Equal As Integers    ${items}    9
+    IF    ${is_mock}
+        Should Be Equal As Integers    ${items}    8
+    ELSE
+        ${tile_count}=    Get Length    ${titles}
+        Should Be Equal As Integers    ${items}    ${tile_count}
+    END
     Verify Element Contains Text    [data-slot="app-switcher-item"][aria-current="true"]    MEU/ARG
     Click Role Element    menuitem    /TCPT/
     Wait For Url Pattern    /protected/today
@@ -1037,9 +1183,21 @@ Supervisor Switches Between MEU And TCPT
 
 Cross App Deep Link And Search Select The Owning App
     [Arguments]    ${width}    ${height}
+    [Documentation]    A deep link into MEU/ARG from TCPT switches the app with a note; search offers the other app's page.
+    ...                Live: needs TCPT and MEU/ARG (skipped when either is refused or the account has one app).
+    ${is_mock}=    Is Mock Mode
     Open E2E Desktop Browser    roles=["GENERALUSER","UNITSUPERVISOR"]    width=${width}    height=${height}    navigate_to=protected/apps/tcpt
-    Set LocalStorage On Init    gladm.app.mock.user    tcpt
+    IF    ${is_mock}
+        Set LocalStorage On Init    gladm.app.mock.user    tcpt
+    ELSE
+        Skip Unless Multi App
+        Skip If Access Denied    TCPT
+        Keep Live Current App On Reload    tcpt
+    END
     Goto E2E App    protected/naval/offload
+    IF    not ${is_mock}
+        Skip If Access Denied    MEU/ARG offload (/protected/naval/offload)
+    END
     Verify Element Contains Text    [data-slot="app-switcher"]    MEU/ARG
     Verify Element Contains Text    [data-slot="app-switched"]    You're now in MEU/ARG
     ${fits}=    Execute Javascript    return document.querySelector('[data-slot="app-switched"]').getBoundingClientRect().bottom <= document.querySelector('main').getBoundingClientRect().top + 1;
@@ -1177,6 +1335,8 @@ Collect Current App Menu Links
         ${sheet}=    Execute Javascript    return Array.from(document.querySelectorAll('[data-slot="nav-sheet"] a[href]'), a => a.getAttribute('href'));
         Append To List    ${links}    @{sheet}
         Press Key Combo    Escape
+        # The sheet slides away after Escape; a tap before it has gone lands on the sheet, not the page.
+        Wait Until Page Does Not Contain Element    css:[data-slot="nav-sheet"]    timeout=5s
     ELSE
         ${sections}=    Execute Javascript    return Array.from(document.querySelectorAll('[data-slot="rail"] button[data-section]'), b => b.innerText.trim());
         Should Not Be Empty    ${sections}
@@ -1192,12 +1352,23 @@ Collect Current App Menu Links
 
 Select A Unit From Partial Name Suggestions
     [Arguments]    ${width}    ${height}
+    [Documentation]    Home's unit picker finds a unit from part of its name and reads for it (?unit= in the address only).
+    ...                Live: skipped when the account has one unit (no picker) or the list offers fewer than two units.
+    ${is_mock}=    Is Mock Mode
     Open E2E Desktop Browser    width=${width}    height=${height}    navigate_to=protected/today
+    IF    not ${is_mock}
+        ${picker}=    Run Keyword And Return Status    Wait For Role Element    combobox    Unit    within=[data-slot="unit-chip"]    timeout=20
+        Skip If    not ${picker}    The live account has no unit picker on Home (it sees one unit only).
+    END
     ${box}=    Wait For Role Element    combobox    Unit    within=[data-slot="unit-chip"]
     ${old}=    Get Value    ${box}
     Should Not Be Empty    ${old}
     Click Element    ${box}
     ${list}=    Wait For Role Element    listbox    Unit suggestions
+    IF    not ${is_mock}
+        ${options}=    Run Keyword And Return Status    Wait For Role Element    option    within=${list}    index=1    timeout=10
+        Skip If    not ${options}    The live account's unit picker lists fewer than two units.
+    END
     ${second}=    Wait For Role Element    option    within=${list}    index=1
     ${name}=    Execute Javascript    return arguments[0].querySelector('span').textContent.replace(/^[\\s–]+/, '');    ARGUMENTS    ${second}
     ${query}=    Evaluate    $name[:max(3,len($name)-1)]
@@ -1213,15 +1384,28 @@ Select A Unit From Partial Name Suggestions
 
 Driver Sees Four Live Areas
     [Arguments]    ${width}    ${height}
+    [Documentation]    The Driver brief's All areas: the driver's own live tiles, suggested pins first, no legend.
+    ...                Live: ?job=driver works for any account; checks that every tile is live and the Pinned group
+    ...                shows, not the mock's exact four tiles and titles.
+    ${is_mock}=    Is Mock Mode
     Open E2E Desktop Browser    width=${width}    height=${height}    navigate_to=protected/today?job=driver
     Verify Role Element Visible    tab    Today    selected=${True}
     Click Role Element    tab    All areas
-    ${tiles}=    Get Element Count    css:[data-slot="area-tile"]
-    Should Be Equal As Integers    ${tiles}    4
-    ${live}=    Get Element Count    css:[data-slot="area-tile"][data-status="live"]
-    Should Be Equal As Integers    ${live}    4
-    Check Area Titles    Pinned    Transportation    Maintenance and motor pool
-    Verify Role Element Visible    region    Your other areas
+    IF    ${is_mock}
+        ${tiles}=    Get Element Count    css:[data-slot="area-tile"]
+        Should Be Equal As Integers    ${tiles}    4
+        ${live}=    Get Element Count    css:[data-slot="area-tile"][data-status="live"]
+        Should Be Equal As Integers    ${live}    4
+        Check Area Titles    Pinned    Transportation    Maintenance and motor pool
+        Verify Role Element Visible    region    Your other areas
+    ELSE
+        Wait Until Element Is Visible    css:[data-slot="area-tile"]    timeout=15s
+        ${tiles}=    Get Element Count    css:[data-slot="area-tile"]
+        ${live}=    Get Element Count    css:[data-slot="area-tile"][data-status="live"]
+        Should Be True    ${tiles} > 0
+        Should Be Equal As Integers    ${live}    ${tiles}    Every Driver tile should be live
+        Verify Role Element Visible    region    Pinned
+    END
     Page Should Not Contain Element    css:[data-slot="areas-legend"]
     Verify No Horizontal Overflow
     Run Accessibility Audit
@@ -1263,9 +1447,19 @@ Dispatcher Starts From Home Tiles And More Menu
 
 Start And Walk Job Tour
     [Arguments]    ${tour}    ${job}    ${roles}    ${width}    ${height}    ${touch}
-    Open E2E Desktop Browser    first_hour_tour_offered=${False}    today_job=${job}    extra_roles=${roles}
-    ...    width=${width}    height=${height}    touch=${touch}    fixed_map_tiles=${True}    navigate_to=protected/today
-    Click Role Element    button    Take the tour    within=[role="dialog"]
+    [Documentation]    Walks a job's tour. Mock: the first-sign-in offer, with the job and extra roles seeded.
+    ...                Live: the brief is picked with ?job= (any account may open any brief but Safety) and the
+    ...                tour starts from the Account menu; skipped when the brief's app is refused.
+    ${is_mock}=    Is Mock Mode
+    IF    ${is_mock}
+        Open E2E Desktop Browser    first_hour_tour_offered=${False}    today_job=${job}    extra_roles=${roles}
+        ...    width=${width}    height=${height}    touch=${touch}    fixed_map_tiles=${True}    navigate_to=protected/today
+        Click Role Element    button    Take the tour    within=[role="dialog"]
+    ELSE
+        Open E2E Desktop Browser    width=${width}    height=${height}    touch=${touch}    navigate_to=protected/today?job=${job}
+        Skip If Access Denied    the ${job} brief's app
+        Start Tour From Account Menu
+    END
     Walk All Tour Stops    ${tour}    ${width}
 
 Walk All Tour Stops
@@ -1296,7 +1490,7 @@ Walk All Tour Stops
         Verify Tour Stop    ${tour}    7    help    Help is always here    ${NONE}    ${width}
     END
     Wait Until Element Is Not Visible    css:[data-slot="tour-card"]
-    ${saved}=    Get LocalStorage Item    ${FIRST_HOUR_TOUR_KEY}
+    ${saved}=    Get First Hour Tour State
     ${record}=    Evaluate    json.loads($saved)    modules=json
     Should Be Equal    ${record}[status]    finished
     Should Be Equal    ${record}[tour]    ${tour}
@@ -1316,10 +1510,144 @@ Verify Tour Stop
             Wait Until Element Is Visible    css:[data-slot="moving-now"] > button
         END
     END
+    ${placement}=    Set Variable If    ${{int($width) < 768}}    sheet    beside
+    # The card sits in the corner until the stop's page has loaded its anchor (live pages can take a few seconds).
+    Wait Until Keyword Succeeds    20s    500ms    Element Attribute Value Should Be    css:[data-slot="tour-card"]    data-placement    ${placement}
     ${fits}=    Execute Javascript    const r=document.querySelector('[data-slot="tour-card"]').getBoundingClientRect(); return r.left >= 0 && r.top >= 0 && r.right <= innerWidth + 1 && r.bottom <= innerHeight + 1;
     Should Be True    ${fits}
-    ${placement}=    Set Variable If    ${{int($width) < 768}}    sheet    beside
-    Element Attribute Value Should Be    css:[data-slot="tour-card"]    data-placement    ${placement}
     Verify No Horizontal Overflow
     ${action}=    Set Variable If    ${{int($index) == 7}}    Finish    Next
     Click Role Element    button    ${action}    within=${dialog}
+
+Skip If Access Denied
+    [Documentation]    Live: skips when GLADM shows its access-denied page (the account can't open ${what}).
+    [Arguments]    ${what}
+    Run Keyword And Ignore Error    Wait Until Page Contains Element    css:main h1    timeout=15s
+    ${denied}=    Execute Javascript
+    ...    const h = document.querySelector('main h1') || document.querySelector('h1');
+    ...    return !!h && /is not available to you|can[\\u2019']t open this page/.test(h.textContent || '');
+    Skip If    ${denied}    The live account can't open ${what}: GLADM shows its access-denied page.
+
+Skip If Multi App
+    [Documentation]    Live: skips a one-app check when the account has two apps or more (an app switcher shows).
+    ${multi}=    Run Keyword And Return Status    Wait Until Page Contains Element    css:header [data-slot="app-switcher"]    timeout=5s
+    Skip If    ${multi}    The live account has two apps or more (an app switcher shows); this checks a one-app user, which the mock seeds.
+
+Skip Unless Multi App
+    [Documentation]    Live: skips a multi-app check when the account has one app (no app switcher).
+    ${multi}=    Run Keyword And Return Status    Wait Until Page Contains Element    css:header [data-slot="app-switcher"]    timeout=10s
+    Skip If    not ${multi}    The live account has one app (no app switcher); this checks the way back to Your apps for two apps or more.
+
+Skip Unless App Tile
+    [Documentation]    Live: on Your apps, skips unless the account has the given app's tile.
+    [Arguments]    ${app}
+    ${on_apps}=    Run Keyword And Return Status    Wait Until Page Contains Element    css:[data-slot="app-tile"]    timeout=15s
+    Skip If    not ${on_apps}    The live account has no Your apps page (one app), so it has no ${app} tile.
+    ${count}=    Get Element Count    css:[data-slot="app-tile"][data-app="${app}"]
+    Skip If    ${count} == 0    The live account has no ${app} app on Your apps.
+
+Verify Live Supply Glance Settled
+    [Documentation]    Live: Supply Home's stock at a glance finishes loading into its table, or says the unit has no
+    ...                LOGSTAT yet; a failed read fails. Skipped when the glance isn't shown (no LOGSTAT access).
+    ${shown}=    Run Keyword And Return Status    Wait Until Page Contains Element    css:[data-slot="supply-glance"]    timeout=15s
+    Skip If    not ${shown}    The live account's Supply Home has no stock at a glance (shown only to users who can open LOGSTAT).
+    Wait Until Keyword Succeeds    30s    0.5s    Supply Glance Should Have Settled
+    ${state}=    Get Supply Glance State
+    Should Not Be Equal    ${state}    error    Supply Home couldn't load the stock at a glance
+
+Supply Glance Should Have Settled
+    ${state}=    Get Supply Glance State
+    Should Not Be Equal    ${state}    loading
+
+Get Supply Glance State
+    ${state}=    Execute Javascript
+    ...    const g = document.querySelector('[data-slot="supply-glance"]');
+    ...    if (!g) return 'loading';
+    ...    if (g.querySelector('table')) return 'table';
+    ...    if (g.querySelector('[role="status"][aria-label^="Loading"]')) return 'loading';
+    ...    if (Array.from(g.querySelectorAll('h3')).some((h) => /load/i.test(h.textContent || ''))) return 'error';
+    ...    return 'empty';
+    RETURN    ${state}
+
+Keep Live Current App On Reload
+    [Documentation]    Live: after an app was opened, keeps the account's stored current app (gladm.app.<user>) on every
+    ...                load, as the mock does with gladm.app.mock.user.
+    [Arguments]    ${app}
+    ${app_key}=    Execute Javascript
+    ...    return Object.keys(localStorage).find((k) => k.startsWith('gladm.app.') && !k.endsWith('.mock.user')) || null;
+    IF    $app_key is not None
+        Set LocalStorage On Init    ${app_key}    ${app}
+    END
+
+Start Tour From Account Menu
+    [Documentation]    Starts the first-hour tour from the Account menu (the brief on the page, ?job=, picks the tour).
+    Open Account Menu
+    Click Role Element    menuitem    Take the 5-minute tour    within=[role="menu"]
+
+Get First Hour Tour State
+    [Documentation]    The stored first-hour tour state: the mock user's key, or on live the signed-in account's own.
+    ${is_mock}=    Is Mock Mode
+    IF    ${is_mock}
+        ${saved}=    Get LocalStorage Item    ${FIRST_HOUR_TOUR_KEY}
+        RETURN    ${saved}
+    END
+    ${saved}=    Execute Javascript
+    ...    const key = Object.keys(localStorage).find((k) => k.startsWith('gladm.firstHourTour.') && !k.endsWith('.mock.user'));
+    ...    return key ? localStorage.getItem(key) : null;
+    Should Not Be Equal    ${saved}    ${NONE}    No first-hour tour state stored for the live account
+    RETURN    ${saved}
+
+Live Tile Picker Pins And Unpins
+    [Documentation]    Live: in Choose your tiles, pins the first tile that can still be pinned, checks it leads Pinned
+    ...                after a reload, then unpins it and checks it left. Browser-only (localStorage); nothing is saved
+    ...                on the server.
+    Open Live Tile Chooser
+    ${title}=    Toggle Live Tile Choice    ${NONE}
+    Skip If    $title is None    Every tile the live account has is already pinned, or the pin limit is reached.
+    Close Live Tile Chooser And Reload
+    ${pinned}=    Get Live Pinned Tile Titles
+    List Should Contain Value    ${pinned}    ${title}
+    Open Live Tile Chooser
+    ${again}=    Toggle Live Tile Choice    ${title}
+    Should Be Equal    ${again}    ${title}
+    Close Live Tile Chooser And Reload
+    ${pinned}=    Get Live Pinned Tile Titles
+    List Should Not Contain Value    ${pinned}    ${title}
+
+Open Live Tile Chooser
+    Wait Until Element Is Visible    css:[data-slot="area-choose"]    timeout=20s
+    Click Element    css:[data-slot="area-choose"]
+    Wait For Role Element    dialog    Choose your tiles
+    Wait Until Page Contains Element    css:[role="dialog"] [data-slot="area-chooser-option"]    timeout=10s
+
+Toggle Live Tile Choice
+    [Documentation]    Ticks the first unticked, enabled tile (title None) or toggles the tile with this title. Returns
+    ...                the tile's title, or None when there is none to tick.
+    [Arguments]    ${tile_title}
+    ${picked}=    Execute Javascript
+    ...    const wanted = arguments[0];
+    ...    const opts = Array.from(document.querySelectorAll('[role="dialog"] [data-slot="area-chooser-option"]'));
+    ...    const box = (o) => o.querySelector('[role="checkbox"], input[type="checkbox"]');
+    ...    const titleOf = (o) => (o.innerText || o.textContent || '').trim().split('\\n')[0].trim();
+    ...    const ticked = (b) => b.getAttribute('aria-checked') === 'true' || b.checked === true;
+    ...    const pick = wanted === null
+    ...      ? opts.find((o) => { const b = box(o); return b && !b.disabled && !ticked(b); })
+    ...      : opts.find((o) => titleOf(o) === wanted);
+    ...    if (!pick || !box(pick)) return null;
+    ...    box(pick).click();
+    ...    return titleOf(pick);
+    ...    ARGUMENTS    ${tile_title}
+    RETURN    ${picked}
+
+Close Live Tile Chooser And Reload
+    ${dialog}=    Wait For Role Element    dialog    Choose your tiles
+    Click Role Element    button    Done    within=${dialog}
+    Verify Role Element Hidden    dialog    Choose your tiles
+    Reload Page
+    Wait For App Shell
+    Wait Until Element Is Visible    css:[data-slot="area-tile"]    timeout=20s
+
+Get Live Pinned Tile Titles
+    ${titles}=    Execute Javascript
+    ...    return Array.from(document.querySelectorAll('[data-slot="area-group"][data-group="pinned"] [data-slot="area-title"]'), (e) => (e.innerText || e.textContent || '').trim());
+    RETURN    ${titles}

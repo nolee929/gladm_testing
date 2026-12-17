@@ -2,12 +2,13 @@
 Documentation     J02: Missions and Resource Assignment.
 ...               Covers R201, R202, R206, R210, R213, R214, R215, R217, R226, R229, R234, R243, R245, R252, R253, R254.
 Resource          ../../resources/common.resource
+Resource          ../../resources/local_stack.resource
 Resource          ../../resources/pages/login_page.resource
 Resource          ../../resources/pages/navigation_page.resource
 Resource          ../../resources/pages/missions_page.resource
 
 Suite Setup       Open Authenticated Missions Session
-Suite Teardown    Close Test Browser
+Suite Teardown    Run Keywords    Delete Created Records    AND    Close Test Browser
 Test Setup        Close Site Announcement If Open
 
 *** Keywords ***
@@ -40,6 +41,7 @@ Step 4 And 24: Create Vehicles Only Mission And Validate Duration Bounds
     [Documentation]    J02 Steps 4 & 24 (R201, R243, R245): Start the 3-step New Mission wizard, verify Takes (hours)
     ...                rejects values above 720 hours (30 days), then complete Step 2 and Step 3 (Review) and create the mission.
     [Tags]    J02    R201    R243    R245    missions    wizard    requires_login
+    Require Writable Target
     Start New Vehicles Only Mission Wizard
     # Verify Takes (hours) > 720 validation (feedback #966)
     Press Keys                       ${MISSION_DURATION_HOURS_INPUT}    CTRL+a    BACKSPACE    800
@@ -55,11 +57,13 @@ Step 4 And 24: Create Vehicles Only Mission And Validate Duration Bounds
     ...    report_to=Supply Lot 4 (760-555-0199)
     Click Element                    ${MISSION_CREATE_BUTTON}
     Wait Until Element Is Visible    ${MISSION_OVERVIEW}    timeout=20s
+    Remember Created Record          mission
 
 Step 5: Verify Mission Overview And Tabs On Created Mission
     [Documentation]    J02 Step 5 (R201, R245, R254): Verify the mission page displays the At a glance overview
     ...                and tabs (Loads, TMRs, Cargo & route, Status & steps, Dispatch, Details).
     [Tags]    J02    R201    R245    R254    missions    overview    requires_login
+    Require Writable Target
     Element Should Be Visible        ${MISSION_OVERVIEW}
     Element Should Be Visible        ${MISSION_TAB_LOADS}
     Element Should Be Visible        ${MISSION_TAB_TMRS}

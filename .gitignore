@@ -1,15 +1,35 @@
+# Local credentials and settings
+.auth/
 .env
-.venv/
-venv/
-docs/
+.env.*
+!.env.example
+activation-code.txt
+auth_session.json
+taf-vault.toml
+secrets/
+/config/overrides.toml
+
+# TAF and Robot Framework run artifacts
+logs/
 results/
 output.xml
 log.html
 report.html
 selenium-screenshot-*.png
-__pycache__/
-*.pyc
-.env
 
-# Saved sign-in session
-.auth/
+# Python and local editor files
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.idea/
+
+# Local helper scripts (e.g. bin/rerun_failed_e2e.sh) stay out of the repo
+bin/
+
+# Feedback drafts exported for forwarding, and their screenshots
+feedback/
+
+# Not part of the repository
+docs/

@@ -2,12 +2,13 @@
 Documentation     J05: GTR (Ground Transportation Request) Lifecycle & Convoy Review Queue.
 ...               Covers R080, R083, R092, R093, R094, R096, R097, R098, R101, R108, R111, R112.
 Resource          ../../resources/common.resource
+Resource          ../../resources/local_stack.resource
 Resource          ../../resources/pages/login_page.resource
 Resource          ../../resources/pages/navigation_page.resource
 Resource          ../../resources/pages/requests_page.resource
 
 Suite Setup       Open Authenticated GTR Session
-Suite Teardown    Close Test Browser
+Suite Teardown    Run Keywords    Delete Created Records    AND    Close Test Browser
 Test Setup        Close Site Announcement If Open
 
 *** Keywords ***
@@ -39,6 +40,7 @@ Step 4 To 6: Fill Convoy And Route Steps And Save Draft GTR
     ...                Convoy Classification, and Commander on Step 3, verify Route Segments and Associated Battlespaces
     ...                on Step 4, and save the GTR as a draft on Step 5 (Review).
     [Tags]    J05    R083    R092    R094    R096    R097    R108    gtr    requires_login
+    Require Writable Target
     Fill GTR Wizard Step 3 Convoy
     ...    call_sign=DUSTY 6
     ...    convoy_num=CONVOY-D-07
@@ -46,6 +48,7 @@ Step 4 To 6: Fill Convoy And Route Steps And Save Draft GTR
     Verify GTR Wizard Step 4 Route And Advance
     Save TMR As Draft On Review Step
     Open Saved Draft From Wizard
+    Remember Created Record          request
     Page Should Contain              At a glance
 
 Step 10 To 11: Open GTR Review Queue And Verify Battlespace MMCC And FTB Tabs

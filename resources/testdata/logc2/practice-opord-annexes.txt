@@ -1,0 +1,114 @@
+UNCLASSIFIED // PRACTICE - MADE UP FOR GLADM TESTING - NOT A REAL ORDER
+
+OPERATION ORDER 03-26 (OPERATION STONE ANVIL) (UNCLASSIFIED // PRACTICE)
+
+Copy 1 of 1 copies
+Combat Logistics Regiment 92 (practice)
+CLR-92 CP, Camp Mesquite (practice)
+Effective: D-6 1200
+
+References:
+- 92d Marines (practice) OPORD 03-26 (Operation STONE ANVIL) (practice)
+- Practice map sheet MESA 1:50,000 (made up for GLADM)
+
+Time zone used throughout the order: U (Pacific Daylight Time, UTC-7)
+
+Task organization: see Annex A.
+
+1. Situation.
+a. Enemy forces. A practice OPFOR motorized infantry battalion (-) defends OBJ FLINT and OBJ SHALE and raids convoys in the dry washes at night. See Annex B.
+b. Friendly forces. 92d Marines (practice) attacks north in three phases to seize OBJ FLINT, OBJ SHALE and OBJ BASALT.
+c. Attachments and detachments. See Annex A.
+
+2. Mission. On order, CLB-92 (practice) provides direct support combat logistics to 92d Marines (practice) from D-day to D+8 in AO MESA in order to sustain the regiment's attack without an operational pause for logistics.
+
+3. Execution.
+a. Commander's intent. Keep 92d Marines moving: logistics must never be the reason the attack pauses. End state: the regiment holds OBJ BASALT with at least 2 days of supply of fuel, water, rations and ammunition.
+b. Concept of operations. Three phases, as 92d Marines' order; times and phase lines in Annex C.
+c. Tasks to subordinate units.
+(1) CLB-92 (practice): establish BSA KESTREL by D-1 1800 and LRP HAWK north of Dry Wash 7 by D+2 0600.
+(2) CLR-92 GS Truck Company (practice): general support lift Camp Mesquite to BSA KESTREL daily from D-1.
+d. Coordinating instructions. Times are local (U). Convoys of 4 vehicles or more report SP and RP to the CLR-92 COC (practice).
+
+4. Administration and logistics. See Annex D (Logistics).
+
+5. Command and signal. CLR-92 commander at the CLR-92 CP, Camp Mesquite (practice). PACE: tactical data network, HF, SATCOM voice, messenger (practice nets only).
+
+ACKNOWLEDGE.
+
+Col Renata T. Vance (practice)
+Commanding
+
+ANNEXES:
+- Annex A (Task Organization)
+- Annex B (Intelligence)
+- Annex C (Operations)
+- Annex D (Logistics)
+
+DISTRIBUTION:
+- CLB-92 (practice)
+- CLR-92 GS Truck Company (practice)
+
+ANNEX A (TASK ORGANIZATION) TO OPERATION ORDER 03-26 (PRACTICE)
+
+1. Task organization.
+
+| Unit | Relationship | To | Phase | From | Until | Note |
+|---|---|---|---|---|---|---|
+| CLB-92 (prac) | DS | 92d Mar (prac) | all | D-day 0600 | D+8 1800 | Direct support combat logistics for the whole operation. |
+| CLR-92 GS Trk Co (prac) | GS | force as a whole | all | D-1 0600 | D+8 1800 | General support lift for the regiment's area. |
+| GS Trk 2d Sec (prac) | OPCON | CLB-92 (prac) | 2 | D+2 0600 | D+5 0600 | Phase II: the CLB reserve of lift. |
+
+2. Changes by phase. In Phase III, GS Trk 1st Sec (prac) (DS to CLB-92 (prac)) carries the push to OBJ BASALT.
+
+ANNEX B (INTELLIGENCE) TO OPERATION ORDER 03-26 (PRACTICE)
+
+1. Situation. The practice OPFOR raids logistics convoys with teams of 8-12 and watches MSR COPPER from the wash banks.
+
+2. Threat areas. Each is a threat to movement for the route planner.
+a. Threat area DRY WASH 7 BRIDGE: HIGH. Raid teams and a demolition threat at the bridge; most dangerous course of action. Centered 34.4310N 116.1205W, radius 1.5 km. Until D+5.
+b. Threat area WASH BANKS NORTH: MEDIUM. Observation posts and night raids along MSR COPPER north of CP 3. Corners 34.452N 116.150W; 34.452N 116.100W; 34.470N 116.100W; 34.470N 116.150W.
+c. Threat area OBJ SHALE APPROACH: LOW. Possible mortar fire on convoys approaching OBJ SHALE.
+
+3. Priority intelligence requirements. Where and when will the OPFOR try to drop the Dry Wash 7 bridge?
+
+ANNEX C (OPERATIONS) TO OPERATION ORDER 03-26 (PRACTICE)
+
+1. D-day and H-hour. D-day is 080600U DEC 26. H-hour is 0600.
+
+2. Phases.
+a. Phase I: Movement and occupation (D-day 0600 to D+2 0600). The regiment crosses PL BRASS; CLB-92 occupies BSA KESTREL.
+b. Phase II: Attack to OBJ FLINT and OBJ SHALE (D+2 0600 to D+5 0600). CLB-92 opens LRP HAWK forward of Dry Wash 7.
+c. Phase III: Consolidation and attack to OBJ BASALT (D+5 0600 to D+8 1800). CLB-92 supports 2/92, then reconstitutes.
+
+ANNEX D (LOGISTICS) TO OPERATION ORDER 03-26 (PRACTICE)
+
+1. Concept of support. Push forward on a schedule; pull for the rest. Resupply from Camp Mesquite to BSA KESTREL daily.
+
+2. Planning factors.
+a. Climate: hot and dry desert, 38-42 C by day.
+b. Meals: 3 meals per Marine per day (2 MRE pushed, 1 from stocks).
+c. Water: 8 gal per Marine per day (hot weather), sustaining level.
+
+3. Supply.
+a. Class I: hold 3 days of supply at BSA KESTREL; 1 day pushed to each battalion.
+b. Class III (bulk): JP-8 at FSP JUNIPER and LRP HAWK; hold 3 days of supply; about 6,800 gal per day for the regiment and CLB.
+c. Class V: regimental basic load plus 1 day; hold 2 days of supply at ASP CINDER.
+d. Water: hold 2 days of supply; about 21,000 gal per day (2,600 Marines x 8 gal).
+e. Class IX: combat-essential parts for MTVR and LVSR pushed with maintenance contact teams.
+
+4. Support requirements.
+a. Move 24,000 gal of JP-8 from Camp Mesquite to FSP JUNIPER by D-1 1800.
+b. Push 1 day of supply of Class I and water to each battalion at LRP HAWK daily from D+2.
+
+APPENDIX 1 (SUPPLY POINTS) TO ANNEX D (LOGISTICS) TO OPERATION ORDER 03-26 (PRACTICE)
+
+1. BSA KESTREL: battalion support area; CLB-92 CP; 3 days of supply.
+2. FSP JUNIPER: fuel and water supply point.
+3. ASP CINDER: ammunition supply point.
+
+TAB A (WATER PRODUCTION) TO APPENDIX 1 TO ANNEX D TO OPERATION ORDER 03-26 (PRACTICE)
+
+1. One TWPS at FSP JUNIPER produces about 1,500 gal per hour (practice figure).
+
+UNCLASSIFIED // PRACTICE - MADE UP FOR GLADM TESTING - NOT A REAL ORDER

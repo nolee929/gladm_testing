@@ -85,3 +85,21 @@ class SessionCookies:
                 logger.debug(f"Skipped cookie {entry.get('name')}: {error}")
         logger.info(f"Restored {added} of {len(usable)} saved session cookie(s).")
         return added
+
+    @keyword("Clear All Browser Cookies")
+    def clear_all_browser_cookies(self):
+        """Deletes every cookie in the browser, whatever its path or domain (Chrome DevTools).
+
+        Delete All Cookies only removes the cookies visible at the current URL, so Keycloak's sign-in cookies
+        (path /vitl-keycloak/realms/...) survive it and sign the old account straight back in.
+        """
+        driver = self._driver
+        name = str((driver.capabilities or {}).get("browserName", "")).lower()
+        if name in ("chrome", "chromium", "msedge", "microsoftedge", "edge", "headless chrome"):
+            driver.execute_cdp_cmd("Network.clearBrowserCookies", {})
+            return
+        # Firefox (WP-18 step 10): WebDriver BiDi deletes every cookie, of any domain or path.
+        try:
+            driver.storage.delete_cookies()
+        except Exception:  # noqa: BLE001 - no BiDi: this page's cookies only
+            driver.delete_all_cookies()

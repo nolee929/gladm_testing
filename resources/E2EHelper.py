@@ -6,7 +6,7 @@ Provides:
 - Accessible ARIA role queries mirroring Playwright's `getByRole(role, {name, exact, level})`
 - Animation settling, hit-testing (`isOnTop`), computed background & lightness checks
 - Layout & banner centering checks (horizontal overflow, classification banner Range centering)
-- WCAG 2.1/2.2 AA accessibility audits (axe-core when available + DOM fallback) and
+- WCAG 2.1/2.2 AA accessibility audits (axe-core, shipped in resources/vendor) and
   WCAG 2.5.8 target-size measurements
 - Console/pageerror/fetch runtime monitors and fake clock fast-forwarding (for idle-timeout)
 - Desktop navigation link collector and area walker (matching `navlinks-walk.ts`)
@@ -139,6 +139,7 @@ const ROLE_SELECTORS = {
   option: 'option, [role="option"]',
   textbox: 'input:not([type]), input[type="text"], input[type="email"], input[type="tel"], input[type="search"], input[type="url"], input[type="password"], textarea, [role="textbox"]',
   spinbutton: 'input[type="number"], [role="spinbutton"]',
+  slider: 'input[type="range"], [role="slider"]',
   checkbox: 'input[type="checkbox"], [role="checkbox"]',
   radio: 'input[type="radio"], [role="radio"]',
   switch: '[role="switch"]',
@@ -153,12 +154,14 @@ const ROLE_SELECTORS = {
   row: 'tr, [role="row"]',
   cell: 'td, [role="cell"]',
   columnheader: 'th, [role="columnheader"]',
+  rowheader: 'th, [role="rowheader"]',
   img: 'img, [role="img"]',
   searchbox: 'input[type="search"], [role="searchbox"]',
   form: 'form[aria-label], form[aria-labelledby], [role="form"]',
   article: 'article, [role="article"]',
   radiogroup: '[role="radiogroup"]',
   definition: 'dd, [role="definition"]',
+  complementary: 'aside, [role="complementary"]',
 };
 
 const sel = ROLE_SELECTORS[role] || `[role="${role}"]`;
@@ -169,6 +172,12 @@ function isHidden(el) {
   if (el.tagName === 'OPTION') {
     const selParent = el.closest('select');
     return selParent ? isHidden(selParent) : false;
+  }
+  // Inside a closed <details> only its own <summary> shows (Chrome hides the rest with content-visibility, which
+  // neither display nor the element's box reports).
+  for (let d = el.parentElement && el.parentElement.closest('details:not([open])'); d; d = d.parentElement && d.parentElement.closest('details:not([open])')) {
+    const s = el.closest('summary');
+    if (!s || s.parentElement !== d) return true;
   }
   const st = getComputedStyle(el);
   if (st.display === 'none' || st.visibility === 'hidden') return true;
@@ -187,6 +196,11 @@ function effectiveRole(el) {
   }
   if (tag === 'main') return 'main';
   if (tag === 'nav') return 'navigation';
+  if (tag === 'aside') {
+    // HTML-AAM: complementary when named, or when not inside other sectioning content.
+    if (el.hasAttribute('aria-label') || el.hasAttribute('aria-labelledby')) return 'complementary';
+    return el.parentElement && el.parentElement.closest('article, aside, main, nav, section') ? '' : 'complementary';
+  }
   if (/^h[1-6]$/.test(tag)) return 'heading';
   if (tag === 'button' || tag === 'summary') return 'button';
   if (tag === 'a' && el.hasAttribute('href')) return 'link';
@@ -202,6 +216,7 @@ function effectiveRole(el) {
     if (t === 'radio') return 'radio';
     if (t === 'number') return 'spinbutton';
     if (t === 'search') return 'searchbox';
+    if (t === 'range') return 'slider';
     return 'textbox';
   }
   if (tag === 'ul' || tag === 'ol') return 'list';
@@ -211,7 +226,14 @@ function effectiveRole(el) {
   if (tag === 'table') return 'table';
   if (tag === 'tr') return 'row';
   if (tag === 'td') return 'cell';
-  if (tag === 'th') return 'columnheader';
+  if (tag === 'th') {
+    // As browsers: scope="row", or a header cell in a body row beside data cells, is a row header.
+    const scope = (el.getAttribute('scope') || '').toLowerCase();
+    if (scope === 'row' || scope === 'rowgroup') return 'rowheader';
+    if (scope === 'col' || scope === 'colgroup' || el.closest('thead')) return 'columnheader';
+    const tr = el.closest('tr');
+    return tr && tr.querySelector(':scope > td') ? 'rowheader' : 'columnheader';
+  }
   if (tag === 'img') return 'img';
   if (tag === 'form' && (el.hasAttribute('aria-label') || el.hasAttribute('aria-labelledby'))) return 'form';
   if (tag === 'article') return 'article';
@@ -265,13 +287,31 @@ function accessibleName(el) {
     const legend = el.querySelector(':scope > legend');
     if (legend) return norm(legend.textContent);
   }
+  if (tag === 'table') {
+    const caption = el.querySelector(':scope > caption');
+    if (caption) return norm(caption.textContent);
+  }
   if (tag === 'img') {
     return norm(el.getAttribute('alt') || '');
   }
-  const text = norm(includeHidden ? el.textContent : (el.innerText || el.textContent));
+  const text = norm(includeHidden ? el.textContent : contentText(el));
   if (text) return text;
   if (el.title) return norm(el.title);
   return '';
+}
+
+// The name from content leaves out aria-hidden parts (a step's number badge), as the browser's and Playwright's do:
+// they are hidden for this one synchronous read and put back.
+function contentText(el) {
+  const hidden = [...el.querySelectorAll('[aria-hidden="true"]')];
+  if (!hidden.length) return el.innerText || el.textContent;
+  const was = hidden.map((h) => h.style.display);
+  hidden.forEach((h) => { h.style.display = 'none'; });
+  try {
+    return el.innerText || el.textContent;
+  } finally {
+    hidden.forEach((h, i) => { h.style.display = was[i]; });
+  }
 }
 
 let regex = null;
@@ -374,14 +414,25 @@ _JS_INSTALL_RUNTIME_MONITORS = r"""
       const entry = { method: String(method).toUpperCase(), url: String(url), status: null, body: null };
       if (init && typeof init.body === 'string') {
         entry.body = init.body;
+      } else if (typeof input !== 'string' && input && typeof input.clone === 'function' && !['GET', 'HEAD'].includes(entry.method)) {
+        // openapi-fetch sends a Request object: read its body from a copy (the original is sent untouched).
+        try { entry.body = await input.clone().text(); } catch (e) {}
       }
       window.__gladmE2E.fetches.push(entry);
+      const block = window.__gladmE2EBlockWrites;
+      if (block && !['GET', 'HEAD', 'OPTIONS'].includes(entry.method) && new RegExp(block).test(entry.url)) {
+        // Block App Writes: recorded (so a test can see the attempt) but never sent.
+        entry.status = -2;
+        entry.error = 'BlockedByTest';
+        throw new TypeError('Blocked by the e2e test: this write is not sent to the live site');
+      }
       try {
         const res = await origFetch(input, init);
         entry.status = res.status;
         return res;
       } catch (err) {
         entry.status = -1;
+        entry.error = (err && err.name) || String(err);
         throw err;
       }
     };
@@ -559,9 +610,30 @@ class E2EHelper:
     # CDP init scripts & emulation
     # ------------------------------------------------------------------
 
+    @property
+    def _chromium(self) -> bool:
+        """Chrome or Edge (CDP); False for Firefox, which gets the WebDriver BiDi equivalents (WP-18 step 10)."""
+        name = str((self._driver.capabilities or {}).get("browserName", "")).lower()
+        return name in ("chrome", "chromium", "msedge", "microsoftedge", "edge", "headless chrome")
+
+    def _not_in_this_browser(self, what: str) -> None:
+        name = (self._driver.capabilities or {}).get("browserName", "this browser")
+        logger.warn(f"{what} needs Chrome DevTools: not done in {name}.")
+
+    def _need_cdp(self, what: str) -> None:
+        if not self._chromium:
+            name = (self._driver.capabilities or {}).get("browserName", "this browser")
+            raise AssertionError(f"{what} needs Chrome DevTools (Chrome or Edge); {name} cannot do it.")
+
     @keyword("Add CDP Init Script")
     def add_cdp_init_script(self, script: str) -> str:
-        """Registers a JS snippet to run before every new document load (like Playwright addInitScript)."""
+        """Registers a JS snippet to run before every new document load (like Playwright addInitScript). In Firefox
+        a WebDriver BiDi preload script (the browser must be opened with BiDi on); it fails rather than skip, since
+        some of these scripts are safety nets (Block App Writes)."""
+        if not self._chromium:
+            script_id = self._driver.script._add_preload_script(f"() => {{\n{script}\n}}")
+            self._init_script_ids.append(f"bidi:{script_id}")
+            return str(script_id)
         result = self._driver.execute_cdp_cmd(
             "Page.addScriptToEvaluateOnNewDocument", {"source": script}
         )
@@ -575,6 +647,9 @@ class E2EHelper:
         """Removes all previously registered CDP init scripts on the active browser."""
         for script_id in list(self._init_script_ids):
             try:
+                if script_id.startswith("bidi:"):
+                    self._driver.script._remove_preload_script(script_id[5:])
+                    continue
                 self._driver.execute_cdp_cmd(
                     "Page.removeScriptToEvaluateOnNewDocument", {"identifier": script_id}
                 )
@@ -590,6 +665,68 @@ class E2EHelper:
             f"{{ localStorage.setItem({json.dumps(key)}, {json.dumps(value)}); }} }} catch (e) {{}}"
         )
         self.add_cdp_init_script(script)
+
+    @keyword("Wheel Scroll Over Element")
+    def wheel_scroll_over_element(self, element: Any, delta_y: int = 200, x_offset: int = 0, y_offset: int = 0) -> None:
+        """Turns the mouse wheel over an element (a real wheel event, as a person scrolls), offset from its centre."""
+        from selenium.webdriver.common.action_chains import ActionChains
+        from selenium.webdriver.common.actions.wheel_input import ScrollOrigin
+
+        if isinstance(element, str):
+            css = element[4:] if element.startswith("css:") else element
+            element = self._driver.find_element("css selector", css)
+        origin = ScrollOrigin.from_element(element, int(x_offset), int(y_offset))
+        ActionChains(self._driver).scroll_from_origin(origin, 0, int(delta_y)).perform()
+
+    @keyword("Execute CDP Command")
+    def execute_cdp_command(self, method: str, params: dict | None = None) -> Any:
+        """Sends one Chrome DevTools command (e.g. Emulation.setCPUThrottlingRate) and returns its result."""
+        self._need_cdp(f"Execute CDP Command {method}")
+        return self._driver.execute_cdp_cmd(method, dict(params or {}))
+
+    def _mouse_event(self, kind: str, x: float, y: float, pressed: bool) -> None:
+        params: dict[str, Any] = {"type": kind, "x": float(x), "y": float(y), "buttons": 1 if pressed else 0}
+        self._need_cdp("A mouse event at a point")
+        if kind in ("mousePressed", "mouseReleased"):
+            params.update(button="left", clickCount=1)
+        elif pressed:
+            # A move during a drag names the held button too (as Playwright's mouse.move): pointer handlers read it.
+            params.update(button="left")
+        self._driver.execute_cdp_cmd("Input.dispatchMouseEvent", params)
+        self._mouse_at = (float(x), float(y))
+
+    @keyword("Mouse Click At Point")
+    def mouse_click_at_point(self, x: float, y: float) -> None:
+        """Clicks at a viewport point in CSS pixels (as Playwright's page.mouse.click), e.g. on a map canvas."""
+        self._mouse_event("mouseMoved", x, y, False)
+        self._mouse_event("mousePressed", x, y, True)
+        self._mouse_event("mouseReleased", x, y, False)
+
+    @keyword("Mouse Move To Point")
+    def mouse_move_to_point(self, x: float, y: float, steps: int = 1, pressed: bool = False) -> None:
+        """Moves the mouse to a viewport point in ``steps`` moves from where it was (pressed: a drag in progress)."""
+        x0, y0 = getattr(self, "_mouse_at", (float(x), float(y)))
+        n = max(1, int(steps))
+        for i in range(1, n + 1):
+            self._mouse_event("mouseMoved", x0 + (float(x) - x0) * i / n, y0 + (float(y) - y0) * i / n, bool(pressed))
+
+    @keyword("Mouse Down At Point")
+    def mouse_down_at_point(self, x: float, y: float) -> None:
+        """Moves to a viewport point and presses the left button (the start of a drag)."""
+        self._mouse_event("mouseMoved", x, y, False)
+        self._mouse_event("mousePressed", x, y, True)
+
+    @keyword("Mouse Up At Point")
+    def mouse_up_at_point(self, x: float, y: float) -> None:
+        """Releases the left button at a viewport point (the end of a drag)."""
+        self._mouse_event("mouseReleased", x, y, False)
+
+    @keyword("Navigate With Referrer")
+    def navigate_with_referrer(self, url: str, referrer: str) -> None:
+        """Opens url as if from a link on referrer's page (CDP Page.navigate), so document.referrer is that page."""
+        self._need_cdp("Navigate With Referrer")
+        self._driver.execute_cdp_cmd("Page.navigate", {"url": url, "referrer": referrer})
+        self.wait_for_loader_dismissed(timeout=40.0)
 
     @keyword("Set LocalStorage On Init")
     def set_local_storage_on_init(self, key: str, value: str) -> None:
@@ -659,6 +796,15 @@ class E2EHelper:
         """Sets exact CSS viewport dimensions via Chrome CDP Emulation.setDeviceMetricsOverride."""
         w = int(width)
         h = int(height)
+        if not self._chromium:
+            # Firefox: the BiDi viewport (exact CSS size), else the window.
+            try:
+                self._driver.browsing_context.set_viewport(
+                    context=self._driver.current_window_handle, viewport={"width": w, "height": h})
+            except Exception as error:  # noqa: BLE001
+                logger.info(f"BiDi viewport not set ({error}); sizing the window instead.")
+                self._driver.set_window_size(w, h)
+            return
         try:
             self._driver.execute_cdp_cmd(
                 "Emulation.setDeviceMetricsOverride",
@@ -669,6 +815,10 @@ class E2EHelper:
 
     @keyword("Set Touch Viewport")
     def set_touch_viewport(self, width: int, height: int, mobile: bool = True) -> None:
+        if not self._chromium:
+            self._not_in_this_browser("Touch emulation")
+            self.set_viewport_size(width, height)
+            return
         self._driver.execute_cdp_cmd("Emulation.setDeviceMetricsOverride", {
             "width": width, "height": height, "deviceScaleFactor": 1, "mobile": mobile
         })
@@ -676,7 +826,11 @@ class E2EHelper:
 
     @keyword("Set Browser Timezone")
     def set_browser_timezone(self, timezone_id: str) -> None:
-        """Overrides the browser's IANA timezone via Chrome CDP (e.g. America/Los_Angeles)."""
+        """Overrides the browser's IANA timezone via Chrome CDP (e.g. America/Los_Angeles); BiDi in Firefox."""
+        if not self._chromium:
+            self._driver.emulation.set_timezone_override(
+                timezone=timezone_id, contexts=[self._driver.current_window_handle])
+            return
         self._driver.execute_cdp_cmd(
             "Emulation.setTimezoneOverride", {"timezoneId": timezone_id}
         )
@@ -685,6 +839,9 @@ class E2EHelper:
     def set_reduced_motion(self, reduce: bool = True) -> None:
         """Emulates prefers-reduced-motion media feature via Chrome CDP."""
         val = "reduce" if reduce else "no-preference"
+        if not self._chromium:
+            self._not_in_this_browser("prefers-reduced-motion emulation")
+            return
         self._driver.execute_cdp_cmd(
             "Emulation.setEmulatedMedia",
             {"features": [{"name": "prefers-reduced-motion", "value": val}]},
@@ -693,6 +850,9 @@ class E2EHelper:
     @keyword("Set Browser Geolocation")
     def set_browser_geolocation(self, latitude: float, longitude: float, accuracy: float = 50.0) -> None:
         """Grants geolocation permission and overrides browser coordinates via Chrome CDP."""
+        if not self._chromium:
+            self._not_in_this_browser("Geolocation override")
+            return
         try:
             self._driver.execute_cdp_cmd(
                 "Browser.grantPermissions",
@@ -957,6 +1117,29 @@ class E2EHelper:
             out.append(txt)
         return out
 
+    def _wait_until_settled(self, el, timeout: float = 3.0) -> None:
+        """Waits until ``el`` stops moving and is on screen (scrolling it back into view if a slide moved it away).
+
+        A sheet that is still sliding open, or a list re-laying out, moves its rows between finding one and clicking
+        it, so the click lands on empty space or the next row (the phone menu once Start here filled its top).
+        """
+        script = (
+            "const r = arguments[0].getBoundingClientRect();"
+            "return [Math.round(r.top), Math.round(r.left), r.bottom > 0 && r.top < innerHeight];"
+        )
+        deadline = time.monotonic() + timeout
+        last = None
+        while time.monotonic() < deadline:
+            top, left, on_screen = self._driver.execute_script(script, el)
+            if not on_screen:
+                self._driver.execute_script(
+                    "arguments[0].scrollIntoView({block: 'center', inline: 'nearest', behavior: 'instant'});", el
+                )
+            elif last == (top, left):
+                return
+            last = (top, left) if on_screen else None
+            time.sleep(0.1)
+
     @keyword("Click Role Element")
     def click_role_element(
         self,
@@ -984,9 +1167,13 @@ class E2EHelper:
                     index=index,
                     expanded=expanded,
                 )
+                # behavior 'instant': a page or sheet with smooth scrolling would still be moving the element when
+                # the click lands, so the click would hit whatever row has slid under that point (seen in the phone
+                # menu once Start here pushed the sections below the fold).
                 self._driver.execute_script(
-                    "arguments[0].scrollIntoView({block: 'center', inline: 'nearest'});", el
+                    "arguments[0].scrollIntoView({block: 'center', inline: 'nearest', behavior: 'instant'});", el
                 )
+                self._wait_until_settled(el)
                 el.click()
                 return
             except (StaleElementReferenceException, WebDriverException) as err:
@@ -1017,7 +1204,7 @@ class E2EHelper:
             index=index,
         )
         self._driver.execute_script(
-            "arguments[0].scrollIntoView({block: 'center', inline: 'nearest'});", el
+            "arguments[0].scrollIntoView({block: 'center', inline: 'nearest', behavior: 'instant'});", el
         )
         el.click()
         el.send_keys(Keys.CONTROL, "a")
@@ -1318,19 +1505,21 @@ class E2EHelper:
                 raise AssertionError("MOCK DATA badge overlaps the classification banner marking")
 
     # ------------------------------------------------------------------
-    # Accessibility (axe-core + fallback DOM audit + WCAG 2.5.8 target size)
+    # Accessibility (axe-core + WCAG 2.5.8 target size)
     # ------------------------------------------------------------------
 
-    def _find_axe_source(self) -> Path | None:
-        candidates = [
-            Path(__file__).resolve().parent / "vendor" / "axe.min.js",
-            Path("/home/nolee/gladm/ui/node_modules/axe-core/axe.min.js"),
-            Path("/tmp/opencode/gladm-ui/node_modules/axe-core/axe.min.js"),
-        ]
-        for path in candidates:
-            if path.is_file():
-                return path
-        return None
+    AXE_VERSION = "4.13.0"  # resources/vendor/axe.min.js; update both together
+
+    def _find_axe_source(self) -> Path:
+        """The axe-core bundle: $AXE_CORE_PATH when set, else the copy shipped in resources/vendor."""
+        override = os.environ.get("AXE_CORE_PATH", "").strip()
+        path = Path(override).expanduser() if override else Path(__file__).resolve().parent / "vendor" / "axe.min.js"
+        if not path.is_file():
+            raise AssertionError(
+                f"axe-core bundle not found at {path}. It ships with the plugin as resources/vendor/axe.min.js "
+                f"(axe-core {self.AXE_VERSION}); restore it from git, or point AXE_CORE_PATH at an axe.min.js."
+            )
+        return path
 
     @keyword("Run Accessibility Audit")
     def run_accessibility_audit(
@@ -1339,105 +1528,37 @@ class E2EHelper:
         exclude_selector: str | None = None,
         tags: str = "wcag2a,wcag2aa,wcag21a,wcag21aa",
     ) -> None:
-        """Runs axe-core WCAG audit when axe.min.js is available, else runs a structural WCAG DOM audit."""
+        """Runs an axe-core WCAG audit, with the axe.min.js shipped in resources/vendor (or $AXE_CORE_PATH)."""
         self.settle_animations()
         axe_path = self._find_axe_source()
-        if axe_path is not None:
-            axe_loaded = self._driver.execute_script("return typeof window.axe !== 'undefined';")
-            if not axe_loaded:
-                self._driver.execute_script(axe_path.read_text(encoding="utf-8"))
-            tag_list = [t.strip() for t in tags.split(",") if t.strip()]
-            context: Any = {}
-            if include_selector:
-                context["include"] = [[include_selector]]
-            if exclude_selector:
-                context["exclude"] = [[exclude_selector]]
-            violations = self._driver.execute_async_script(
-                """
-                const context = arguments[0];
-                const tagList = arguments[1];
-                const done = arguments[arguments.length - 1];
-                const ctx = Object.keys(context).length ? context : document;
-                window.axe.run(ctx, { runOnly: { type: 'tag', values: tagList } })
-                  .then((res) => done(res.violations.map((v) =>
-                    `${v.id} [${v.impact}] ${v.help}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`
-                  )))
-                  .catch((err) => done([`axe-error: ${err.message || err}`]));
-                """,
-                context,
-                tag_list,
-            )
-            if violations:
-                raise AssertionError("WCAG axe-core violations:\n" + "\n".join(violations))
-            logger.info(f"axe-core audit passed cleanly ({tags})")
-            return
-
-        # Fallback structural DOM accessibility audit when axe.min.js is not installed locally
-        logger.info("axe-core JS bundle not installed locally; running built-in DOM WCAG structural audit.")
-        issues = self._driver.execute_script(
+        if not self._driver.execute_script("return typeof window.axe !== 'undefined';"):
+            self._driver.execute_script(axe_path.read_text(encoding="utf-8"))
+        version = self._driver.execute_script("return window.axe && window.axe.version;")
+        logger.info(f"axe-core {version} from {axe_path}")
+        tag_list = [t.strip() for t in tags.split(",") if t.strip()]
+        context: Any = {}
+        if include_selector:
+            context["include"] = [[include_selector]]
+        if exclude_selector:
+            context["exclude"] = [[exclude_selector]]
+        violations = self._driver.execute_async_script(
             """
-            const includeSel = arguments[0];
-            const excludeSel = arguments[1];
-            const root = includeSel ? document.querySelector(includeSel) : document;
-            if (!root) return [`include selector not found: ${includeSel}`];
-            const excluded = excludeSel ? Array.from(document.querySelectorAll(excludeSel)) : [];
-            const isExcluded = (el) => excluded.some((ex) => ex === el || ex.contains(el));
-            const isVisible = (el) => {
-              if (el.closest('[aria-hidden="true"], [inert]')) return false;
-              const s = getComputedStyle(el);
-              if (s.display === 'none' || s.visibility === 'hidden') return false;
-              const r = el.getBoundingClientRect();
-              return r.width > 0 && r.height > 0;
-            };
-            const issues = [];
-            // 1. Images without alt text
-            for (const img of root.querySelectorAll('img')) {
-              if (isExcluded(img) || !isVisible(img)) continue;
-              if (!img.hasAttribute('alt') && img.getAttribute('role') !== 'presentation') {
-                issues.push(`img-alt: <img> missing alt attribute (${img.src.slice(0, 60)})`);
-              }
-            }
-            // 2. Visible buttons without accessible name
-            for (const btn of root.querySelectorAll('button, [role="button"]')) {
-              if (isExcluded(btn) || !isVisible(btn)) continue;
-              const name = (btn.getAttribute('aria-label') || btn.getAttribute('aria-labelledby') || btn.textContent || btn.title || '').trim();
-              if (!name) {
-                issues.push(`button-name: button missing accessible name (${btn.outerHTML.slice(0, 80)})`);
-              }
-            }
-            // 3. Visible links without accessible name
-            for (const a of root.querySelectorAll('a[href]')) {
-              if (isExcluded(a) || !isVisible(a)) continue;
-              const name = (a.getAttribute('aria-label') || a.getAttribute('aria-labelledby') || a.textContent || a.title || '').trim();
-              if (!name) {
-                issues.push(`link-name: link missing accessible name (${a.getAttribute('href')})`);
-              }
-            }
-            // 4. Visible form inputs without label
-            for (const inp of root.querySelectorAll('input:not([type="hidden"]):not([type="submit"]):not([type="button"]), select, textarea')) {
-              if (isExcluded(inp) || !isVisible(inp)) continue;
-              const hasLabel = Boolean(
-                inp.getAttribute('aria-label') ||
-                inp.getAttribute('aria-labelledby') ||
-                inp.closest('label') ||
-                (inp.id && document.querySelector(`label[for="${CSS.escape(inp.id)}"]`)) ||
-                inp.title
-              );
-              if (!hasLabel) {
-                issues.push(`label: form control missing label (${inp.tagName.toLowerCase()} name=${inp.name || inp.id || '?'})`);
-              }
-            }
-            // 5. html lang attribute (when auditing full document)
-            if (!includeSel && !document.documentElement.getAttribute('lang')) {
-              issues.push('html-has-lang: <html> element is missing lang attribute');
-            }
-            return issues;
+            const context = arguments[0];
+            const tagList = arguments[1];
+            const done = arguments[arguments.length - 1];
+            const ctx = Object.keys(context).length ? context : document;
+            window.axe.run(ctx, { runOnly: { type: 'tag', values: tagList } })
+              .then((res) => done(res.violations.map((v) =>
+                `${v.id} [${v.impact}] ${v.help}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`
+              )))
+              .catch((err) => done([`axe-error: ${err.message || err}`]));
             """,
-            include_selector,
-            exclude_selector,
+            context,
+            tag_list,
         )
-        if issues:
-            raise AssertionError("DOM accessibility audit violations:\n" + "\n".join(issues))
+        if violations:
+            raise AssertionError(f"WCAG axe-core {version} violations:\n" + "\n".join(violations))
+        logger.info(f"axe-core audit passed cleanly ({tags})")
 
     @keyword("Verify WCAG Target Sizes")
     def verify_wcag_target_sizes(self, min_px: int = 24, exclude_main: bool = True, within_selector: str | None = None) -> None:
@@ -1516,6 +1637,17 @@ class E2EHelper:
             self._driver.execute_script(_JS_INSTALL_RUNTIME_MONITORS)
         except WebDriverException:
             pass
+
+    @keyword("Block App Writes")
+    def block_app_writes(self, url_regex: str) -> None:
+        """Live safety net: any non-GET fetch whose URL matches the JS regex is recorded (status -2, error
+        'BlockedByTest') and never sent, on this page and every page after. Installs the fetch monitor if needed.
+        Name the write endpoint precisely: some GLADM reads are POSTs (e.g. /transportation-requests/search)."""
+        import json as _json
+        script = f"window.__gladmE2EBlockWrites = {_json.dumps(url_regex)};"
+        self.add_cdp_init_script(script)
+        self.install_runtime_error_monitors()
+        self._driver.execute_script(script)
 
     @keyword("Clear Runtime Monitors")
     def clear_runtime_monitors(self) -> None:
@@ -1625,7 +1757,7 @@ class E2EHelper:
                 continue
             if btn.get_attribute("aria-expanded") != "true":
                 self._driver.execute_script(
-                    "arguments[0].scrollIntoView({block: 'center', inline: 'nearest'});", btn
+                    "arguments[0].scrollIntoView({block: 'center', inline: 'nearest', behavior: 'instant'});", btn
                 )
                 btn.click()
                 deadline = time.monotonic() + 5.0
@@ -1778,7 +1910,13 @@ class E2EHelper:
 
         def drill(level, index, label):
             self.click_role_element("button", within=list_at(level), index=index)
-            self.wait_for_role_element("heading", name=label, exact=True, within=sheet)
+            try:
+                self.wait_for_role_element("heading", name=label, exact=True, within=sheet, timeout=5.0)
+            except AssertionError:
+                # A tap during the sheet's slide can be lost (seen on live): tap the row once more if it is still there.
+                if self.count_role_elements("list", name=level, within=sheet):
+                    self.click_role_element("button", within=list_at(level), index=index)
+                self.wait_for_role_element("heading", name=label, exact=True, within=sheet)
 
         self.click_role_element("button", name="More", exact=True, within='nav[aria-label="Main"]')
         self.wait_for_role_element("dialog", name="Menu", exact=True)

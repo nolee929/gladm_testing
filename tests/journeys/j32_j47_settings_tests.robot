@@ -32,3 +32,18 @@ J47-01 Verify Notification Settings Page And Controls Load
     [Tags]    j47    settings    notification_settings    requires_login
     Open Notification Settings Page
     Verify Notification Settings Sections
+
+J32-02 The Bottom Bar Clock Says Whose Local Time It Is
+    [Documentation]    J32 (7 Dec, feedback #1454): "local" is the unit's time zone, not the device's, so the bottom bar
+    ...                clock names it: "Unit time 07 Dec 2026 0930 EST (1430Z)", or Zulu first "07 Dec 2026 1430Z
+    ...                (0930 EST)". A unit with no zone shows Zulu only. Read only.
+    [Tags]    j32    wp-17    settings    clock    requires_login
+    Go To                            ${BASE_URL}/sgen-tcp/protected/today
+    Wait Until Page Contains Element    xpath://*[@data-slot="bottom-bar"]    timeout=20s
+    ${clock}=    Execute Javascript
+    ...    const l = document.querySelector('[data-slot="bottom-bar-clock-label"]');
+    ...    const b = l ? l.closest('button') : [...document.querySelectorAll('[data-slot="bottom-bar"] button')].find((e) => /\\d{4}Z/.test(e.textContent));
+    ...    return b ? b.textContent.replace(/\\s+/g, ' ').trim() : '';
+    Should Not Be Empty    ${clock}    The bottom bar has no clock.
+    Should Match Regexp    ${clock}
+    ...    ^(Unit time \\d{2} \\w{3} \\d{4} \\d{4} [A-Z][A-Za-z+0-9:-]{1,8} \\(\\d{4}Z\\)|\\d{2} \\w{3} \\d{4} \\d{4}Z( \\(\\d{4} [A-Z][A-Za-z+0-9:-]{1,8}\\))?)

@@ -32,7 +32,7 @@ ${LOG_MORE_FILTERS_BUTTON}          xpath://*[self::button or self::summary][con
 ${LOG_SEARCH_SUBMIT_BUTTON}         xpath://button[@type='submit' and normalize-space()='Search'] | //button[normalize-space()='Search']
 ${REVIEW_FROM_DATE_INPUT}           xpath://*[@id='review-from'] | //button[normalize-space()='7 days'] | //*[@role='radio'][contains(., '7 days')]
 ${REVIEW_TO_DATE_INPUT}             xpath://*[@id='review-to'] | //button[contains(., 'Needs review')] | //*[@role='radio'][contains(., 'Needs review')]
-${REVIEW_OVERRIDE_BANNER}           xpath://*[@data-slot="review-override"] | //*[contains(text(), 'days waiting for review')] | //*[contains(text(), 'No log days in these days')]
+${REVIEW_OVERRIDE_BANNER}           xpath://*[@data-slot="review-override"] | //*[contains(text(), 'days waiting for review')] | //*[contains(text(), 'No log days in these days')] | //*[contains(text(), 'Nothing is waiting for review')]
 
 *** Keywords ***
 Navigate To Daily Master Log
@@ -65,7 +65,14 @@ Navigate To Master Log Review Tab
     Wait Until Element Is Visible    ${REVIEW_FROM_DATE_INPUT}    timeout=15s
 
 Navigate To Master Log Override
-    [Documentation]    Opens Master Log Override (/sgen-tcp/protected/dispatch/log?tab=review&review=unreviewed&subUnits=1) and verifies the Override banner (J08 Step 20).
-    Go To                            ${BASE_URL}/sgen-tcp/protected/dispatch/log?tab=review&review=unreviewed&subUnits=1
+    [Documentation]    Opens Master Log Override and verifies the Override banner (J08 Step 20). Newer UI builds open it with
+    ...                ?tab=review&rstatus=waiting&rbelow=true (the app's REVIEW_QUEUE_PATH); older ones with
+    ...                ?tab=review&review=unreviewed&subUnits=1. The new address is tried first, then the old one.
+    Go To                            ${BASE_URL}/sgen-tcp/protected/dispatch/log?tab=review&rstatus=waiting&rbelow=true
     Wait Until Element Is Visible    ${MASTER_LOG_HEADING}    timeout=20s
-    Wait Until Element Is Visible    ${REVIEW_OVERRIDE_BANNER}    timeout=15s
+    ${found}=    Run Keyword And Return Status    Wait Until Element Is Visible    ${REVIEW_OVERRIDE_BANNER}    timeout=10s
+    IF    not ${found}
+        Go To                            ${BASE_URL}/sgen-tcp/protected/dispatch/log?tab=review&review=unreviewed&subUnits=1
+        Wait Until Element Is Visible    ${MASTER_LOG_HEADING}    timeout=20s
+        Wait Until Element Is Visible    ${REVIEW_OVERRIDE_BANNER}    timeout=15s
+    END

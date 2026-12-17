@@ -1,0 +1,750 @@
+{
+ "_about": "Data for the WP-15 layout sweep (tests/e2e/e2e_cross_cutting_ui_tests.robot), ported from gladm/ui e2e/layout-sweep.spec.ts and e2e/layout-sweep.allowlist.ts at commit 7fed08c4f. staticRoutes: every static route of src/routeTree.gen.ts (FileRoutesByTo, optional segments dropped, layout routes and skippedRoutes left out). detailRoutes: the spec DETAIL_ROUTES; mockIds marks the ones that name mock records or mock-only data (swept in mock mode only). allowlist: known failures (check, routes or *, viewports, persona user|ssp, match regex, reason, fixBranch, flaky). siteAllowlist: findings of the local and live sites' own data (entries name their targets), kept by hand. Regenerate with scripts/gen_layout_sweep_data.py when the route tree or the allowlist changes.",
+ "viewports": {
+  "desktop": [
+   1440,
+   900,
+   false
+  ],
+  "tablet": [
+   768,
+   1024,
+   true
+  ],
+  "phone": [
+   390,
+   844,
+   true
+  ],
+  "phone-landscape": [
+   844,
+   390,
+   true
+  ],
+  "monitor": [
+   1920,
+   1080,
+   false
+  ],
+  "monitor-2560": [
+   2560,
+   1440,
+   false
+  ]
+ },
+ "chunks": 6,
+ "bigScreenChunks": 2,
+ "tapTargetMin": 40,
+ "bigScreenRoutes": [
+  "/protected/apps",
+  "/protected/today",
+  "/protected/today?view=areas",
+  "/protected/requests",
+  "/protected/missions",
+  "/protected/map",
+  "/protected/future-ops",
+  "/protected/future-ops/501/problem-framing",
+  "/protected/war-reserve",
+  "/protected/admin",
+  "/protected/admin/users",
+  "/protected/admin/units",
+  "/protected/capacity",
+  "/protected/dispatch",
+  "/protected/settings/display",
+  "/protected/utilities",
+  "/protected/logstat",
+  "/protected/motor-pool"
+ ],
+ "landscapeRoutes": [
+  "/protected/route-planner",
+  "/protected/map",
+  "/protected/logc2/ground-troops",
+  "/protected/admin/feedback?tab=overview"
+ ],
+ "skippedRoutes": {
+  "/expired": "the session-expired screen signs the mock user out"
+ },
+ "waitForTable": {
+  "/protected/availability/equipment/chart": "^TAMCN\\b",
+  "/protected/availability/personnel/chart": "^Name\\b"
+ },
+ "staticRoutes": [
+  "/accessdenied",
+  "/awaitingverification",
+  "/contactsupport",
+  "/forgot-password",
+  "/request-account",
+  "/protected/alerts",
+  "/protected/morning-report",
+  "/protected/my-location",
+  "/protected/readiness",
+  "/protected/capacity/threshold-changes",
+  "/protected/citation/add",
+  "/protected/citation/recovery",
+  "/protected/dev/plan-playback",
+  "/protected/dispatch/log",
+  "/protected/dispatch/trip-tickets",
+  "/protected/equipment/add",
+  "/protected/equipment/capabilityManager",
+  "/protected/equipment/export",
+  "/protected/equipment/gcssEquipmentOperationalTimeCode",
+  "/protected/equipment/gcssEquipmentStatus",
+  "/protected/equipment/import",
+  "/protected/equipment/modelCapabilitiesManager",
+  "/protected/equipment/modelProfiles",
+  "/protected/equipment/notices",
+  "/protected/equipment/permanentPairing",
+  "/protected/equipment/recovery",
+  "/protected/equipment/search",
+  "/protected/equipment/tamcn",
+  "/protected/equipment/totalEquipmentUtilization",
+  "/protected/equipment/transfer",
+  "/protected/equipment/transferReturn",
+  "/protected/equipment/transferSubmitted",
+  "/protected/equipment/validModelCombination",
+  "/protected/feedback/mine",
+  "/protected/files/transportation",
+  "/protected/files/utilities",
+  "/protected/flight-schedule/aircraft",
+  "/protected/flight-schedule/aircrew",
+  "/protected/flight-schedule/schedules",
+  "/protected/flight-schedule/sorties",
+  "/protected/fuel/count",
+  "/protected/future-ops/new",
+  "/protected/gtr/import",
+  "/protected/gtr/notices",
+  "/protected/gtr/tracker",
+  "/protected/help/capabilities",
+  "/protected/help/contact",
+  "/protected/help/glossary",
+  "/protected/help/gunny",
+  "/protected/help/policies",
+  "/protected/help/releaseNotes",
+  "/protected/help/urgency",
+  "/protected/help/whats-new",
+  "/protected/itemeyes/count",
+  "/protected/itemeyes/import",
+  "/protected/itemeyes/package",
+  "/protected/itemeyes/summary",
+  "/protected/lattice/add",
+  "/protected/license/export",
+  "/protected/license/import",
+  "/protected/license/search",
+  "/protected/logc2/ground-troops",
+  "/protected/logc2/task-org",
+  "/protected/logstat/new",
+  "/protected/logstat/supply-items",
+  "/protected/logstat/upload",
+  "/protected/masterLog/history",
+  "/protected/masterLog/missionDispatch",
+  "/protected/masterLog/search",
+  "/protected/masterLog/trips",
+  "/protected/mishap/add",
+  "/protected/mishap/report",
+  "/protected/mission/convoyTracker",
+  "/protected/mission/manager",
+  "/protected/mission/notices",
+  "/protected/mission/reports",
+  "/protected/mission/search",
+  "/protected/mission/tracker",
+  "/protected/mission/trackerList",
+  "/protected/missions/convoys",
+  "/protected/missions/new",
+  "/protected/missions/resources",
+  "/protected/missions/tracker",
+  "/protected/naval/fleet-schedule",
+  "/protected/naval/fleet-schedule-compare",
+  "/protected/naval/fleet-schedule-fix",
+  "/protected/naval/offload",
+  "/protected/naval/offload-reports",
+  "/protected/naval/reference",
+  "/protected/naval/resupply",
+  "/protected/naval/sustainment",
+  "/protected/notifications/personnel",
+  "/protected/notifications/system",
+  "/protected/notifications/unit",
+  "/protected/personnel/add",
+  "/protected/personnel/driverAvailabilityReport",
+  "/protected/personnel/driverLog",
+  "/protected/personnel/expiredLicensesReport",
+  "/protected/personnel/export",
+  "/protected/personnel/import",
+  "/protected/personnel/individualOperator",
+  "/protected/personnel/individualRollup",
+  "/protected/personnel/licenseReport",
+  "/protected/personnel/mos",
+  "/protected/personnel/orgChart",
+  "/protected/personnel/recovery",
+  "/protected/personnel/safety",
+  "/protected/personnel/search",
+  "/protected/personnel/transfer",
+  "/protected/personnel/transferReturn",
+  "/protected/personnel/transferSubmitted",
+  "/protected/personnel/unitLicenseReport",
+  "/protected/plans/new",
+  "/protected/records/availability",
+  "/protected/records/forms",
+  "/protected/records/import",
+  "/protected/records/licences",
+  "/protected/records/pairings",
+  "/protected/records/transfers",
+  "/protected/reports/allowance-list",
+  "/protected/reports/cargo-by-class",
+  "/protected/reports/comptroller",
+  "/protected/reports/data-summary",
+  "/protected/reports/driver-availability",
+  "/protected/reports/driver-log",
+  "/protected/reports/equipment-availability",
+  "/protected/reports/equipment-status",
+  "/protected/reports/equipment-utilization",
+  "/protected/reports/expired-licenses",
+  "/protected/reports/gcss",
+  "/protected/reports/individual-operator",
+  "/protected/reports/individual-rollup",
+  "/protected/reports/maintenance-production",
+  "/protected/reports/master-log-dispatch",
+  "/protected/reports/personnel-license",
+  "/protected/reports/run-roster",
+  "/protected/reports/unit-cargo-fuel-mileage",
+  "/protected/reports/unit-license",
+  "/protected/reports/utilities-dispatchers",
+  "/protected/reports/utilities-licences",
+  "/protected/reports/utilities-posture",
+  "/protected/reports/vehicle-cargo-fuel-mileage",
+  "/protected/requests/attached",
+  "/protected/requests/board",
+  "/protected/requests/commercial",
+  "/protected/requests/export-open",
+  "/protected/requests/find",
+  "/protected/requests/line-items",
+  "/protected/requests/logstat",
+  "/protected/requests/master",
+  "/protected/requests/new",
+  "/protected/requests/rapid",
+  "/protected/requests/review",
+  "/protected/requests/tracker",
+  "/protected/resources/manager",
+  "/protected/resources/notices",
+  "/protected/settings/display",
+  "/protected/settings/notifications",
+  "/protected/system/proxyResponseTester",
+  "/protected/system/settings",
+  "/protected/tak/add",
+  "/protected/testing/lead",
+  "/protected/tmr/import",
+  "/protected/tmr/notices",
+  "/protected/transportation/gtr-snapshot",
+  "/protected/units/activityLogs",
+  "/protected/units/directory",
+  "/protected/units/mergeUnit",
+  "/protected/units/settings",
+  "/protected/units/unitTotalCargoFuelMileage",
+  "/protected/units/users",
+  "/protected/user/ImportEquipment",
+  "/protected/user/ImportKnowledgeBase",
+  "/protected/user/ImportModels",
+  "/protected/user/ImportPersonnel",
+  "/protected/user/exportValidModelCombination",
+  "/protected/user/importTamcn",
+  "/protected/user/importValidModelCombination",
+  "/protected/usr/new",
+  "/protected/utilities/board",
+  "/protected/utilities/calculators",
+  "/protected/utilitiesSupport/add",
+  "/protected/utilitiesSupport/manager",
+  "/protected/utilitiesSupport/search",
+  "/protected/war-reserve/compare",
+  "/protected/war-reserve/factors",
+  "/protected/war-reserve/help",
+  "/protected/war-reserve/new",
+  "/protected/watchlog/notices",
+  "/protected/watchlog/search",
+  "/protected/watchlog/summary",
+  "/protected/watchlog/view",
+  "/protected/activityLog",
+  "/protected/admin",
+  "/protected/ammunition",
+  "/protected/apps",
+  "/protected/availability",
+  "/protected/capacity",
+  "/protected/citation",
+  "/protected/dashboard",
+  "/protected/dispatch",
+  "/protected/equipment",
+  "/protected/files",
+  "/protected/flight-schedule",
+  "/protected/fuel",
+  "/protected/future-ops",
+  "/protected/home",
+  "/protected/itemeyes",
+  "/protected/lattice",
+  "/protected/license",
+  "/protected/logstat",
+  "/protected/map",
+  "/protected/masterLog",
+  "/protected/mishap",
+  "/protected/mission",
+  "/protected/missions",
+  "/protected/motor-pool",
+  "/protected/naval",
+  "/protected/personnel",
+  "/protected/plans",
+  "/protected/reports",
+  "/protected/requests",
+  "/protected/route-planner",
+  "/protected/safety",
+  "/protected/tags",
+  "/protected/tak",
+  "/protected/testing",
+  "/protected/today",
+  "/protected/usr",
+  "/protected/utilities",
+  "/protected/war-reserve",
+  "/protected/admin/battlespaces/create",
+  "/protected/admin/battlespaces/recovery",
+  "/protected/admin/exercise/add",
+  "/protected/admin/exercise/manager",
+  "/protected/admin/exercises/new",
+  "/protected/admin/exercises/report",
+  "/protected/admin/personnel/licenseGroups",
+  "/protected/admin/personnel/search",
+  "/protected/admin/routesegments/create",
+  "/protected/admin/system/ai",
+  "/protected/admin/system/dataSummary",
+  "/protected/admin/system/health",
+  "/protected/admin/system/mapSources",
+  "/protected/admin/system/settings",
+  "/protected/admin/system/systemEvents",
+  "/protected/admin/system/systemInstances",
+  "/protected/admin/system/systemNotices",
+  "/protected/admin/system/systemTools",
+  "/protected/admin/system/testData",
+  "/protected/admin/system/unitMasterLogOverride",
+  "/protected/admin/testing/practice-units",
+  "/protected/admin/testing/sessions",
+  "/protected/admin/units/account-ids",
+  "/protected/admin/units/unassigned",
+  "/protected/availability/equipment/chart",
+  "/protected/availability/equipment/fiveDay",
+  "/protected/availability/equipment/list",
+  "/protected/availability/equipment/rollup",
+  "/protected/availability/equipment/unit",
+  "/protected/availability/personnel/chart",
+  "/protected/availability/personnel/list",
+  "/protected/availability/personnel/rollup",
+  "/protected/availability/personnel/unit",
+  "/protected/availability/unit/fiveday",
+  "/protected/equipment/modelProfile/add",
+  "/protected/equipment/reports/individualTotalCargoFuelMileage",
+  "/protected/equipment/reports/totalEquipmentAvailability",
+  "/protected/logc2/orders/receive",
+  "/protected/plans/move/compare",
+  "/protected/plans/move/new",
+  "/protected/records/catalog/capabilities",
+  "/protected/records/catalog/gcss-items",
+  "/protected/records/catalog/vmc",
+  "/protected/records/equipment/new",
+  "/protected/records/equipment/removed",
+  "/protected/records/personnel/new",
+  "/protected/records/personnel/removed",
+  "/protected/records/unit/settings",
+  "/protected/records/unit/users",
+  "/protected/safety/citations/new",
+  "/protected/safety/mishaps/export",
+  "/protected/safety/mishaps/new",
+  "/protected/transportation/capacity/breakdown",
+  "/protected/transportation/capacity/snapshot",
+  "/protected/transportation/commercialData/search",
+  "/protected/transportation/lineItems/search",
+  "/protected/transportation/reports/ComptrollerReport",
+  "/protected/transportation/reports/cargoReport",
+  "/protected/transportation/reports/masterLogDispatcherReport",
+  "/protected/transportation/reports/masterLogReviewReport",
+  "/protected/transportation/reports/runRosterReport",
+  "/protected/transportation/requests/add",
+  "/protected/transportation/requests/board",
+  "/protected/transportation/requests/boardentry",
+  "/protected/transportation/requests/manager",
+  "/protected/transportation/requests/search",
+  "/protected/transportation/snapshots/activity",
+  "/protected/transportation/tmr/exportOpenTMR",
+  "/protected/units/logstats/add",
+  "/protected/units/logstats/export",
+  "/protected/units/logstats/import",
+  "/protected/units/logstats/list",
+  "/protected/units/logstats/report",
+  "/protected/units/logstats/reportentry",
+  "/protected/units/logstats/usageReport",
+  "/protected/user/workflow/build",
+  "/protected/user/workflow/override",
+  "/protected/utilities/requests/new",
+  "/protected/watchlog/create",
+  "/protected/admin/access-requests",
+  "/protected/admin/account-requests",
+  "/protected/admin/battlespaces",
+  "/protected/admin/commodities",
+  "/protected/admin/data-browser",
+  "/protected/admin/data-sources",
+  "/protected/admin/data",
+  "/protected/admin/exercises",
+  "/protected/admin/feedback",
+  "/protected/admin/feeds",
+  "/protected/admin/knowledge-base",
+  "/protected/admin/password-resets",
+  "/protected/admin/retired-records",
+  "/protected/admin/routesegments",
+  "/protected/admin/sessions",
+  "/protected/admin/sign-in-organisations",
+  "/protected/admin/solver",
+  "/protected/admin/time-in-gladm",
+  "/protected/admin/units",
+  "/protected/admin/users",
+  "/protected/admin/weather",
+  "/protected/availability/equipment",
+  "/protected/logc2/orders",
+  "/protected/naval/presence",
+  "/protected/plans/comparisons",
+  "/protected/plans/move",
+  "/protected/records/equipment",
+  "/protected/records/personnel",
+  "/protected/records/units",
+  "/protected/safety/citations",
+  "/protected/safety/mishaps",
+  "/protected/user/dateconfig",
+  "/protected/user/requestAccess",
+  "/protected/utilities/operations",
+  "/protected/utilities/requests",
+  "/protected/admin/equipment/tamcn/create",
+  "/protected/records/catalog/models/compare",
+  "/protected/records/catalog/models/new",
+  "/protected/records/catalog/tamcns/new",
+  "/protected/admin/equipment/tamcn",
+  "/protected/admin/feeds/built-records",
+  "/protected/admin/feeds/catalogue",
+  "/protected/admin/user/auditLog",
+  "/protected/admin/user/keycloak-cache",
+  "/protected/admin/user/permissions",
+  "/protected/admin/user/userRequests",
+  "/protected/records/catalog/models",
+  "/protected/records/catalog/tamcns"
+ ],
+ "detailRoutes": [
+  {
+   "route": "/protected/today?view=areas",
+   "mockIds": false
+  },
+  {
+   "route": "/protected/areas/orders",
+   "mockIds": false
+  },
+  {
+   "route": "/protected/logc2/ground-troops?unit=961000017",
+   "mockIds": true
+  },
+  {
+   "route": "/protected/areas/ground-troops",
+   "mockIds": false
+  },
+  {
+   "route": "/protected/logc2/orders?view=operation",
+   "mockIds": false
+  },
+  {
+   "route": "/protected/logc2/orders/961000004",
+   "mockIds": true
+  },
+  {
+   "route": "/protected/logc2/orders/961000001?tab=analysis",
+   "mockIds": true
+  },
+  {
+   "route": "/protected/logc2/task-org?phase=1",
+   "mockIds": true
+  },
+  {
+   "route": "/protected/areas/task-org",
+   "mockIds": false
+  },
+  {
+   "route": "/protected/plans/move/9101",
+   "mockIds": true
+  },
+  {
+   "route": "/protected/plans/move/9101?tab=map",
+   "mockIds": true
+  },
+  {
+   "route": "/protected/plans/move/9101?tab=lift",
+   "mockIds": true
+  },
+  {
+   "route": "/protected/plans/move/9101?tab=table",
+   "mockIds": true
+  },
+  {
+   "route": "/protected/plans/move/9103",
+   "mockIds": true
+  },
+  {
+   "route": "/protected/plans/move/compare?runs=9101,9102",
+   "mockIds": true
+  },
+  {
+   "route": "/protected/areas/plan-the-move",
+   "mockIds": false
+  },
+  {
+   "route": "/protected/future-ops/501/problem-framing",
+   "mockIds": true
+  },
+  {
+   "route": "/protected/future-ops/501/coa-development",
+   "mockIds": true
+  },
+  {
+   "route": "/protected/map?focus=tracked%3Atrackable%3A7",
+   "mockIds": true
+  },
+  {
+   "route": "/protected/map?focus=asset%3A905",
+   "mockIds": true
+  },
+  {
+   "route": "/protected/requests/6002",
+   "mockIds": true
+  },
+  {
+   "route": "/protected/requests/7101",
+   "mockIds": true
+  },
+  {
+   "route": "/protected/missions/7001",
+   "mockIds": true
+  },
+  {
+   "route": "/protected/dispatch/8009",
+   "mockIds": true
+  },
+  {
+   "route": "/protected/dispatch/8001",
+   "mockIds": true
+  },
+  {
+   "route": "/protected/dispatch/log?tab=review",
+   "mockIds": false
+  },
+  {
+   "route": "/protected/reports/vehicle-cargo-fuel-mileage?vehicle=5001",
+   "mockIds": true
+  },
+  {
+   "route": "/protected/records/catalog/tamcns/1",
+   "mockIds": true
+  },
+  {
+   "route": "/protected/records/catalog/models/11",
+   "mockIds": true
+  },
+  {
+   "route": "/protected/records/catalog/models/new?from=11",
+   "mockIds": true
+  },
+  {
+   "route": "/protected/utilities/requests/2",
+   "mockIds": true
+  },
+  {
+   "route": "/protected/utilities/operations/11",
+   "mockIds": true
+  },
+  {
+   "route": "/protected/utilities/operations/11/sites/300",
+   "mockIds": true
+  },
+  {
+   "route": "/protected/utilities/operations/12/dispatch",
+   "mockIds": true
+  },
+  {
+   "route": "/protected/utilities/operations/12/sites/301/today",
+   "mockIds": true
+  },
+  {
+   "route": "/protected/utilities/board",
+   "mockIds": false
+  },
+  {
+   "route": "/protected/reports/utilities-licences",
+   "mockIds": false
+  },
+  {
+   "route": "/protected/reports/utilities-dispatchers",
+   "mockIds": false
+  },
+  {
+   "route": "/protected/testing/lead?tab=progress",
+   "mockIds": false
+  },
+  {
+   "route": "/protected/testing/lead?tab=requirements",
+   "mockIds": false
+  },
+  {
+   "route": "/protected/testing/lead?tab=compare",
+   "mockIds": false
+  },
+  {
+   "route": "/protected/admin/feedback?tab=overview",
+   "mockIds": false
+  },
+  {
+   "route": "/protected/admin/feedback?tab=queue&slice=open&sliceQuery=period%3D7d&sliceLabel=Open%20now",
+   "mockIds": false
+  },
+  {
+   "route": "/protected/itemeyes?unit=961000011",
+   "mockIds": true
+  },
+  {
+   "route": "/protected/itemeyes/count?inventory=963000002",
+   "mockIds": true
+  },
+  {
+   "route": "/protected/itemeyes/summary?inventory=963000005",
+   "mockIds": true
+  },
+  {
+   "route": "/protected/itemeyes/package?inventory=963000005",
+   "mockIds": true
+  },
+  {
+   "route": "/protected/units/directory/110",
+   "mockIds": true
+  },
+  {
+   "route": "/protected/records/equipment/5004?tab=gcss",
+   "mockIds": true
+  },
+  {
+   "route": "/protected/flight-schedule/print/971300001",
+   "mockIds": true
+  }
+ ],
+ "allowlist": [
+  {
+   "check": "table-overflow",
+   "routes": [
+    "/protected/admin/feedback?tab=overview"
+   ],
+   "viewports": [
+    "phone"
+   ],
+   "reason": "Feedback Overview (design 2026-11-11): its numeric tables (every status by type, ageing, oldest items, people) scroll sideways in a TableRegion with the first column pinned, by design; the page itself does not scroll",
+   "fixBranch": "none: by design (tables scroll sideways with the first column pinned)"
+  },
+  {
+   "check": "table-overflow",
+   "routes": [
+    "/protected/admin/feedback",
+    "/protected/admin/feedback?tab=queue&slice=open&sliceQuery=period%3D7d&sliceLabel=Open%20now",
+    "/protected/admin/time-in-gladm",
+    "/protected/availability/equipment/chart",
+    "/protected/availability/equipment/list",
+    "/protected/availability/personnel/chart",
+    "/protected/availability/personnel/list"
+   ],
+   "viewports": [
+    "phone"
+   ],
+   "reason": "REPORT #13 (also #9 Run Roster, #12 Resource assignment Manager): legacy MUI/MRT table with no phone layout, wider than the phone. The report counts 46 such routes on real data; these are the ones whose tables render with the mock data",
+   "fixBranch": "none yet: legacy tables need a phone (card) layout, REPORT #13"
+  },
+  {
+   "check": "table-overflow",
+   "routes": [
+    "/protected/records/availability",
+    "/protected/records/catalog/models",
+    "/protected/records/catalog/tamcns"
+   ],
+   "viewports": [
+    "phone"
+   ],
+   "persona": "user",
+   "reason": "Forwarded legacy page (REPORT #13): its table is wider than the phone and not in its own scroll box",
+   "fixBranch": "none yet: legacy tables need a phone (card) layout, REPORT #13",
+   "flaky": true
+  },
+  {
+   "check": "h-scroll",
+   "routes": [
+    "/protected/missions/tracker",
+    "/protected/records/availability"
+   ],
+   "viewports": [
+    "phone"
+   ],
+   "persona": "user",
+   "reason": "Forwarded legacy page (REPORT #13): the main area scrolls sideways by about 20 px",
+   "fixBranch": "none yet: legacy tables need a phone (card) layout, REPORT #13",
+   "flaky": true
+  }
+ ],
+ "siteAllowlist": [
+  {
+   "check": "table-overflow",
+   "routes": [
+    "/protected/admin/personnel/licenseGroups",
+    "/protected/admin/system/systemEvents",
+    "/protected/admin/battlespaces",
+    "/protected/admin/battlespaces/recovery",
+    "/protected/admin/routesegments/create",
+    "/protected/user/workflow/build",
+    "/protected/admin/battlespaces/create",
+    "/protected/admin/routesegments"
+   ],
+   "viewports": [
+    "phone"
+   ],
+   "targets": [
+    "local",
+    "live"
+   ],
+   "reason": "REPORT #13: legacy MUI/MRT table with no phone layout, wider than the phone with the site's own data (seen on the local stack)",
+   "fixBranch": "none yet: legacy tables need a phone (card) layout, REPORT #13"
+  },
+  {
+   "check": "h-scroll",
+   "routes": [
+    "/protected/admin/user/auditLog",
+    "/protected/units/activityLogs"
+   ],
+   "viewports": [
+    "phone"
+   ],
+   "targets": [
+    "local",
+    "live"
+   ],
+   "reason": "Local feedback #19: each row's time sticks out 8 px on a phone when the log has rows (the mock's log is empty)",
+   "fixBranch": "none yet: local feedback #19",
+   "flaky": true
+  },
+  {
+   "check": "table-overflow",
+   "routes": [
+    "/protected/admin/testing/practice-units",
+    "/protected/naval"
+   ],
+   "viewports": [
+    "phone"
+   ],
+   "targets": [
+    "local",
+    "live"
+   ],
+   "flaky": true,
+   "reason": "By design, as the spec's Feedback Overview entry: the table is in a TableRegion (\"... (scrolls sideways)\") and the page does not scroll; with the site's own longer rows it is a few px wider than the phone (local feedback #20 was filed for Practice units before this was seen)",
+   "fixBranch": "none: by design (tables scroll sideways in their own region)"
+  }
+ ]
+}

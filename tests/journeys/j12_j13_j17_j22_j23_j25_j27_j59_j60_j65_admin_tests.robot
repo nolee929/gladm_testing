@@ -15,6 +15,8 @@ Open Authenticated Admin Session
     [Documentation]    Opens the browser, logs in once, and dismisses post-login popups.
     Open Test Browser
     Sign In To GLADM With Env Credentials
+    # Local stack only (no-op elsewhere): the test data these tests read.
+    Prepare Local Test Data    practice_unit=${True}
     Dismiss Post Login Popups If Present
 
 *** Test Cases ***
@@ -80,3 +82,35 @@ J65-01 Verify System Notices And Site Announcements Page Loads
     ...                notices and site announcements page loads (J65).
     [Tags]    j65    site_announcements    notifications    requires_login
     Open System Notices Page
+
+J12-28f Simulate Marines And Vehicles Day By Day Changes Nothing
+    [Documentation]    J12 Step 28f (13 Dec, CLC2S C148, C151): Unit readiness › Show › Simulate offers Days ahead and
+    ...                says nothing is saved. Picking 30 days runs a simulation (a read). Read only.
+    [Tags]    J12    wp-17    readiness    simulate    requires_login
+    Go To                            ${BASE_URL}/sgen-tcp/protected/readiness?view=simulate
+    Wait Until Element Is Visible    xpath://main//h2[starts-with(normalize-space(), 'Simulate ')]    timeout=30s
+    Page Should Contain              Nothing is saved.
+    Page Should Contain              Days ahead
+    Click Element                    xpath://main//*[@aria-label='30 days']
+    Wait Until Page Contains Element    xpath://main//*[@aria-label='30 days'][@aria-checked='true' or @aria-pressed='true' or @data-state='on' or @aria-selected='true']    timeout=10s
+
+J13-2e Sync Waits Shows Each Site And Field CA Against Its Cap
+    [Documentation]    J13 Step 2e (6 Dec): on System health, Show sync waits reads the waits (GET only) and shows the
+    ...                summary line, Waiting by site, and Check again (or, with sync off, "Sync is off on this server"). Skips when the account is not a System
+    ...                administrator (local demo.all is one).
+    [Tags]    J13    wp-17    system_health    sync    requires_login
+    Go To                            ${BASE_URL}/sgen-tcp/protected/admin/system/health
+    ${ok}=    Run Keyword And Return Status    Wait Until Element Is Visible    xpath://main//button[normalize-space()='Show sync waits']    timeout=20s
+    IF    not ${ok} and $TARGET == 'local'    Fail    System health has no Show sync waits for demo.all.
+    Skip If    not ${ok}    This account cannot open System health's Sync waits.
+    Click Element                    xpath://main//button[normalize-space()='Show sync waits']
+    # A server with sync off (the local stack) says so in place of the report.
+    Wait Until Element Is Visible
+    ...    xpath://main//button[normalize-space()='Check again'] | //main//*[@data-slot='sync-waits-off']    timeout=20s
+    ${off}=    Run Keyword And Return Status    Element Should Be Visible    xpath://main//*[@data-slot='sync-waits-off']
+    IF    ${off}
+        Element Should Contain    xpath://main//*[@data-slot='sync-waits-off']    Sync is off on this server
+    ELSE
+        Element Should Be Visible    xpath://main//*[@data-slot='sync-waits-answer']
+        Page Should Contain    Waiting by site
+    END

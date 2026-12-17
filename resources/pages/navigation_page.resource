@@ -49,9 +49,9 @@ ${SWITCH_POSITION_BUTTON}       xpath://button[@data-slot="test-as-switch" or co
 ${STOP_TESTING_BUTTON}          xpath://button[@data-slot="test-as-stop" or contains(., 'Stop')]
 
 # Today Urgency Rules & Where's My Truck (J10 Steps 40-41, J81)
-${URGENCY_RULES_URL}            https://gladm.defconai.dev/sgen-tcp/protected/help/urgency
+${URGENCY_RULES_URL}            ${APP_URL}/protected/help/urgency
 ${URGENCY_RULES_HEADING}        xpath://h1[contains(normalize-space(), 'Urgency') or contains(normalize-space(), 'urgency')]
-${TODAY_URL}                    https://gladm.defconai.dev/sgen-tcp/protected/today
+${TODAY_URL}                    ${APP_URL}/protected/today
 
 *** Keywords ***
 Open Display Settings

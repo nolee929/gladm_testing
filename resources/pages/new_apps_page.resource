@@ -10,6 +10,7 @@ Documentation     Page Object for newly added GLADM Feature Apps & Consolidated 
 ...               - J77: GCSS-MC service requests beside GLADM (/sgen-tcp/protected/units/directory)
 ...               - J78–J95: MVCR1 TCPT / CLC2S consolidated role guides
 Library           SeleniumLibrary
+Library           ../Popups.py
 Resource          ../../variables/config.resource
 
 *** Variables ***
@@ -30,7 +31,14 @@ ${USER_MANUALS_INDEX_URL}           ${BASE_URL}/sgen-tcp/docs/index.html
 # Common Headings & Locators
 ${APPS_HEADING}                     xpath://h1[contains(normalize-space(), 'Apps') or contains(normalize-space(), 'Your apps')]
 ${FUTURE_OPS_ROOT}                  xpath://h1[contains(., 'Future ops')] | //main[contains(., 'Future ops') or contains(., 'not available') or contains(., 'Start a new plan')]
-${ITEMEYES_ROOT}                    xpath://h1[contains(., 'ItemEyes') or contains(., 'CMR')] | //main[contains(., 'ItemEyes') or contains(., 'CMR') or contains(., 'not available')]
+# J72 (role release 2, R8): ItemEyes shows the CMR view only to the ItemEyes roles (Supply Officer, Supply Marine,
+# Commanding Officer, Inventory Marine, or a CMR's Responsible Officer or Individual). A Supervisor or Manager reads
+# "ItemEyes needs its own role"; other roles read that the page is not available to them.
+${ITEMEYES_CMR_VIEW}               xpath://main//*[starts-with(@data-slot, 'itemeyes-')]
+${ITEMEYES_NEEDS_ROLE}             xpath://main//h1[normalize-space()='ItemEyes needs its own role']
+${ITEMEYES_NOT_AVAILABLE}          xpath://main//h1[contains(., 'is not available to you') or contains(., "can't open this page")]
+# Set to cmr_view, needs_role or not_available to require that page for the signed-in account; empty accepts any.
+${ITEMEYES_EXPECTED}               ${EMPTY}
 ${WAR_RESERVE_ROOT}                 xpath://h1[contains(., 'War Reserve') or contains(., 'Assessments')] | //main[contains(., 'War Reserve') or contains(., 'not available') or contains(., 'assessment')]
 ${DATA_HOME_ROOT}                   xpath://h1[contains(., 'Data home')] | //main[contains(., 'Data home') or contains(., 'not available')]
 ${FLIGHT_SCHEDULE_ROOT}             xpath://h1[contains(., 'Flight schedule') or contains(., 'Week board')] | //main[contains(., 'Flight schedule') or contains(., 'Week board') or contains(., 'not available')]
@@ -53,10 +61,22 @@ Open Future Ops App And Verify View Or Site Availability
     Wait Until Element Is Visible    ${FUTURE_OPS_ROOT}    timeout=${SELENIUM_TIMEOUT}
 
 Open ItemEyes App And Verify CMR Or Role Gate
-    [Documentation]    Navigates to ItemEyes (/sgen-tcp/protected/itemeyes) per J72 Steps 1-5 and verifies
-    ...                either the CMR view (Responsible Officer, Find by name, NSN, TAMCN or serial) or the role gate.
+    [Documentation]    Navigates to ItemEyes (/sgen-tcp/protected/itemeyes) per J72 Steps 1-5 and reports which page the
+    ...                signed-in account gets: the CMR view (ItemEyes roles), "ItemEyes needs its own role" (Supervisor or
+    ...                Manager, step 5) or "not available" (other roles). Fails if none of the three shows. Set
+    ...                ${ITEMEYES_EXPECTED} to cmr_view, needs_role or not_available to require one.
     Go To                            ${ITEMEYES_URL}
-    Wait Until Element Is Visible    ${ITEMEYES_ROOT}    timeout=${SELENIUM_TIMEOUT}
+    ${shown}=    Wait For First Visible Element    ${ITEMEYES_CMR_VIEW}    ${ITEMEYES_NEEDS_ROLE}    ${ITEMEYES_NOT_AVAILABLE}    timeout=${SELENIUM_TIMEOUT}
+    ${page}=    Set Variable If
+    ...    $shown == $ITEMEYES_CMR_VIEW       cmr_view
+    ...    $shown == $ITEMEYES_NEEDS_ROLE     needs_role
+    ...    $shown == $ITEMEYES_NOT_AVAILABLE  not_available
+    ...    ${EMPTY}
+    Should Not Be Empty    ${page}    msg=ItemEyes showed neither the CMR view, "ItemEyes needs its own role", nor "not available".
+    Set Test Message    ItemEyes page for this account: ${page}    append=${True}
+    IF    $ITEMEYES_EXPECTED
+        Should Be Equal    ${page}    ${ITEMEYES_EXPECTED}    msg=Expected the ItemEyes ${ITEMEYES_EXPECTED} page but got ${page}.    values=${False}
+    END
 
 Open War Reserve Planner And Verify Assessments Or Site Gate
     [Documentation]    Navigates to War Reserve (/sgen-tcp/protected/war-reserve) per J73 Steps 1-3 and verifies

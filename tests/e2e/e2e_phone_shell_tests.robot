@@ -1,8 +1,10 @@
 *** Settings ***
 Documentation     Phone navigation, touch targets, and reachable Close buttons on scrolling overlays.
+...               Mock mode drills into the mock user's own menu sections (Personnel, Records, Requests) and checks
+...               their exact names. Live mode does not know the live account's sections, so it drills into the first
+...               section that has groups and checks structure only.
 Resource          ../../resources/e2e_fixtures.resource
-Test Tags         e2e    e2e_critical    e2e_phone    mock_only    spec:phone
-Test Setup        Require Mock Mode
+Test Tags         e2e    e2e_critical    e2e_phone    spec:phone
 Test Teardown     Close E2E Browser
 
 *** Variables ***
@@ -22,9 +24,16 @@ Menu Targets Fit At Section Group And Page Levels
     Open Phone Shell
     Open Phone Menu
     Verify Phone Target Sizes    ${SHEET}
-    Drill Into Phone Menu    Personnel    /menu, [0-9]+ groups?$/    button
-    Verify Phone Target Sizes    ${SHEET}
-    Drill Into Phone Menu    Records    /, [0-9]+ pages?$/    link
+    ${is_mock}=    Is Mock Mode
+    IF    ${is_mock}
+        Drill Into Phone Menu    Personnel    /menu, [0-9]+ groups?$/    button
+        Verify Phone Target Sizes    ${SHEET}
+        Drill Into Phone Menu    Records    /, [0-9]+ pages?$/    link
+    ELSE
+        Drill Into First Grouped Phone Section
+        Verify Phone Target Sizes    ${SHEET}
+        Drill Into First Phone Group
+    END
     Verify Phone Target Sizes    ${SHEET}
 
 Command Palette Results Have Phone Sized Targets
@@ -37,7 +46,17 @@ Account Menu Has Phone Sized Targets
     Open Account Menu
     ${menu}=    Wait For Role Element    menu
     Verify Role Element Visible    menuitemradio    within=${menu}
-    Verify Phone Target Sizes    ${menu}
+    ${is_mock}=    Is Mock Mode
+    IF    ${is_mock}
+        Verify Phone Target Sizes    ${menu}
+    ELSE
+        # Live: the deployed build's menu items are 32px tall, where gladm/ui gives them 44px (menuClasses.ts min-h-11).
+        # Reported as a warning until the live build catches up.
+        ${status}    ${message}=    Run Keyword And Ignore Error    Verify Phone Target Sizes    ${menu}
+        IF    $status == 'FAIL'
+            Awaiting Feedback    Account menu items are smaller than 44px on a phone (live build): ${message}
+        END
+    END
 
 Page Not Found Actions Have Phone Sized Targets
     Open Phone Shell    path=protected/does-not-exist
@@ -48,38 +67,68 @@ Page Not Found Actions Have Phone Sized Targets
 Menu Close Stays Reachable After Scrolling Its Pages
     Open Phone Shell    height=520
     Open Phone Menu
-    Drill Into Phone Menu    Personnel    /menu, [0-9]+ groups?$/    button
-    Drill Into Phone Menu    Records    /, [0-9]+ pages?$/    link
+    ${is_mock}=    Is Mock Mode
+    IF    ${is_mock}
+        Drill Into Phone Menu    Personnel    /menu, [0-9]+ groups?$/    button
+        Drill Into Phone Menu    Records    /, [0-9]+ pages?$/    link
+    ELSE
+        Drill Into First Grouped Phone Section
+        Drill Into First Phone Group
+    END
     ${sheet_element}=    Get WebElement    css:${SHEET}
-    Verify Close After Scrolling    ${sheet_element}
+    Verify Close After Scrolling    ${sheet_element}    skip_if_static=${{not $is_mock}}
 
 Palette Close Stays Reachable After Scrolling Search Results
     Open Phone Shell    height=520
-    ${palette}=    Search Phone Palette    e    result_index=8
-    Verify Close After Scrolling    ${palette}
+    ${is_mock}=    Is Mock Mode
+    IF    ${is_mock}
+        ${palette}=    Search Phone Palette    e    result_index=8
+    ELSE
+        ${palette}=    Search Phone Palette    e
+    END
+    Verify Close After Scrolling    ${palette}    skip_if_static=${{not $is_mock}}
 
 Phone Tabs And Menu Sections Stay In Order With Both Banners Visible
     [Tags]    -spec:phone    spec:shell
     Open Phone Shell
+    ${is_mock}=    Is Mock Mode
     ${nav}=    Wait For Role Element    navigation    Main    exact=${True}
     ${links}=    Get Role Elements Text    link    within=${nav}
-    ${expected}=    Create List    Home    Requests    Missions    Watch
-    Should Be Equal    ${links}    ${expected}
+    IF    ${is_mock}
+        ${expected}=    Create List    Home    Requests    Missions    Watch
+        Should Be Equal    ${links}    ${expected}
+    ELSE
+        # Live: the tabs follow the live account's job and roles; check there are some, ahead of More.
+        Should Not Be Empty    ${links}
+    END
     ${buttons}=    Get Role Elements Text    button    within=${nav}
     ${more}=    Create List    More
     Should Be Equal    ${buttons}    ${more}
     Open Phone Menu
     ${sections}=    Wait For Role Element    list    /^Menu, [0-9]+ sections$/    within=${SHEET}
     ${rows}=    Get Role Elements Text    button    within=${sections}
-    ${titles}=    Create List    Home    Requests    Distribution & transportation    Watch & safety
-    ...    Equipment & maintenance    Personnel    Reports
-    Length Should Be    ${rows}    7
-    FOR    ${row}    ${title}    IN ZIP    ${rows}    ${titles}
-        Should Contain    ${row}    ${title}
+    IF    ${is_mock}
+        ${titles}=    Create List    Home    Requests    Distribution & transportation    Watch & safety
+        ...    Equipment & maintenance    Personnel    Reports
+        Length Should Be    ${rows}    7
+        FOR    ${row}    ${title}    IN ZIP    ${rows}    ${titles}
+            Should Contain    ${row}    ${title}
+        END
+    ELSE
+        Should Not Be Empty    ${rows}
+        FOR    ${row}    IN    @{rows}
+            Should Not Be Empty    ${row.strip()}    A phone menu section row has no name.
+        END
     END
     Settle Animations
     ${banners}=    Get WebElements    css:[data-slot="cui-banner"]
-    Length Should Be    ${banners}    2
+    IF    ${is_mock}
+        Length Should Be    ${banners}    2
+    ELSE
+        # Live: the classification banners come from the site's config; when shown there is one at each edge.
+        ${banner_count}=    Get Length    ${banners}
+        Should Be True    $banner_count in (0, 2)    Expected no classification banners or one at the top and bottom, got ${banner_count}.
+    END
     FOR    ${banner}    IN    @{banners}
         Verify Banner Above Menu    ${banner}
     END
@@ -88,14 +137,27 @@ Phone Menu Back Buttons Restore The Section And The Selected Page Gets Focus
     [Tags]    -spec:phone    spec:shell
     Open Phone Shell
     Open Phone Menu
-    Drill Into Phone Menu    Personnel    /menu, [0-9]+ groups?$/    button
-    Drill Into Phone Menu    Records    /, [0-9]+ pages?$/    link
-    Click Role Element    button    Back to Personnel    within=${SHEET}
-    Verify Role Element Visible    heading    Personnel    exact=${True}    within=${SHEET}
+    ${is_mock}=    Is Mock Mode
+    IF    ${is_mock}
+        Drill Into Phone Menu    Personnel    /menu, [0-9]+ groups?$/    button
+        Drill Into Phone Menu    Records    /, [0-9]+ pages?$/    link
+        Click Role Element    button    Back to Personnel    within=${SHEET}
+        Verify Role Element Visible    heading    Personnel    exact=${True}    within=${SHEET}
+    ELSE
+        ${section}=    Drill Into First Grouped Phone Section
+        Drill Into First Phone Group
+        Click Role Element    button    Back to ${section}    exact=${True}    within=${SHEET}
+        Verify Role Element Visible    heading    ${section}    exact=${True}    within=${SHEET}
+    END
     Click Role Element    button    Back to all sections    within=${SHEET}
     Verify Role Element Visible    heading    Menu    exact=${True}    within=${SHEET}
-    Drill Into Phone Menu    Personnel    /menu, [0-9]+ groups?$/    button
-    Drill Into Phone Menu    Records    /, [0-9]+ pages?$/    link
+    IF    ${is_mock}
+        Drill Into Phone Menu    Personnel    /menu, [0-9]+ groups?$/    button
+        Drill Into Phone Menu    Records    /, [0-9]+ pages?$/    link
+    ELSE
+        Drill Into First Grouped Phone Section
+        Drill Into First Phone Group
+    END
     ${pages}=    Wait For Role Element    list    /, [0-9]+ pages?$/    within=${SHEET}
     ${destination}=    Get Role Element Attribute    link    ${NONE}    href    within=${pages}
     Click Role Element    link    within=${pages}
@@ -108,6 +170,13 @@ Tapping The Active Requests Tab Opens Its Groups And Marks The Current Page
     [Tags]    -spec:phone    spec:shell
     Open Phone Shell
     ${nav}=    Wait For Role Element    navigation    Main    exact=${True}
+    ${is_mock}=    Is Mock Mode
+    IF    not ${is_mock}
+        ${tabs}=    Count Role Elements    link    Requests    within=${nav}
+        IF    $tabs == 0
+            Skip    The live account's phone tabs have no Requests tab.
+        END
+    END
     Click Role Element    link    Requests    within=${nav}
     ${requests}=    Wait For Role Element    link    Requests    within=${nav}
     Wait Until Keyword Succeeds    10s    200ms    Element Attribute Value Should Be
@@ -116,8 +185,17 @@ Tapping The Active Requests Tab Opens Its Groups And Marks The Current Page
     Verify Role Element Visible    heading    Requests    exact=${True}    within=${SHEET}
     Verify Role Element Visible    button    Back to all sections    within=${SHEET}
     ${groups}=    Wait For Role Element    list    /menu, [0-9]+ groups?$/    within=${SHEET}
-    ${count}=    Count Role Elements    button    /current page here/    within=${groups}
-    Should Be Equal As Integers    ${count}    1
+    IF    ${is_mock}
+        Wait Until Keyword Succeeds    10s    250ms    Current Page Marker Count Should Be One    ${groups}
+    ELSE
+        # Live: the Requests tab may land on a page listed in the section's overview (a link marked aria-current)
+        # rather than in a group, so either counts. If neither is marked, it is reported as a warning.
+        ${status}    ${message}=    Run Keyword And Ignore Error
+        ...    Wait Until Keyword Succeeds    10s    250ms    Live Current Page Should Be Marked Once    ${groups}
+        IF    $status == 'FAIL'
+            Awaiting Feedback    The phone Requests menu does not mark the current page (live build): ${message}
+        END
+    END
 
 Phone Frame Meets WCAG Target Spacing
     [Tags]    -spec:phone    spec:a11y
@@ -129,7 +207,12 @@ Phone Navigation Sheet Meets WCAG Target Spacing
     Open Phone Shell
     Open Phone Menu
     Verify WCAG Target Sizes
-    Drill Into Phone Menu    Requests    /menu, [0-9]+ groups?$/    button
+    ${is_mock}=    Is Mock Mode
+    IF    ${is_mock}
+        Drill Into Phone Menu    Requests    /menu, [0-9]+ groups?$/    button
+    ELSE
+        Drill Into First Grouped Phone Section
+    END
     Verify WCAG Target Sizes
 
 Phone Account Menu Meets WCAG Target Spacing
@@ -146,10 +229,25 @@ Phone Search Results Meets WCAG Target Spacing
     Verify WCAG Target Sizes
 
 *** Keywords ***
+Current Page Marker Count Should Be One
+    [Arguments]    ${groups}
+    ${count}=    Count Role Elements    button    /current page here/    within=${groups}
+    Should Be Equal As Integers    ${count}    1    Expected one group marked "current page here" in the Requests menu.
+
+Live Current Page Should Be Marked Once
+    [Arguments]    ${groups}
+    ${in_groups}=    Count Role Elements    button    /current page here/    within=${groups}
+    ${in_overview}=    Execute Javascript
+    ...    return document.querySelectorAll('[data-slot="nav-sheet"] a[aria-current="page"]').length;
+    ${total}=    Evaluate    int($in_groups) + int($in_overview)
+    Should Be Equal As Integers    ${total}    1    Groups marked: ${in_groups}; overview links marked: ${in_overview}.
+
 Open Phone Shell
+    [Documentation]    A phone: 390 px wide with touch emulation, so the app's touch sizing (any-pointer: coarse, e.g.
+    ...                44 px tap targets) applies as on a real phone. A desktop window this narrow keeps mouse sizes.
     [Arguments]    ${height}=844    ${path}=${LANDING_PATH}
     Open E2E Desktop Browser
-    Set Viewport Size    390    ${height}
+    Set Touch Viewport    390    ${height}
     Goto E2E App    ${path}
 
 Open Phone Menu
@@ -192,8 +290,53 @@ Verify Phone Target Sizes
     ...    ARGUMENTS    ${scope}
     Should Be Empty    ${small}
 
+Drill Into First Grouped Phone Section
+    [Documentation]    Live mode: the live account's sections are unknown, so this opens the menu sections in order
+    ...                until one shows groups, and returns its name. Skips when no section has groups.
+    ${sections}=    Wait For Role Element    list    /^Menu, [0-9]+ sections$/    within=${SHEET}
+    ${labels}=    Phone Menu Row Labels    ${sections}
+    FOR    ${index}    ${label}    IN ENUMERATE    @{labels}
+        ${sections}=    Wait For Role Element    list    /^Menu, [0-9]+ sections$/    within=${SHEET}
+        Click Role Element    button    within=${sections}    index=${index}
+        Verify Role Element Visible    heading    ${label}    exact=${True}    within=${SHEET}
+        Wait Until Keyword Succeeds    10s    200ms    Phone Menu Level Should Show A List
+        ${groups}=    Count Role Elements    list    /menu, [0-9]+ groups?$/    within=${SHEET}
+        IF    $groups > 0
+            ${list}=    Wait For Role Element    list    /menu, [0-9]+ groups?$/    within=${SHEET}
+            Verify Role Element Visible    button    within=${list}
+            RETURN    ${label}
+        END
+        Click Role Element    button    Back to all sections    exact=${True}    within=${SHEET}
+        Verify Role Element Visible    heading    Menu    exact=${True}    within=${SHEET}
+    END
+    Skip    None of the live account's phone menu sections (${labels}) has groups to drill into.
+
+Drill Into First Phone Group
+    [Documentation]    Live mode: opens the first group of the open section and returns its name.
+    ${groups}=    Wait For Role Element    list    /menu, [0-9]+ groups?$/    within=${SHEET}
+    ${labels}=    Phone Menu Row Labels    ${groups}
+    Click Role Element    button    within=${groups}
+    Verify Role Element Visible    heading    ${labels}[0]    exact=${True}    within=${SHEET}
+    ${pages}=    Wait For Role Element    list    /, [0-9]+ pages?$/    within=${SHEET}
+    Verify Role Element Visible    link    within=${pages}
+    RETURN    ${labels}[0]
+
+Phone Menu Row Labels
+    [Documentation]    Returns the names of the rows in a phone menu list (the row's first span, as the sheet heads it).
+    [Arguments]    ${list}
+    ${labels}=    Execute Javascript
+    ...    return Array.from(arguments[0].querySelectorAll('button'), b => ((b.querySelector('span') || b).innerText || '').trim());
+    ...    ARGUMENTS    ${list}
+    Should Not Be Empty    ${labels}    The phone menu list has no rows.
+    RETURN    ${labels}
+
+Phone Menu Level Should Show A List
+    ${groups}=    Count Role Elements    list    /menu, [0-9]+ groups?$/    within=${SHEET}
+    ${pages}=    Count Role Elements    list    /, [0-9]+ pages?$/    within=${SHEET}
+    Should Be True    $groups + $pages > 0    The phone menu section shows neither groups nor pages.
+
 Verify Close After Scrolling
-    [Arguments]    ${overlay}
+    [Arguments]    ${overlay}    ${skip_if_static}=${False}
     ${close}=    Wait For Role Element    button    Close    exact=${True}    within=${overlay}
     Settle Animations
     Close Should Fit Viewport    ${close}
@@ -208,6 +351,9 @@ Verify Close After Scrolling
     ...    }
     ...    return moved;
     ...    ARGUMENTS    ${overlay}
+    IF    $skip_if_static and $moved <= 0
+        Skip    The overlay does not overflow at 390 by 520 with the live account's content, so there is nothing to scroll.
+    END
     Should Be True    ${moved} > 0    The overlay should scroll at 390 by 520.
     Close Should Fit Viewport    ${close}
     ${on_top}=    Execute Javascript

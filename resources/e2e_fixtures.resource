@@ -1,16 +1,27 @@
 *** Settings ***
 Documentation     Shared Robot Framework fixtures & UI helpers ported from /home/nolee/gladm/ui/e2e/fixtures.ts.
-...               Supports both MOCK_MODE=True (local MSW server at http://localhost:5190/sgen-tcp)
-...               and MOCK_MODE=False (live site https://gladm.defconai.dev via session proxy / Keycloak).
+...               Runs against TARGET:live (https://gladm.defconai.dev, Keycloak + OTP), TARGET:local (the gladm/seed
+...               developer stack at https://localhost:8443, demo accounts, writable) or TARGET:mock / MOCK_MODE=True
+...               (MSW server at http://localhost:5190/sgen-tcp). See variables/config.resource.
 Library           SeleniumLibrary
 Library           Collections
 Library           String
 Library           ./E2EHelper.py
+Library           ./AwaitingFeedback.py
 Resource          ../variables/config.resource
 Resource          ./common.resource
 Resource          ./pages/login_page.resource
+Resource          ./local_stack.resource
 
 *** Variables ***
+# Demo accounts local runs switch to when a test needs that kind of user (Open E2E Desktop Browser local_user=).
+# demo.dispatcher has one app (TCPT, no app switcher) and Today's "Brief for" job switcher.
+${LOCAL_ONE_APP_USER}   demo.dispatcher
+# demo.tester (TESTER + GENERALUSER; scripts/add_local_role_accounts.py makes it): Test as plus Today's "Brief for".
+${LOCAL_TESTER_USER}    demo.tester
+# A request number: T261208-0009 (current numbering, as on live) or TMR-D-000106 (older records, as in the seeded
+# local data); a split request adds -1, -2... Tests match this rather than assume one site's numbering.
+${REQUEST_NUMBER_RE}    (?:T[0-9]{6}-[0-9]{4}|[A-Z]{3}-[A-Z]-[0-9]{6})(?:-[0-9]+)?
 ${THEME_STORAGE_KEY}           gladm.theme
 ${NOT_FOUND_TEXT}              We couldn't find that page
 ${LANDING_PATH}                protected/today
@@ -76,6 +87,10 @@ Build App URL
 Open E2E Desktop Browser
     [Documentation]    Opens a fresh Chrome browser with the Playwright fixture defaults. The viewport defaults to 1440x900.
     ...                In live mode, signs into GLADM first so protected routes are authenticated.
+    ...                local_user: on TARGET:local, sign in as this demo account instead of LOCAL_USER (demo.all), for a
+    ...                test that needs a particular kind of user (one app, one role). Ignored on live and mock: live
+    ...                keeps the .env account, and the test's own checks still skip when that account does not fit.
+    ...                local_session_file: with local_user, keep that sign-in's session in this file instead of the shared one.
     [Arguments]        ${whats_new_seen}=${ALL_SEEN}
     ...                ${gunny_tour_seen}=${True}
     ...                ${first_hour_tour_offered}=${True}
@@ -95,6 +110,8 @@ Open E2E Desktop Browser
     ...                ${width}=${E2E_DESKTOP_WIDTH}
     ...                ${height}=${E2E_DESKTOP_HEIGHT}
     ...                ${touch}=${False}
+    ...                ${local_user}=${NONE}
+    ...                ${local_session_file}=${NONE}
     ${is_mock}=        Is Mock Mode
     Open Test Browser    about:blank    window_size=${width},${height}
     IF    ${touch}
@@ -155,8 +172,18 @@ Open E2E Desktop Browser
         # Authenticate against live GLADM (reuses active session proxy / auth_session.json when available)
         ${live_base}=    Get Active Base URL
         Go To    ${live_base}
-        Sign In To GLADM With Env Credentials
-        Suppress Onboarding Prompts
+        IF    $TARGET == 'local' and $local_user is not None
+            Sign In To GLADM As    ${local_user}    session_file=${local_session_file}
+            # As for the default login: no tour, What's new or feedback prompt over the pages the test opens next. The
+            # page loaded by the sign-in may already have decided to show What's new (it reads the switch once per
+            # load), so it is loaded again.
+            Suppress Onboarding Prompts For User    ${local_user}
+            Reload Page
+            Wait For App Shell
+        ELSE
+            Sign In To GLADM With Env Credentials
+            Suppress Onboarding Prompts
+        END
     END
 
     IF    $navigate_to is not None
@@ -176,6 +203,20 @@ Goto E2E Public Page
     ${url}=            Build App URL    ${path}
     Go To              ${url}
     Wait For Loader Dismissed
+
+Load Local Test Scenarios For The Suite
+    [Documentation]    Suite setup, TARGET:local only: loads each named test scenario (Admin > System > Test data) that is
+    ...                not loaded yet, in a browser of its own that it closes after. A suite whose tests rely on a
+    ...                scenario's data names it here, so a fresh database (reset-db) has it before the first test.
+    [Arguments]    @{scenarios}
+    ${is_local}=    Is Local Mode
+    IF    not ${is_local}    RETURN
+    Open E2E Desktop Browser
+    TRY
+        Prepare Local Test Data    @{scenarios}
+    FINALLY
+        Close E2E Browser
+    END
 
 Close E2E Browser
     [Documentation]    Cleans up CDP init scripts and closes the browser.

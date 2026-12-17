@@ -4,15 +4,20 @@ Library           SeleniumLibrary
 Library           OperatingSystem
 Library           String
 Library           ../SessionCookies.py
-Library           ../TerminalInput.py
 Library           ../EnvCredentials.py
 Library           ../Popups.py
+Library           ../TerminalInput.py
 Resource          ../../variables/config.resource
+Resource          ../common.resource
+Resource          ../local_stack.resource
 
 *** Variables ***
-# Step 1: DoD Notice and Consent (/login)
+# Step 1: DoW Notice and Consent (/login; titled DoD before 12 Dec 2026, which live may still say)
 ${CLASSIFICATION_BANNER}        css:[data-testid="classification-banner"]
-${DOD_CONSENT_HEADING}          xpath://main/h1[contains(text(), 'DoD Notice and Consent')]
+${DOD_CONSENT_HEADING}          xpath://main/h1[contains(text(), 'DoW Notice and Consent') or contains(text(), 'DoD Notice and Consent')]
+# Since 12 Dec 2026 (GLADM Change Requests v1.1 change 2): the line above the notice after a real Sign out.
+${SIGNED_OUT_LINE}              xpath://*[@role='status'][starts-with(normalize-space(), 'You have successfully logged out of GLADM.')]
+${RETURN_TO_GLADM_LINK}         xpath://a[normalize-space()='Return to GLADM']
 ${DOD_AGREE_BUTTON}             css:button[name="consent"][value="agree"]
 ${REQUEST_ACCOUNT_NOTICE_LINK}  css:a[href="/request-account"]
 
@@ -27,6 +32,12 @@ ${KC_REQUEST_ACCESS_LINK}       id:gladm-request-access-link
 
 # Step 2b: Keycloak One-Time Code (login-otp.ftl)
 ${KC_OTP_INPUT}                 id:otp
+
+# Signed in: the app shell (AppShell.tsx) only renders inside /sgen-tcp/protected
+${SIGNED_IN_SHELL}              css:[data-slot="app-shell"]
+
+# "You're signed in on 3 devices": GLADM allows 3 sessions per account
+${SIGN_OUT_OLDEST_BUTTON}       xpath://button[starts-with(normalize-space(.), 'Sign out the oldest') and contains(., 'and continue')]
 
 # Public Request Account & Forgot Password Pages (J11 Steps 18-20)
 ${REQUEST_ACCOUNT_URL}          ${BASE_URL}/request-account
@@ -43,7 +54,7 @@ Verify Request Account Page Accessible
     Go To                            ${REQUEST_ACCOUNT_URL}
     ${has_consent}=                  Run Keyword And Return Status    Wait Until Element Is Visible    ${DOD_AGREE_BUTTON}    timeout=5s
     IF    ${has_consent}
-        Click Button                 ${DOD_AGREE_BUTTON}
+        Agree To DoD Notice
     END
     ${has_step1}=                    Run Keyword And Return Status    Wait Until Element Is Visible    xpath://button[contains(., 'Military')]    timeout=10s
     IF    ${has_step1}
@@ -57,7 +68,7 @@ Verify Forgot Password Page Accessible
     Go To                            ${FORGOT_PASSWORD_URL}
     ${has_consent}=                  Run Keyword And Return Status    Wait Until Element Is Visible    ${DOD_AGREE_BUTTON}    timeout=5s
     IF    ${has_consent}
-        Click Button                 ${DOD_AGREE_BUTTON}
+        Agree To DoD Notice
     END
     Wait Until Page Contains Element    ${SEND_REQUEST_BUTTON}
     Page Should Contain              I also lost my authenticator app
@@ -69,9 +80,15 @@ Verify Classification Banners Present
     Element Should Contain           ${CLASSIFICATION_BANNER}    UNCLASSIFIED
 
 Verify DoD Notice And Consent Page
-    [Documentation]    Verifies the DoD Notice and Consent wrapper is displayed (J11 Step 1 / R315).
+    [Documentation]    Verifies the DoW (before 12 Dec 2026: DoD) Notice and Consent wrapper is displayed (J11 Step 1 / R315).
+    ...                Live may still run the gateway that says DoD; local and mock must say DoW.
     Wait Until Element Is Visible    ${DOD_CONSENT_HEADING}
-    Title Should Be                  GLADM: DoD Notice and Consent
+    ${title}=    Get Title
+    IF    $TARGET == 'live'
+        Should Match Regexp    ${title}    ^GLADM: Do[DW] Notice and Consent$
+    ELSE
+        Should Be Equal    ${title}    GLADM: DoW Notice and Consent
+    END
     Verify Classification Banners Present
     Element Should Be Visible        ${DOD_AGREE_BUTTON}
     Element Should Be Visible        ${REQUEST_ACCOUNT_NOTICE_LINK}
@@ -79,16 +96,23 @@ Verify DoD Notice And Consent Page
 Accept DoD Notice And Consent
     [Documentation]    Clicks 'I agree' on the DoD Notice and Consent wrapper (J11 Step 1).
     Verify DoD Notice And Consent Page
-    Click Button                     ${DOD_AGREE_BUTTON}
+    Agree To DoD Notice
 
 Submit Keycloak Username And Password
-    [Documentation]    Submits the username and the .env password on the Sign in to GLADM page (J11 Step 2 / R458).
-    ...                The password is typed by Input Password From Env File so it never appears in the logs.
+    [Documentation]    Submits the username and password on the Sign in to GLADM page (J11 Step 2 / R458).
+    ...                The password comes from .env: USERNAME/PASSWORD on live, the imported LOCAL_PASSWORD_<ACCOUNT>
+    ...                lines on TARGET:local (or the seed's accounts file with LOCAL_PASSWORD_SOURCE:accounts). It is typed inside Python, so it never appears
+    ...                in the logs.
     [Arguments]    ${username}
     Wait Until Element Is Visible    ${KC_USERNAME_INPUT}
     Title Should Be                  Sign in to GLADM
     Input Text                       ${KC_USERNAME_INPUT}    ${username}
-    Input Password From Env File     ${KC_PASSWORD_INPUT}    ${ENV_FILE}
+    IF    $TARGET == 'local'
+        Input Local Account Password    ${KC_PASSWORD_INPUT}    ${username}
+        ...    ${LOCAL_PASSWORD_SOURCE}    ${LOCAL_ACCOUNTS_FILE}    ${ENV_FILE}
+    ELSE
+        Input Password From Env File     ${KC_PASSWORD_INPUT}    ${ENV_FILE}
+    END
     Click Button                     ${KC_SIGN_IN_BUTTON}
 
 Prompt For OTP In Terminal
@@ -170,37 +194,99 @@ Submit One Time Code
     END
 
 Sign In To GLADM With Env Credentials
-    [Documentation]    Completes the full J11 sign-in flow (DoD Consent -> Username/Password -> 6-digit OTP),
-    ...                or reuses the session saved in ${AUTH_SESSION_FILE} by an earlier sign-in in this
-    ...                or another browser. The saved cookies are refreshed after every successful sign-in or reuse.
+    [Documentation]    Signs in as the target's default account: the .env account on the live site (TARGET:live), or
+    ...                ${LOCAL_USER} (default demo.all) on the local stack (TARGET:local). See Sign In To GLADM As.
     [Arguments]    ${otp_override}=${EMPTY}
-    ${restored}=    Restore Session Cookies    ${AUTH_SESSION_FILE}    ${BASE_URL}/robots.txt
+    IF    $TARGET == 'local'
+        Sign In To GLADM As    ${LOCAL_USER}
+    ELSE
+        Sign In To GLADM As    ${NONE}    otp_override=${otp_override}
+    END
+
+Agree To DoD Notice
+    [Documentation]    Clicks Agree on the DoD notice. On a phone-sized window the button can sit under the fixed
+    ...                classification banner at the bottom of the screen, so it is scrolled to the middle first, as a
+    ...                user would scroll it up. If the page cannot scroll that far, the click still fails.
+    ${button}=    Get WebElement    ${DOD_AGREE_BUTTON}
+    Execute Javascript    arguments[0].scrollIntoView({block: 'center'});    ARGUMENTS    ${button}
+    Click Button    ${DOD_AGREE_BUTTON}
+
+Sign In To GLADM As
+    [Documentation]    Completes the full J11 sign-in flow (DoD Consent -> Username/Password -> 6-digit OTP when the
+    ...                site asks for one), or reuses the session saved by an earlier sign-in in this or another browser.
+    ...                The saved cookies are refreshed after every successful sign-in or reuse.
+    ...                Live: ${username} must be ${NONE}; the .env account is used and its session is ${AUTH_SESSION_FILE}.
+    ...                Local: signs in as the demo account ${username}, with its password from .env (imported with
+    ...                import-local-accounts) or, with LOCAL_PASSWORD_SOURCE:accounts, from ${LOCAL_ACCOUNTS_FILE},
+    ...                and keeps one saved session per account (.auth/local_<username>.json). Signing in as another
+    ...                account first clears the browser's cookies, so the earlier account is signed out.
+    ...                ${session_file}: local only, keep this sign-in's session in that file instead (a test that ends or
+    ...                drops its session keeps it apart from the one the other tests share).
+    [Arguments]    ${username}    ${otp_override}=${EMPTY}    ${session_file}=${NONE}
+    ${is_local}=    Evaluate    $TARGET == 'local'
+    # A parallel-run slot signs in as its own copy of the account (demo.all -> demo.all.w1): see LOCAL_ACCOUNT_SUFFIX.
+    IF    ${is_local} and $LOCAL_ACCOUNT_SUFFIX and not $username.endswith($LOCAL_ACCOUNT_SUFFIX)
+        ${username}=    Set Variable    ${username}${LOCAL_ACCOUNT_SUFFIX}
+    END
+    IF    ${is_local}
+        Local Account Should Exist    ${username}    ${LOCAL_PASSWORD_SOURCE}    ${LOCAL_ACCOUNTS_FILE}    ${ENV_FILE}
+        Reset Local Database Once Per Run If Requested
+        IF    $session_file is None
+            ${session_file}=    Set Variable    ${AUTH_DIR}/local_${username}.json
+        END
+        Go To    ${BASE_URL}/robots.txt
+        Clear All Browser Cookies
+    ELSE
+        ${session_file}=    Set Variable    ${AUTH_SESSION_FILE}
+    END
+    # Whoever signs in now, a later save of this browser's session (e.g. after Test as) goes to their own file.
+    Set Global Variable    ${CURRENT_SESSION_FILE}    ${session_file}
+    ${restored}=    Restore Session Cookies    ${session_file}    ${BASE_URL}/robots.txt
     IF    ${restored} > 0
         Go To    ${APP_URL}/protected/today
         ${already_in}=    Run Keyword And Return Status    Wait For Protected App Shell
         IF    ${already_in}
-            Save Session Cookies    ${AUTH_SESSION_FILE}
+            Save Session Cookies    ${session_file}
+            IF    ${is_local}    Suppress Onboarding Prompts For User    ${username}
             RETURN
         END
         Log    Saved session was not accepted; signing in again.    console=True
+        IF    ${is_local}    Clear All Browser Cookies
     END
-    ${user}    ${env_otp}=    Load Credentials From Env File    ${ENV_FILE}
-    ${cli_otp}=    Get Variable Value    ${OTP}    ${EMPTY}
-    ${otp_to_use}=    Set Variable If
-    ...    $otp_override != ''    ${otp_override}
-    ...    $cli_otp != ''         ${cli_otp}
-    ...    ${env_otp}
+    IF    ${is_local}
+        ${user}=    Set Variable    ${username}
+        ${otp_to_use}=    Set Variable    ${EMPTY}
+    ELSE
+        ${user}    ${env_otp}=    Load Credentials From Env File    ${ENV_FILE}
+        ${cli_otp}=    Get Variable Value    ${OTP}    ${EMPTY}
+        ${otp_to_use}=    Set Variable If
+        ...    $otp_override != ''    ${otp_override}
+        ...    $cli_otp != ''         ${cli_otp}
+        ...    ${env_otp}
+    END
     # Always start from the sign-in entry point: an earlier test may have left the browser on another
     # page, and Restore Session Cookies opens no page when there is no usable saved session.
     # GLADM skips the DoD notice while an earlier consent is remembered, so wait for either page and
     # agree only if the notice shows. The in-page wait logs no failure or screenshot.
     Go To    ${BASE_URL}/login
     ${first_page}=    Wait For First Visible Element    ${DOD_AGREE_BUTTON}    ${KC_USERNAME_INPUT}    timeout=${SELENIUM_TIMEOUT}
-    IF    $first_page == $DOD_AGREE_BUTTON    Click Button    ${DOD_AGREE_BUTTON}
+    IF    $first_page == $DOD_AGREE_BUTTON    Agree To DoD Notice
     Submit Keycloak Username And Password    ${user}
-    Submit One Time Code                     ${otp_to_use}
+    # The live site always asks for a one-time code; the local stack (TWO_FACTOR=0) goes straight to the app.
+    ${after_password}=    Wait For First Visible Element    ${KC_OTP_INPUT}    ${SIGNED_IN_SHELL}    ${SIGN_OUT_OLDEST_BUTTON}
+    ...    timeout=${SELENIUM_TIMEOUT}
+    IF    $after_password == $KC_OTP_INPUT
+        Submit One Time Code    ${otp_to_use}
+    END
+    # Local test accounts pile up sessions (every fresh browser is another device), so the local stack signs out
+    # the oldest one. On the live site that would sign out one of the user's own devices: left to the user.
+    IF    $after_password == $SIGN_OUT_OLDEST_BUTTON and ${is_local}
+        Log    ${username} was signed in on the maximum number of devices; signing out the oldest one.    console=True
+        Click Button    ${SIGN_OUT_OLDEST_BUTTON}
+    END
     Wait Until Location Contains             /sgen-tcp/protected    timeout=${SELENIUM_TIMEOUT}
-    Save Session Cookies                     ${AUTH_SESSION_FILE}
+    Save Session Cookies                     ${session_file}
+    IF    ${is_local}    Suppress Onboarding Prompts For User    ${username}
 
 Wait For Protected App Shell
     [Documentation]    Passes only when the browser is inside the signed-in app, not on the DoD notice or Keycloak.
